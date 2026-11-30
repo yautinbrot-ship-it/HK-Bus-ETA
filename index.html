@@ -1,0 +1,268 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小天實時巴士到站預報 (小天 ETA 5.6 大更新)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #0b0f19; color: #f8fafc; overflow-x: hidden; transition: background-color 0.25s, color 0.25s; }
+        body.light-mode { background-color: #f1f5f9; color: #0f172a; }
+        body.light-mode .theme-card { background-color: rgba(255, 255, 255, 0.96) !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+        body.light-mode .theme-subcard { background-color: #f8fafc !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+        body.light-mode .theme-input { background-color: #ffffff !important; border-color: #94a3b8 !important; color: #0f172a !important; }
+        body.light-mode .theme-btn { background-color: #e2e8f0 !important; border-color: #cbd5e1 !important; color: #1e293b !important; }
+        body.light-mode .text-white { color: #0f172a !important; }
+        body.light-mode .text-slate-200 { color: #1e293b !important; }
+        body.light-mode .text-slate-300 { color: #334155 !important; }
+        body.light-mode .text-slate-400 { color: #475569 !important; }
+        body.light-mode .text-amber-400 { color: #d97706 !important; }
+        body.light-mode .text-amber-300 { color: #b45309 !important; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #111827; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 9999px; }
+        @keyframes pulseGlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+        .live-dot { animation: pulseGlow 1.8s infinite; }
+        .bus-pin-marker {
+            background: #e11d48; color: #ffffff; border: 2px solid #ffffff; border-radius: 9999px;
+            font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+        }
+        .leaflet-popup-content-wrapper { border-radius: 14px; font-family: 'Inter', 'Noto Sans TC', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-900">
+
+    <div class="w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-8 flex-1 flex flex-col gap-3.5">
+
+        <!-- 頂部標題與實時更新狀態欄 -->
+        <header class="theme-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 via-amber-500 to-yellow-400 flex items-center justify-center shadow-lg shrink-0">
+                    <span class="text-xl" role="img" aria-label="bus">🚌</span>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">小天巴士實時 ETA</h1>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v5.6 大更新</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5 truncate">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"></span>
+                        <span>九巴 · 城巴 · 新大嶼山巴士 · 聯營合併</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="theme-toggle-btn" title="切換白色/深色模式" class="theme-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">☀️ 白</button>
+                <button id="manual-refresh-btn" class="theme-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+                    <span>🔄</span>
+                    <span id="countdown-label">30s</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 功能模式切換、路線搜尋及點對點導航面板 -->
+        <section class="theme-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col gap-3">
+            <div class="grid grid-cols-5 gap-1.5" role="tablist">
+                <button data-op="ALL" class="op-tab py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-amber-500 text-slate-950 shadow-md">全部</button>
+                <button data-op="KMB" class="op-tab theme-btn py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span>九巴
+                </button>
+                <button data-op="CTB" class="op-tab theme-btn py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-yellow-400"></span>城巴
+                </button>
+                <button data-op="NLB" class="op-tab theme-btn py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-teal-400"></span>嶼巴
+                </button>
+                <button data-op="P2P" class="op-tab py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-indigo-950/80 text-indigo-300 border border-indigo-700/50 hover:bg-indigo-900/70 flex items-center justify-center gap-1">
+                    <span>📍</span>點對點
+                </button>
+            </div>
+
+            <!-- 路線搜尋列 -->
+            <div id="route-search-panel" class="flex flex-col gap-2.5">
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+                        <input id="search-input" type="text" autocomplete="off" placeholder="輸入路線或地區 (例: 111, 3M, B6, 968)"
+                            class="theme-input w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white placeholder-slate-500">
+                        <button id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-800 text-slate-400 hover:text-white text-xs flex items-center justify-center cursor-pointer">✕</button>
+                    </div>
+                    <button id="favorites-toggle-btn" class="theme-btn px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-400 flex items-center gap-1 transition cursor-pointer shrink-0">
+                        <span>⭐</span><span>常用</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
+                    <span class="text-slate-500 shrink-0 font-medium">熱門：</span>
+                    <button class="quick-chip px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold transition cursor-pointer shrink-0" data-q="111">111 聯營</button>
+                    <button class="quick-chip px-2.5 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 text-teal-400 border border-teal-500/30 font-semibold transition cursor-pointer shrink-0" data-q="3M">3M 嶼巴</button>
+                    <button class="quick-chip px-2.5 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 text-teal-400 border border-teal-500/30 font-semibold transition cursor-pointer shrink-0" data-q="B6">B6 嶼巴</button>
+                    <button class="quick-chip theme-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/70 font-semibold transition cursor-pointer shrink-0" data-q="968">968</button>
+                    <button class="quick-chip theme-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/70 font-semibold transition cursor-pointer shrink-0" data-q="S1">S1</button>
+                    <button class="quick-chip theme-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/70 font-semibold transition cursor-pointer shrink-0" data-q="253">253</button>
+                </div>
+            </div>
+
+            <!-- 點對點智能規劃面板 -->
+            <div id="p2p-search-panel" class="hidden flex flex-col gap-2.5">
+                <div class="flex items-center gap-2">
+                    <div class="flex-1 flex flex-col gap-2">
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold">起</span>
+                            <input id="p2p-origin-input" type="text" placeholder="出發地（任何鄉村、屋苑、港鐵站，如：三棟屋村）"
+                                class="w-full pl-10 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white placeholder-slate-500">
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[10px] font-extrabold">終</span>
+                            <input id="p2p-dest-input" type="text" placeholder="目的地（如：中環站、象山邨、旺角）"
+                                class="w-full pl-10 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white placeholder-slate-500">
+                        </div>
+                    </div>
+                    <button id="p2p-swap-btn" title="對調起點與終點" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer shrink-0">⇅</button>
+                </div>
+                <button id="p2p-search-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg transition cursor-pointer">
+                    🗺️ 搜尋路線 + 站內 Google Map 導航
+                </button>
+                <div class="flex items-center gap-1.5 overflow-x-auto text-[11px]">
+                    <span class="text-slate-500 shrink-0">試試：</span>
+                    <button class="p2p-preset px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0 cursor-pointer" data-o="三棟屋村" data-d="中環">三棟屋村➔中環</button>
+                    <button class="p2p-preset px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0 cursor-pointer" data-o="兆康" data-d="象山邨">兆康➔象山邨</button>
+                    <button class="p2p-preset px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0 cursor-pointer" data-o="錦田村" data-d="尖沙咀">錦田村➔尖沙咀</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主內容顯示區 -->
+        <main id="main-content-area" class="theme-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl min-h-[380px] flex flex-col gap-3">
+            <div class="flex-1 flex flex-col items-center justify-center py-14 text-slate-400 gap-3">
+                <div class="text-3xl animate-bounce">⏳</div>
+                <p class="text-sm font-medium">正在連接九巴、城巴及新大嶼山巴士開放數據...</p>
+            </div>
+        </main>
+
+        <!-- 底部狀態列 -->
+        <footer class="theme-card bg-slate-900/80 border border-slate-800/80 rounded-2xl px-4 py-2.5 text-[11px] text-slate-400 flex items-center justify-between">
+            <span id="status-bar-text" class="truncate">就緒 · 點擊路線查看沿途巴士站及實時到站</span>
+            <span id="last-sync-time" class="font-mono text-slate-500 shrink-0 ml-2">--:--:--</span>
+        </footer>
+    </div>
+
+    <!-- 站內全屏互動地圖大視窗 (支援九巴同款全線紅線+逐站圖釘+實時ETA 及 點對點全屏地圖) -->
+    <div id="fullscreen-map-modal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+        <div class="bg-slate-900 border-b border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+            <div class="min-w-0">
+                <h2 id="fullscreen-map-title" class="text-xs sm:text-sm font-bold text-white truncate">🛣️ 全線行車路線圖</h2>
+                <p id="fullscreen-map-sub" class="text-[11px] text-slate-400 truncate">沿真實巴士路線繪製紅線，點擊圖釘即時查看實時到站時間</p>
+            </div>
+            <button id="close-fullscreen-map-btn" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shrink-0 cursor-pointer">✕ 關閉地圖</button>
+        </div>
+        <div class="relative flex-1 w-full bg-slate-900">
+            <div id="leaflet-full-route-map" class="w-full h-full z-10"></div>
+            <iframe id="fullscreen-google-iframe" class="hidden w-full h-full border-0" loading="lazy"></iframe>
+        </div>
+        <div id="map-bottom-stops-bar" class="bg-slate-900 border-t border-slate-800 px-3 py-2 overflow-x-auto flex items-center gap-2 shrink-0"></div>
+    </div>
+
+    <script>
+        // 1. 政府開放數據 API 與最新票價配置
+        const API = {
+            KMB_ROUTES: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
+            KMB_STOPS: 'https://data.etabus.gov.hk/v1/transport/kmb/stop',
+            KMB_STOP_DETAIL: (stopId) => `https://data.etabus.gov.hk/v1/transport/kmb/stop/${stopId}`,
+            KMB_ROUTE_STOPS: (route, bound, serviceType = '1') =>
+                `https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${route}/${bound === 'O' ? 'outbound' : 'inbound'}/${serviceType}`,
+            KMB_ETA: (stopId, route, serviceType = '1') =>
+                `https://data.etabus.gov.hk/v1/transport/kmb/eta/${stopId}/${route}/${serviceType}`,
+            CTB_ROUTES: 'https://rt.data.gov.hk/v2/transport/citybus/route/CTB',
+            CTB_ROUTE_STOPS: (route, bound) =>
+                `https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${route}/${bound === 'O' ? 'outbound' : 'inbound'}`,
+            CTB_STOP_DETAIL: (stopId) => `https://rt.data.gov.hk/v2/transport/citybus/stop/${stopId}`,
+            CTB_ETA: (stopId, route) => `https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${stopId}/${route}`,
+            NLB_ROUTES: 'https://rt.data.gov.hk/v2/transport/nlb/route.php?action=list',
+            NLB_ROUTE_STOPS: (routeId) => `https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId=${routeId}`,
+            NLB_ETA: (routeId, stopId) => `https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId=${routeId}&stopId=${stopId}&language=zh`,
+            TD_FARE_JSON: 'https://static.data.gov.hk/td/routes-fares-json/ROUTE_BUS.json',
+            CSDI_BUS_GEO: (route) =>
+                `https://portal.csdi.gov.hk/server/services/common/td_rcd_1638844988873_41214/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=ROUTE_BUS&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=ROUTE_NAMEE='${encodeURIComponent(route)}'`
+        };
+
+        const VERIFIED_ROUTE_FARES = {
+            'KMB_1': '6.5', 'KMB_1A': '8.2', 'KMB_6': '6.1', 'KMB_32': '7.8', 'KMB_32M': '5.4',
+            'KMB_36': '6.1', 'KMB_253': '6.0', 'KMB_968': '27.0', 'KMB_960': '24.7', 'KMB_961': '24.7',
+            'KMB_101': '12.9', 'KMB_111': '12.9', 'KMB_116': '12.9', 'KMB_601': '12.9', 'KMB_680': '24.7',
+            'KMB_681': '24.7', 'KMB_307': '26.0', 'KMB_S1': '3.7', 'CTB_1': '4.7', 'CTB_1M': '6.5',
+            'CTB_101': '12.9', 'CTB_111': '12.9', 'CTB_116': '12.9', 'CTB_962X': '24.7', 'CTB_E21': '14.5', 'CTB_H1': '47.6'
+        };
+
+        const state = {
+            allRoutes: [], tdFareMap: {}, kmbStopsMap: {}, ctbStopsMap: {}, routeStopsCache: {}, sameStopRoutesCache: {},
+            selectedOperator: 'ALL', searchQuery: '', viewMode: 'ROUTES',
+            activeRoute: null, activeStops: [], expandedStopId: null, openSameStopPanelId: null,
+            activeMapStop: null, leafletMapInstance: null, leafletMarkers: {},
+            p2pResult: null, etaTimer: null, countdown: 30,
+            isLightMode: localStorage.getItem('hk_bus_eta_theme') === 'light',
+            favorites: JSON.parse(localStorage.getItem('hk_bus_eta_favs_v56') || '[]')
+        };
+
+        // 2. 輔助函數
+        function setStatus(msg) {
+            const el = document.getElementById('status-bar-text');
+            if (el) el.textContent = msg;
+            const syncEl = document.getElementById('last-sync-time');
+            if (syncEl) syncEl.textContent = new Date().toTimeString().split(' ')[0];
+        }
+
+        function formatMinutesDiff(etaIso) {
+            if (!etaIso) return null;
+            const diffSec = Math.floor((new Date(etaIso).getTime() - Date.now()) / 1000);
+            if (diffSec < 60) return { text: '即將到站', urgent: true };
+            const mins = Math.floor(diffSec / 60);
+            return { text: `${mins} 分鐘`, urgent: mins <= 3 };
+        }
+
+        function formatClockTime(etaIso) {
+            if (!etaIso) return '--:--';
+            const d = new Date(etaIso);
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+            if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
+            const R = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function getRouteFare(routeObj) {
+            const key = `${routeObj.operator}_${routeObj.route}`;
+            if (state.tdFareMap[key]) return state.tdFareMap[key];
+            if (routeObj.partnerOperator && state.tdFareMap[`${routeObj.partnerOperator}_${routeObj.route}`]) {
+                return state.tdFareMap[`${routeObj.partnerOperator}_${routeObj.route}`];
+            }
+            if (VERIFIED_ROUTE_FARES[key]) return VERIFIED_ROUTE_FARES[key];
+            if (routeObj.partnerOperator && VERIFIED_ROUTE_FARES[`${routeObj.partnerOperator}_${routeObj.route}`]) {
+                return VERIFIED_ROUTE_FARES[`${routeObj.partnerOperator}_${routeObj.route}`];
+            }
+            return null;
+        }
+
+        function cleanPlaceName(str) {
+            return (str || '').replace(/\(循環線\)|\(特別班次\)|巴士總站|總站|\(.*?\)|（.*?）/g, '').trim();
+        }
+
+        function isPlaceMatch(a, b) {
+            const ca = cleanPlaceName(a);
+            const cb = cleanPlaceName(b);
+            if (!ca || !cb) return false;
+            return ca.includes(cb) || cb.includes(ca) || (ca.length >= 2 && cb.length >= 2 && (ca.slice(0, 2) === cb.slice(0, 2) || ca.slice(-2) === cb.slice(-2)));
+        }
+
+        // 3. 載入全港路線與聯營合併
