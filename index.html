@@ -13,9 +13,7 @@
     <link rel="manifest" href="./manifest.json">
     <script>
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -59,9 +57,6 @@
             box-shadow: 0 3px 12px rgba(0,0,0,0.55);
         }
         .leaflet-popup-content-wrapper { border-radius: 14px; font-family: 'Inter', 'Noto Sans TC', sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
-        [id*="tiiny"], [class*="tiiny"], a[href*="tiiny.host"], iframe[src*="tiiny"] {
-            display: none !important; visibility: hidden !important; height: 0 !important; opacity: 0 !important; pointer-events: none !important;
-        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-900">
@@ -97,7 +92,7 @@
 
     <div class="w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-8 flex-1 flex flex-col gap-3.5">
 
-        <!-- 頂部標題與實時更新狀態欄（無截斷完整顯示） -->
+        <!-- 頂部標題與實時更新狀態欄 -->
         <header class="theme-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 via-amber-500 to-yellow-400 flex items-center justify-center shadow-lg shrink-0">
@@ -106,7 +101,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 id="app-main-title" class="text-base sm:text-lg font-extrabold tracking-tight text-white">全香港巴士實時ETA</h1>
-                        <span id="app-ver-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v6.2 完整無省略版</span>
+                        <span id="app-ver-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v6.3 極速秒開版</span>
                     </div>
                     <p class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5 flex-wrap">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"></span>
@@ -115,8 +110,8 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button id="lang-toggle-btn" title="Switch Language / 切換語言" class="theme-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-extrabold text-amber-400 transition cursor-pointer">EN</button>
-                <button id="theme-toggle-btn" title="切換白色/深色模式" class="theme-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">☀️ 白</button>
+                <button id="lang-toggle-btn" class="theme-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-extrabold text-amber-400 transition cursor-pointer">EN</button>
+                <button id="theme-toggle-btn" class="theme-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">☀️ 白</button>
                 <button id="manual-refresh-btn" class="theme-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
                     <span>🔄</span>
                     <span id="countdown-label">30s</span>
@@ -124,9 +119,20 @@
             </div>
         </header>
 
-        <!-- 功能模式切換、路線搜尋及點對點導航面板 -->
+        <!-- 功能模式切換、路線搜尋及點對點導航面板（直接內建按鈕，保證 0 秒即刻顯示） -->
         <section class="theme-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col gap-3">
-            <div id="op-tabs-grid" class="grid grid-cols-5 gap-1.5" role="tablist"></div>
+            <div id="op-tabs-grid" class="grid grid-cols-5 gap-1.5" role="tablist">
+                <button data-op="ALL" class="op-tab py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-amber-500 text-slate-950 shadow-md">全部</button>
+                <button data-op="KMB" class="op-tab theme-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 flex items-center justify-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>九巴/龍運</button>
+                <button data-op="CTB" class="op-tab theme-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 flex items-center justify-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-yellow-400 shrink-0"></span>城巴</button>
+                <button data-op="NLB" class="op-tab theme-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 flex items-center justify-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>嶼巴</button>
+                <button data-op="MTR" class="op-tab theme-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 flex items-center justify-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>港鐵巴</button>
+                <button data-op="SUN" class="op-tab theme-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 flex items-center justify-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-orange-400 shrink-0"></span>陽光巴</button>
+                <button data-op="PI" class="op-tab theme-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 flex items-center justify-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-pink-400 shrink-0"></span>珀麗灣</button>
+                <button data-op="DBAY" class="op-tab theme-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 flex items-center justify-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span>愉景灣</button>
+                <button data-op="BBI" class="op-tab py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-emerald-950/80 text-emerald-300 border border-emerald-700/50 flex items-center justify-center gap-0.5"><span>🔄</span>轉乘<span class="px-1 rounded bg-rose-500 text-white text-[8px] font-black">新</span></button>
+                <button data-op="P2P" class="op-tab py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-indigo-950/80 text-indigo-300 border border-indigo-700/50 flex items-center justify-center gap-1"><span>📍</span>點對點</button>
+            </div>
 
             <!-- 路線搜尋列 -->
             <div id="route-search-panel" class="flex flex-col gap-2.5">
@@ -187,8 +193,8 @@
         <!-- 主內容顯示區 -->
         <main id="main-content-area" class="theme-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl min-h-[380px] flex flex-col gap-3">
             <div class="flex-1 flex flex-col items-center justify-center py-14 text-slate-400 gap-3">
-                <div class="text-3xl animate-bounce">⏳</div>
-                <p id="loading-msg" class="text-sm font-medium text-center">正在連接香港巴士開放數據...</p>
+                <div class="text-3xl animate-bounce">🚌</div>
+                <p id="loading-msg" class="text-sm font-medium text-center">正在載入全香港巴士路線...</p>
             </div>
         </main>
 
@@ -217,52 +223,4 @@
                 <p id="fullscreen-map-sub" class="text-[10px] sm:text-[11px] text-slate-400">沿真實街道繪製高清紅線，點擊圖釘即時查看實時到站</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button id="switch-map-style-btn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold cursor-pointer">🗺️ 高清街道</button>
-                <button id="close-fullscreen-map-btn" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">✕ 關閉</button>
-            </div>
-        </div>
-        <div class="relative flex-1 w-full bg-slate-900">
-            <div id="leaflet-full-route-map" class="w-full h-full z-10"></div>
-            <iframe id="fullscreen-google-iframe" class="hidden w-full h-full border-0" loading="lazy"></iframe>
-        </div>
-        <div id="map-bottom-stops-bar" class="bg-slate-900 border-t border-slate-800 px-3 py-2 overflow-x-auto flex items-center gap-2 shrink-0"></div>
-    </div>
-
-    <script>
-        const I18N = {
-            zh: {
-                appTitle: '全香港巴士實時ETA',
-                verBadge: 'v6.2 完整無省略版',
-                subOps: '九巴 · 龍運 · 城巴 · 嶼巴 · 港鐵 · 陽光 · 珀麗灣 · 愉景灣',
-                themeLight: '☀️ 白',
-                themeDark: '🌙 深',
-                langBtn: 'EN',
-                tabs: { ALL: '全部', KMB: '九巴/龍運', CTB: '城巴', NLB: '嶼巴', MTR: '港鐵巴', SUN: '陽光巴', PI: '珀麗灣', DBAY: '愉景灣', BBI: '轉乘', BBI_NEW: '新', P2P: '點對點' },
-                searchPh: '輸入路線、地區 (例: 67X, K51, PB1, NR331)',
-                favBtn: '常用',
-                bbiHubLbl: '轉車站',
-                bbiRtLbl: '第一程',
-                bbiRtPh: '輸入落車路線 (例: 67X, 58M, 269D, K51)',
-                bbiHot: '熱門查詢：',
-                p2pOrigBadge: '起',
-                p2pOrigPh: '出發地（任何屋苑、鄉村、港鐵站，如：屯門公路轉車站）',
-                p2pDestBadge: '終',
-                p2pDestPh: '目的地（如：旺角、銅鑼灣、西九文化區）',
-                p2pSearchBtn: '🗺️ 搜尋路線 + 實時巴士到站預測',
-                p2pTry: '試試：',
-                loadingMsg: '正在連接九巴、龍運、城巴、嶼巴、港鐵巴士、陽光巴士（含寵物巴士PB）及愉景灣巴士數據',
-                statusReady: '就緒 · 點擊路線查看沿途巴士站、票價及實時到站',
-                footerDisclaimer: '⚠️ <strong>重要免責聲明：</strong>本程式為個人獨立開發之非官方資訊查詢工具，與任何巴士公司或香港特別行政區政府無從屬關係。所有巴士車費、分段收費、轉乘優惠及預計到站時間（ETA）<strong>「謹供參考」</strong>，實際應付車資及班次一概以登車時車廂收費器及各營辦商官方最新公布為準。',
-                openTermsLink: '📜 查閱完整服務條款、免責聲明及私隱政策',
-                to: '往',
-                from: '由',
-                departFrom: '開出',
-                jointMerge: '聯營合併',
-                circOut: '循環去程',
-                circIn: '循環回程',
-                refFarePrefix: '💰 參考 $',
-                foundRoutes: (n) => `共找到 ${n} 條路線`,
-                showTop70: '顯示首 70 筆 · 車費謹供參考',
-                noRouteFound: (q) => `找不到符合「${q}」的巴士路線`,
-                back: '← 返回',
-                favR
+                <button id="switch-map-style-btn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11
