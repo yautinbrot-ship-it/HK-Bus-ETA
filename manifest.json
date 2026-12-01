@@ -1,0 +1,27 @@
+{
+  "name": "全香港巴士實時ETA",
+  "short_name": "全香港巴士實時ETA",
+  "description": "覆蓋全香港九巴、龍運、城巴、嶼巴、港鐵巴士、陽光巴士（含寵物巴士PB）、珀麗灣及愉景灣巴士實時到站時間、車費參考、轉乘優惠及高清路線地圖。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f19",
+  "theme_color": "#f59e0b",
+  "lang": "zh-Hant-HK",
+  "categories": ["navigation", "travel"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
