@@ -24,24 +24,26 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Prepare web assets
+      - name: Prepare web assets and App Icon
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/
           [ -f manifest.json ] && cp manifest.json www/ || true
           [ -f sw.js ] && cp sw.js www/ || true
           [ -f privacy.html ] && cp privacy.html www/ || true
           [ -f icon-192.png ] && cp icon-192.png www/ || true
-          [ -f icon-512.png ] && cp icon-512.png www/ || true
+          [ -f icon-512.png ] && cp icon-512.png www/ && cp icon-512.png assets/icon.png || true
           sed -i 's/"webDir": "\."/"webDir": "www"/g' capacitor.config.json
 
-      - name: Install dependencies and add Android
+      - name: Install dependencies and generate icons
         run: |
           npm install
+          npm install -D @capacitor/assets
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
-      - name: Build Debug APK (Ready to install)
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
