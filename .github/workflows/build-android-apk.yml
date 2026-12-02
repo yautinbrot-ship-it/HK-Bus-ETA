@@ -1,4 +1,4 @@
-name: Build Native Fullscreen Android APK
+name: Build Signed Release APK & AAB
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
           [ -f icon-512.png ] && cp icon-512.png www/ && cp icon-512.png assets/icon.png || true
           sed -i 's/"webDir": "\."/"webDir": "www"/g' capacitor.config.json
 
-      - name: Install dependencies and generate icons
+      - name: Install dependencies and generate Android project
         run: |
           npm install
           npm install -D @capacitor/assets
@@ -43,14 +43,44 @@ jobs:
           npx capacitor-assets generate --android
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Generate Release Keystore and Configure Gradle Signing
+        run: |
+          keytool -genkey -v -keystore android/app/release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias hkbuseta -storepass HKBusETA2026 -keypass HKBusETA2026 -dname "CN=HKBusETA, OU=Dev, O=HKBusETA, L=HongKong, S=HK, C=HK"
+          cat << 'EOF' >> android/app/build.gradle
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file('release-key.jks')
+                      storePassword 'HKBusETA2026'
+                      keyAlias 'hkbuseta'
+                      keyPassword 'HKBusETA2026'
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+
+      - name: Build Signed Release APK & AAB
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease bundleRelease
 
-      - name: Upload APK Artifact
+      - name: Collect Store Submission Files
+        run: |
+          mkdir -p store-release
+          cp android/app/build/outputs/apk/release/app-release.apk store-release/HK-Bus-ETA-Release.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab store-release/HK-Bus-ETA-Release.aab
+          cp android/app/release-key.jks store-release/release-key.jks
+
+      - name: Upload Store Release Package
         uses: actions/upload-artifact@v4
         with:
-          name: HK-Bus-ETA-Native-Fullscreen-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: HK-Bus-ETA-Store-Release-Package
+          path: store-release/
