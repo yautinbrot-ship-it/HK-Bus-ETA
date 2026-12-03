@@ -1,0 +1,118 @@
+name: Build Android Release AAB and APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html www/
+          if [ -f manifest.json ]; then cp manifest.json www/; fi
+          if [ -f sw.js ]; then cp sw.js www/; fi
+          if [ -f privacy.html ]; then cp privacy.html www/; fi
+          if [ -f icon-192.png ]; then cp icon-192.png www/; fi
+          if [ -f icon-512.png ]; then cp icon-512.png www/; fi
+
+      - name: Install dependencies and sync Capacitor Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Inject location permissions into AndroidManifest.xml
+        run: |
+          python3 -c '
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+          perms = (
+              "<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n"
+              "    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n"
+              "    <uses-feature android:name=\"android.hardware.location.gps\" android:required=\"false\" />\n"
+              "    <application"
+          )
+          if "ACCESS_FINE_LOCATION" not in content:
+              content = content.replace("<application", perms, 1)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
+          '
+
+      - name: Copy app icons to mipmap folders
+        run: |
+          if [ -f icon-512.png ]; then
+            for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p "android/app/src/main/res/$d"
+              cp icon-512.png "android/app/src/main/res/$d/ic_launcher.png"
+              cp icon-512.png "android/app/src/main/res/$d/ic_launcher_round.png"
+              cp icon-512.png "android/app/src/main/res/$d/ic_launcher_foreground.png"
+            done
+          fi
+
+      - name: Build signed APK and AAB
+        run: |
+          keytool -genkeypair -v \
+            -keystore release-key.keystore \
+            -alias hkbuseta \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass hkbuseta2026 \
+            -keypass hkbuseta2026 \
+            -dname "CN=HK Bus ETA, OU=App, O=Independent, L=Hong Kong, ST=Hong Kong, C=HK"
+
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease
+          cd ..
+
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks release-key.keystore \
+            --ks-pass pass:hkbuseta2026 \
+            --key-pass pass:hkbuseta2026 \
+            --out HK-Bus-ETA-Release.apk \
+            aligned.apk
+
+          jarsigner -verbose \
+            -sigalg SHA256withRSA \
+            -digestalg SHA-256 \
+            -keystore release-key.keystore \
+            -storepass hkbuseta2026 \
+            -keypass hkbuseta2026 \
+            android/app/build/outputs/bundle/release/app-release.aab \
+            hkbuseta
+
+          mkdir -p artifacts-out
+          cp HK-Bus-ETA-Release.apk artifacts-out/
+          cp android/app/build/outputs/bundle/release/app-release.aab artifacts-out/HK-Bus-ETA-Release.aab
+          cp release-key.keystore artifacts-out/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: HK-Bus-ETA-Android-Build
+          path: artifacts-out/
+          retention-days: 90
