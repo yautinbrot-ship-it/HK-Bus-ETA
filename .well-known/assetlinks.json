@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.yautinbrot_ship_it.twa",
-        "sha256_cert_fingerprints": ["E5:34:63:7A:44:24:D5:56:D9:58:69:06:06:B6:7C:AB:CD:70:86:B7:45:57:6B:10:FE:B0:E4:F6:C7:1A:E9:8F"]
+        "sha256_cert_fingerprints": ["70:D7:6B:45:E4:52:3A:66:13:69:A0:FF:4D:B5:EE:D1:E4:85:14:AB:DD:BF:52:98:67:D0:D8:2D:75:FF:D5:DC"]
       }
     }]
