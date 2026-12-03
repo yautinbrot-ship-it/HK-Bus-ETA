@@ -1,341 +1,343 @@
 name: Build Pure Native Fullscreen App
-​on:
-push:
-branches:
-- main
-- master
-workflow_dispatch:
-​jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- name: Checkout Repository
-uses: actions/checkout@v4
-​- name: Setup Java 17
-uses: actions/setup-java@v4
-with:
-distribution: 'temurin'
-java-version: '17'
-​- name: Install Android SDK 35 and Gradle 8.7
-run: |
-SDKM=$(find "$ANDROID_HOME" -name sdkmanager | head -n 1)
-yes | "$SDKM" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
-"$SDKM" --sdk_root="$ANDROID_HOME" "platforms;android-35" "build-tools;35.0.0"
-curl -sSL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
-unzip -q /tmp/gradle.zip -d /tmp/
-​- name: Generate Pure Native Android WebView Project
-env:
-BUILD_NUMBER: ${{ github.run_number }}
-run: |
-python3 - << 'PYEOF'
-import os, shutil, struct, zlib
-​ws = os.environ["GITHUB_WORKSPACE"]
-sdk = os.environ["ANDROID_HOME"]
-ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 10
-base = "/tmp/native-app"
-​os.makedirs(f"{base}/app/src/main/java/com/hkbuseta/full", exist_ok=True)
-os.makedirs(f"{base}/app/src/main/assets", exist_ok=True)
-os.makedirs(f"{base}/app/src/main/res/mipmap-xxhdpi", exist_ok=True)
-​def write_lines(path, lines):
-with open(path, "w", encoding="utf-8") as f:
-f.write("\n".join(lines) + "\n")
-​write_lines(f"{base}/local.properties", [
-f"sdk.dir={sdk}"
-])
-​write_lines(f"{base}/gradle.properties", [
-"org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8",
-"android.useAndroidX=false"
-])
-​write_lines(f"{base}/settings.gradle", [
-"pluginManagement {",
-"    repositories {",
-"        google()",
-"        mavenCentral()",
-"        gradlePluginPortal()",
-"    }",
-"}",
-"dependencyResolutionManagement {",
-"    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)",
-"    repositories {",
-"        google()",
-"        mavenCentral()",
-"    }",
-"}",
-"rootProject.name = 'HKBusETA'",
-"include ':app'"
-])
-​write_lines(f"{base}/build.gradle", [
-"plugins {",
-"    id 'com.android.application' version '8.5.2' apply false",
-"}"
-])
-​write_lines(f"{base}/app/build.gradle", [
-"plugins {",
-"    id 'com.android.application'",
-"}",
-"android {",
-"    namespace 'com.hkbuseta.full'",
-"    compileSdk 35",
-"    defaultConfig {",
-"        applicationId 'com.hkbuseta.full'",
-"        minSdk 24",
-"        targetSdk 35",
-f"        versionCode {ver_code}",
-f"        versionName '1.0.{ver_code}'",
-"    }",
-"    signingConfigs {",
-"        release {",
-"            storeFile file("${rootProject.projectDir}/release-key.keystore")",
-"            storePassword 'hkbuseta2026'",
-"            keyAlias 'hkbuseta'",
-"            keyPassword 'hkbuseta2026'",
-"        }",
-"    }",
-"    buildTypes {",
-"        release {",
-"            signingConfig signingConfigs.release",
-"            minifyEnabled false",
-"            shrinkResources false",
-"        }",
-"    }",
-"    compileOptions {",
-"        sourceCompatibility JavaVersion.VERSION_17",
-"        targetCompatibility JavaVersion.VERSION_17",
-"    }",
-"}",
-"dependencies {",
-"}"
-])
-​write_lines(f"{base}/app/src/main/AndroidManifest.xml", [
-"<?xml version=\"1.0\" encoding=\"utf-8\"?>",
-"<manifest xmlns:android="http://schemas.android.com/apk/res/android">",
-"    <uses-permission android:name="android.permission.INTERNET" />",
-"    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />",
-"    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />",
-"    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />",
-"    <uses-feature android:name="android.hardware.location.gps" android:required="false" />",
-"    <application",
-"        android:allowBackup="true"",
-"        android:icon="@mipmap/ic_launcher"",
-"        android:roundIcon="@mipmap/ic_launcher_round"",
-"        android:label="\u5168\u9999\u6e2f\u5df4\u58eb\u5be6\u6642ETA"",
-"        android:usesCleartextTraffic="true"",
-"        android:hardwareAccelerated="true"",
-"        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">",
-"        <activity",
-"            android:name=".MainActivity"",
-"            android:exported="true"",
-"            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"",
-"            android:windowSoftInputMode="adjustResize">",
-"            <intent-filter>",
-"                <action android:name="android.intent.action.MAIN" />",
-"                <category android:name="android.intent.category.LAUNCHER" />",
-"            </intent-filter>",
-"        </activity>",
-"    </application>",
-"</manifest>"
-])
-​write_lines(f"{base}/app/src/main/java/com/hkbuseta/full/MainActivity.java", [
-"package com.hkbuseta.full;",
-"import android.Manifest;",
-"import android.app.Activity;",
-"import android.content.Intent;",
-"import android.content.pm.PackageManager;",
-"import android.graphics.Color;",
-"import android.net.Uri;",
-"import android.os.Bundle;",
-"import android.view.ViewGroup;",
-"import android.view.Window;",
-"import android.view.WindowManager;",
-"import android.webkit.GeolocationPermissions;",
-"import android.webkit.ValueCallback;",
-"import android.webkit.WebChromeClient;",
-"import android.webkit.WebResourceRequest;",
-"import android.webkit.WebResourceResponse;",
-"import android.webkit.WebSettings;",
-"import android.webkit.WebView;",
-"import android.webkit.WebViewClient;",
-"import android.widget.FrameLayout;",
-"import java.io.ByteArrayInputStream;",
-"import java.io.InputStream;",
-"import java.nio.charset.StandardCharsets;",
-"import java.util.HashMap;",
-"import java.util.Map;",
-"public class MainActivity extends Activity {",
-"    private WebView webView;",
-"    private String geoOrigin;",
-"    private GeolocationPermissions.Callback geoCallback;",
-"    @Override",
-"    @SuppressWarnings("deprecation")",
-"    protected void onCreate(Bundle savedInstanceState) {",
-"        super.onCreate(savedInstanceState);",
-"        requestWindowFeature(Window.FEATURE_NO_TITLE);",
-"        Window w = getWindow();",
-"        w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);",
-"        w.setStatusBarColor(Color.parseColor("#0b0f19"));",
-"        w.setNavigationBarColor(Color.parseColor("#0b0f19"));",
-"        FrameLayout root = new FrameLayout(this);",
-"        root.setBackgroundColor(Color.parseColor("#0b0f19"));",
-"        root.setFitsSystemWindows(true);",
-"        webView = new WebView(this);",
-"        webView.setBackgroundColor(Color.parseColor("#0b0f19"));",
-"        root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));",
-"        setContentView(root);",
-"        WebSettings s = webView.getSettings();",
-"        s.setJavaScriptEnabled(true);",
-"        s.setDomStorageEnabled(true);",
-"        s.setDatabaseEnabled(true);",
-"        s.setGeolocationEnabled(true);",
-"        s.setLoadsImagesAutomatically(true);",
-"        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);",
-"        String ua = s.getUserAgentString();",
-"        if (ua != null) s.setUserAgentString(ua.replace("; wv", ""));",
-"        webView.setWebViewClient(new WebViewClient() {",
-"            @Override",
-"            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {",
-"                Uri uri = request.getUrl();",
-"                if (uri != null && "appassets.local".equalsIgnoreCase(uri.getHost())) {",
-"                    String path = uri.getPath();",
-"                    if (path == null || path.isEmpty() || "/".equals(path)) path = "/index.html";",
-"                    String asset = path.startsWith("/") ? path.substring(1) : path;",
-"                    Map<String, String> headers = new HashMap<>();",
-"                    headers.put("Access-Control-Allow-Origin", "*");",
-"                    if ("sw.js".equals(asset)) {",
-"                        return new WebResourceResponse("application/javascript", "UTF-8", 200, "OK", headers,",
-"                            new ByteArrayInputStream("self.addEventListener('install',()=>self.skipWaiting());".getBytes(StandardCharsets.UTF_8)));",
-"                    }",
-"                    try {",
-"                        InputStream is = getAssets().open(asset);",
-"                        String mime = "text/html";",
-"                        if (asset.endsWith(".json")) mime = "application/json";",
-"                        else if (asset.endsWith(".js")) mime = "application/javascript";",
-"                        else if (asset.endsWith(".png")) mime = "image/png";",
-"                        return new WebResourceResponse(mime, "UTF-8", 200, "OK", headers, is);",
-"                    } catch (Exception e) {",
-"                        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", headers,",
-"                            new ByteArrayInputStream(new byte[0]));",
-"                    }",
-"                }",
-"                return super.shouldInterceptRequest(view, request);",
-"            }",
-"            @Override",
-"            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {",
-"                if (!request.isForMainFrame()) return false;",
-"                Uri uri = request.getUrl();",
-"                if (uri == null) return false;",
-"                String sch = uri.getScheme();",
-"                if ("http".equalsIgnoreCase(sch) || "https".equalsIgnoreCase(sch)) {",
-"                    if (uri.getPath() != null && uri.getPath().endsWith("privacy.html")) {",
-"                        view.loadUrl("https://appassets.local/privacy.html");",
-"                        return true;",
-"                    }",
-"                    return false;",
-"                }",
-"                try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}",
-"                return true;",
-"            }",
-"        });",
-"        webView.setWebChromeClient(new WebChromeClient() {",
-"            @Override",
-"            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {",
-"                boolean fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;",
-"                boolean coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;",
-"                if (fine || coarse) {",
-"                    callback.invoke(origin, true, false);",
-"                } else {",
-"                    geoOrigin = origin;",
-"                    geoCallback = callback;",
-"                    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 1001);",
-"                }",
-"            }",
-"        });",
-"        webView.loadUrl("https://appassets.local/index.html");",
-"    }",
-"    @Override",
-"    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {",
-"        super.onRequestPermissionsResult(requestCode, permissions, grantResults);",
-"        if (requestCode == 1001 && geoCallback != null) {",
-"            boolean ok = false;",
-"            if (grantResults != null) {",
-"                for (int r : grantResults) { if (r == PackageManager.PERMISSION_GRANTED) { ok = true; break; } }",
-"            }",
-"            geoCallback.invoke(geoOrigin, ok, false);",
-"            geoCallback = null;",
-"            geoOrigin = null;",
-"        }",
-"    }",
-"    @Override",
-"    @SuppressWarnings("deprecation")",
-"    public void onBackPressed() {",
-"        if (webView != null) {",
-"            webView.evaluateJavascript(",
-"                "(function(){var m=document.getElementById('fullscreen-map-modal');if(m&&!m.classList.contains('hidden')){m.classList.add('hidden');return '1';}var b=document.getElementById('back-to-routes-btn');if(b){b.click();return '1';}return '0';})()",",
-"                new ValueCallback<String>() {",
-"                    @Override",
-"                    public void onReceiveValue(String val) {",
-"                        if ("\"1\"".equals(val)) return;",
-"                        if (webView.canGoBack()) webView.goBack();",
-"                        else finish();",
-"                    }",
-"                }",
-"            );",
-"            return;",
-"        }",
-"        super.onBackPressed();",
-"    }",
-"}"
-])
-​for fname in ["index.html", "privacy.html", "manifest.json", "icon-192.png", "icon-512.png"]:
-src = os.path.join(ws, fname)
-if os.path.isfile(src):
-shutil.copyfile(src, f"{base}/app/src/main/assets/{fname}")
-​if not os.path.isfile(f"{base}/app/src/main/assets/privacy.html"):
-write_lines(f"{base}/app/src/main/assets/privacy.html", [
-"<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>私隱權政策</title></head>",
-"<body style='font-family:sans-serif;background:#0b0f19;color:#f8fafc;padding:24px;line-height:1.7'>",
-"<h2>私隱權政策及使用條款</h2><p>本應用程式為獨立開發之非官方香港巴士到站查詢工具，數據源自香港政府「資料一線通」開放數據。GPS 定位座標僅於裝置本地計算附近巴士站距離，絕不會上傳或儲存至任何外部伺服器。</p>",
-"<p><a href='index.html' style='color:#fbbf24'>← 返回主頁</a></p></body></html>"
-])
-​def make_fallback_png(w, h):
-raw = b"".join(b"\x00" + b"\xf5\x9e\x0b\xff" * w for _ in range(h))
-def chunk(tag, data):
-return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
-return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-​icon_bytes = None
-for ic in ["icon-512.png", "icon-192.png"]:
-p = os.path.join(ws, ic)
-if os.path.isfile(p):
-data = open(p, "rb").read()
-if data[:8] == b"\x89PNG\r\n\x1a\n":
-icon_bytes = data
-break
-if not icon_bytes:
-icon_bytes = make_fallback_png(192, 192)
-​for target in ["ic_launcher.png", "ic_launcher_round.png"]:
-with open(f"{base}/app/src/main/res/mipmap-xxhdpi/{target}", "wb") as f:
-f.write(icon_bytes)
-PYEOF
-​- name: Compile and Sign Fullscreen APK and Google Play AAB
-run: |
-if [ -f "$GITHUB_WORKSPACE/release-key.keystore" ]; then
-cp "$GITHUB_WORKSPACE/release-key.keystore" /tmp/native-app/release-key.keystore
-else
-keytool -genkeypair -v 
--keystore /tmp/native-app/release-key.keystore 
--alias hkbuseta 
--keyalg RSA -keysize 2048 -validity 10000 
--storepass hkbuseta2026 -keypass hkbuseta2026 
--dname "CN=HK Bus ETA, OU=App, O=HKBusETA, L=Hong Kong, ST=Hong Kong, C=HK"
-fi
-cd /tmp/native-app
-/tmp/gradle-8.7/bin/gradle assembleRelease bundleRelease --no-daemon
-mkdir -p /tmp/release-out
-cp app/build/outputs/apk/release/app-release.apk /tmp/release-out/HK-Bus-ETA-Fullscreen.apk
-cp app/build/outputs/bundle/release/app-release.aab /tmp/release-out/HK-Bus-ETA-GooglePlay.aab
-cp release-key.keystore /tmp/release-out/release-key.keystore
-​- name: Upload Native Fullscreen Package
-uses: actions/upload-artifact@v4
-with:
-name: HK-Bus-ETA-Ultra-Package
-path: /tmp/release-out/
-retention-days: 90
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Android SDK 35 and Gradle 8.7
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKM=$(find "$SDK_ROOT" -name sdkmanager | head -n 1)
+          (yes | "$SDKM" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1) || true
+          "$SDKM" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0"
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp/
+
+      - name: Generate Pure Native Android WebView Project
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 - << 'PYEOF'
+          import os, shutil, struct, subprocess, zlib
+          ws = os.environ["GITHUB_WORKSPACE"]
+          sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+          ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 20
+          base = "/tmp/native-app"
+          os.makedirs(f"{base}/app/src/main/java/com/hkbuseta/full", exist_ok=True)
+          os.makedirs(f"{base}/app/src/main/assets", exist_ok=True)
+          os.makedirs(f"{base}/app/src/main/res/mipmap-xxhdpi", exist_ok=True)
+          def write_lines(path, lines):
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write("\n".join(lines) + "\n")
+          write_lines(f"{base}/local.properties", [f"sdk.dir={sdk}"])
+          write_lines(f"{base}/gradle.properties", [
+              "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8",
+              "android.useAndroidX=true"
+          ])
+          write_lines(f"{base}/settings.gradle", [
+              "pluginManagement {",
+              "    repositories { google(); mavenCentral(); gradlePluginPortal() }",
+              "}",
+              "dependencyResolutionManagement {",
+              "    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)",
+              "    repositories { google(); mavenCentral() }",
+              "}",
+              "rootProject.name = 'HKBusETA'",
+              "include ':app'"
+          ])
+          write_lines(f"{base}/build.gradle", [
+              "plugins {",
+              "    id 'com.android.application' version '8.5.2' apply false",
+              "}"
+          ])
+          write_lines(f"{base}/app/build.gradle", [
+              "plugins { id 'com.android.application' }",
+              "android {",
+              "    namespace 'com.hkbuseta.full'",
+              "    compileSdk 35",
+              "    defaultConfig {",
+              "        applicationId 'com.hkbuseta.full'",
+              "        minSdk 24",
+              "        targetSdk 35",
+              f"        versionCode {ver_code}",
+              f"        versionName '1.0.{ver_code}'",
+              "    }",
+              "    signingConfigs {",
+              "        release {",
+              "            storeFile file('../release-key.keystore')",
+              "            storePassword 'hkbuseta2026'",
+              "            keyAlias 'hkbuseta'",
+              "            keyPassword 'hkbuseta2026'",
+              "            v1SigningEnabled true",
+              "            v2SigningEnabled true",
+              "        }",
+              "    }",
+              "    buildTypes {",
+              "        release {",
+              "            signingConfig signingConfigs.release",
+              "            minifyEnabled false",
+              "            shrinkResources false",
+              "        }",
+              "    }",
+              "    compileOptions {",
+              "        sourceCompatibility JavaVersion.VERSION_17",
+              "        targetCompatibility JavaVersion.VERSION_17",
+              "    }",
+              "}",
+              "dependencies {}"
+          ])
+          write_lines(f"{base}/app/src/main/AndroidManifest.xml", [
+              '<?xml version="1.0" encoding="utf-8"?>',
+              '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
+              '    <uses-permission android:name="android.permission.INTERNET" />',
+              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
+              '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+              '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+              '    <uses-feature android:name="android.hardware.location.gps" android:required="false" />',
+              '    <application',
+              '        android:allowBackup="true"',
+              '        android:icon="@mipmap/ic_launcher"',
+              '        android:roundIcon="@mipmap/ic_launcher_round"',
+              '        android:label="\u5168\u9999\u6e2f\u5df4\u58eb\u5be6\u6642ETA"',
+              '        android:usesCleartextTraffic="true"',
+              '        android:hardwareAccelerated="true"',
+              '        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">',
+              '        <activity',
+              '            android:name=".MainActivity"',
+              '            android:exported="true"',
+              '            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"',
+              '            android:windowSoftInputMode="adjustResize">',
+              '            <intent-filter>',
+              '                <action android:name="android.intent.action.MAIN" />',
+              '                <category android:name="android.intent.category.LAUNCHER" />',
+              '            </intent-filter>',
+              '        </activity>',
+              '    </application>',
+              '</manifest>'
+          ])
+          write_lines(f"{base}/app/src/main/java/com/hkbuseta/full/MainActivity.java", [
+              "package com.hkbuseta.full;",
+              "import android.Manifest;",
+              "import android.app.Activity;",
+              "import android.content.Intent;",
+              "import android.content.pm.PackageManager;",
+              "import android.graphics.Color;",
+              "import android.net.Uri;",
+              "import android.os.Bundle;",
+              "import android.view.ViewGroup;",
+              "import android.view.Window;",
+              "import android.view.WindowManager;",
+              "import android.webkit.GeolocationPermissions;",
+              "import android.webkit.ValueCallback;",
+              "import android.webkit.WebChromeClient;",
+              "import android.webkit.WebResourceRequest;",
+              "import android.webkit.WebResourceResponse;",
+              "import android.webkit.WebSettings;",
+              "import android.webkit.WebView;",
+              "import android.webkit.WebViewClient;",
+              "import android.widget.FrameLayout;",
+              "import java.io.ByteArrayInputStream;",
+              "import java.io.InputStream;",
+              "import java.nio.charset.StandardCharsets;",
+              "import java.util.HashMap;",
+              "import java.util.Map;",
+              "public class MainActivity extends Activity {",
+              "    private WebView webView;",
+              "    private String geoOrigin;",
+              "    private GeolocationPermissions.Callback geoCallback;",
+              "    @Override",
+              "    @SuppressWarnings(\"deprecation\")",
+              "    protected void onCreate(Bundle savedInstanceState) {",
+              "        super.onCreate(savedInstanceState);",
+              "        requestWindowFeature(Window.FEATURE_NO_TITLE);",
+              "        Window w = getWindow();",
+              "        w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);",
+              "        w.setStatusBarColor(Color.parseColor(\"#0b0f19\"));",
+              "        w.setNavigationBarColor(Color.parseColor(\"#0b0f19\"));",
+              "        FrameLayout root = new FrameLayout(this);",
+              "        root.setBackgroundColor(Color.parseColor(\"#0b0f19\"));",
+              "        root.setFitsSystemWindows(true);",
+              "        webView = new WebView(this);",
+              "        webView.setBackgroundColor(Color.parseColor(\"#0b0f19\"));",
+              "        root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));",
+              "        setContentView(root);",
+              "        WebSettings s = webView.getSettings();",
+              "        s.setJavaScriptEnabled(true);",
+              "        s.setDomStorageEnabled(true);",
+              "        s.setDatabaseEnabled(true);",
+              "        s.setGeolocationEnabled(true);",
+              "        s.setLoadsImagesAutomatically(true);",
+              "        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);",
+              "        String ua = s.getUserAgentString();",
+              "        if (ua != null) s.setUserAgentString(ua.replace(\"; wv\", \"\"));",
+              "        webView.setWebViewClient(new WebViewClient() {",
+              "            @Override",
+              "            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {",
+              "                Uri uri = request.getUrl();",
+              "                if (uri != null && \"appassets.local\".equalsIgnoreCase(uri.getHost())) {",
+              "                    String path = uri.getPath();",
+              "                    if (path == null || path.isEmpty() || \"/\".equals(path)) path = \"/index.html\";",
+              "                    String asset = path.startsWith(\"/\") ? path.substring(1) : path;",
+              "                    Map<String, String> headers = new HashMap<>();",
+              "                    headers.put(\"Access-Control-Allow-Origin\", \"*\");",
+              "                    if (\"sw.js\".equals(asset)) {",
+              "                        return new WebResourceResponse(\"application/javascript\", \"UTF-8\", 200, \"OK\", headers,",
+              "                            new ByteArrayInputStream(\"self.addEventListener('install',()=>self.skipWaiting());\".getBytes(StandardCharsets.UTF_8)));",
+              "                    }",
+              "                    try {",
+              "                        InputStream is = getAssets().open(asset);",
+              "                        String mime = \"text/html\";",
+              "                        if (asset.endsWith(\".json\")) mime = \"application/json\";",
+              "                        else if (asset.endsWith(\".js\")) mime = \"application/javascript\";",
+              "                        else if (asset.endsWith(\".png\")) mime = \"image/png\";",
+              "                        return new WebResourceResponse(mime, \"UTF-8\", 200, \"OK\", headers, is);",
+              "                    } catch (Exception e) {",
+              "                        return new WebResourceResponse(\"text/plain\", \"UTF-8\", 404, \"Not Found\", headers,",
+              "                            new ByteArrayInputStream(new byte[0]));",
+              "                    }",
+              "                }",
+              "                return super.shouldInterceptRequest(view, request);",
+              "            }",
+              "            @Override",
+              "            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {",
+              "                if (!request.isForMainFrame()) return false;",
+              "                Uri uri = request.getUrl();",
+              "                if (uri == null) return false;",
+              "                String sch = uri.getScheme();",
+              "                if (\"http\".equalsIgnoreCase(sch) || \"https\".equalsIgnoreCase(sch)) {",
+              "                    if (uri.getPath() != null && uri.getPath().endsWith(\"privacy.html\")) {",
+              "                        view.loadUrl(\"https://appassets.local/privacy.html\");",
+              "                        return true;",
+              "                    }",
+              "                    return false;",
+              "                }",
+              "                try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}",
+              "                return true;",
+              "            }",
+              "        });",
+              "        webView.setWebChromeClient(new WebChromeClient() {",
+              "            @Override",
+              "            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {",
+              "                boolean fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;",
+              "                boolean coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;",
+              "                if (fine || coarse) {",
+              "                    callback.invoke(origin, true, false);",
+              "                } else {",
+              "                    geoOrigin = origin;",
+              "                    geoCallback = callback;",
+              "                    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 1001);",
+              "                }",
+              "            }",
+              "        });",
+              "        webView.loadUrl(\"https://appassets.local/index.html\");",
+              "    }",
+              "    @Override",
+              "    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {",
+              "        super.onRequestPermissionsResult(requestCode, permissions, grantResults);",
+              "        if (requestCode == 1001 && geoCallback != null) {",
+              "            boolean ok = false;",
+              "            if (grantResults != null) {",
+              "                for (int r : grantResults) { if (r == PackageManager.PERMISSION_GRANTED) { ok = true; break; } }",
+              "            }",
+              "            geoCallback.invoke(geoOrigin, ok, false);",
+              "            geoCallback = null;",
+              "            geoOrigin = null;",
+              "        }",
+              "    }",
+              "    @Override",
+              "    @SuppressWarnings(\"deprecation\")",
+              "    public void onBackPressed() {",
+              "        if (webView != null) {",
+              "            webView.evaluateJavascript(",
+              "                \"(function(){var m=document.getElementById('fullscreen-map-modal');if(m&&!m.classList.contains('hidden')){m.classList.add('hidden');return '1';}var b=document.getElementById('back-to-routes-btn');if(b){b.click();return '1';}return '0';})()\",",
+              "                new ValueCallback<String>() {",
+              "                    @Override",
+              "                    public void onReceiveValue(String val) {",
+              "                        if (val != null && val.contains(\"1\")) return;",
+              "                        if (webView.canGoBack()) webView.goBack();",
+              "                        else finish();",
+              "                    }",
+              "                }",
+              "            );",
+              "            return;",
+              "        }",
+              "        super.onBackPressed();",
+              "    }",
+              "}"
+          ])
+          for fname in ["index.html", "privacy.html", "manifest.json", "icon-192.png", "icon-512.png"]:
+              src = os.path.join(ws, fname)
+              if os.path.isfile(src):
+                  shutil.copyfile(src, f"{base}/app/src/main/assets/{fname}")
+          if not os.path.isfile(f"{base}/app/src/main/assets/privacy.html"):
+              write_lines(f"{base}/app/src/main/assets/privacy.html", [
+                  "<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>私隱權政策</title></head>",
+                  "<body style='font-family:sans-serif;background:#0b0f19;color:#f8fafc;padding:24px;line-height:1.7'>",
+                  "<h2>私隱權政策及使用條款</h2><p>本應用程式為獨立開發之非官方香港巴士到站查詢工具，數據源自香港政府開放數據。GPS 定位座標僅於裝置本地計算附近巴士站距離，絕不會上傳或儲存至任何外部伺服器。</p>",
+                  "<p><a href='index.html' style='color:#fbbf24'>← 返回主頁</a></p></body></html>"
+              ])
+          def make_fallback_png(w, h):
+              raw = b"".join(b"\x00" + b"\xf5\x9e\x0b\xff" * w for _ in range(h))
+              def chunk(tag, data):
+                  return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+              return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          icon_bytes = None
+          for ic in ["icon-512.png", "icon-192.png"]:
+              p = os.path.join(ws, ic)
+              if os.path.isfile(p):
+                  try:
+                      subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", p, "-vf", "scale=192:192", "/tmp/clean_icon.png"], check=True)
+                      data = open("/tmp/clean_icon.png", "rb").read()
+                      if data[:8] == b"\x89PNG\r\n\x1a\n":
+                          icon_bytes = data
+                          break
+                  except Exception:
+                      data = open(p, "rb").read()
+                      if data[:8] == b"\x89PNG\r\n\x1a\n":
+                          icon_bytes = data
+                          break
+          if not icon_bytes:
+              icon_bytes = make_fallback_png(192, 192)
+          for target in ["ic_launcher.png", "ic_launcher_round.png"]:
+              with open(f"{base}/app/src/main/res/mipmap-xxhdpi/{target}", "wb") as f:
+                  f.write(icon_bytes)
+          PYEOF
+
+      - name: Compile and Sign Fullscreen APK and Google Play AAB
+        run: |
+          if [ -f "$GITHUB_WORKSPACE/release-key.keystore" ]; then
+            cp "$GITHUB_WORKSPACE/release-key.keystore" /tmp/native-app/release-key.keystore
+          else
+            keytool -genkeypair -v -keystore /tmp/native-app/release-key.keystore -alias hkbuseta -keyalg RSA -keysize 2048 -validity 10000 -storepass hkbuseta2026 -keypass hkbuseta2026 -dname "CN=HK Bus ETA, OU=App, O=HKBusETA, L=Hong Kong, ST=Hong Kong, C=HK"
+          fi
+          cd /tmp/native-app
+          /tmp/gradle-8.7/bin/gradle assembleRelease bundleRelease --no-daemon
+          mkdir -p /tmp/release-out
+          APK_FILE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          AAB_FILE=$(find app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          cp "$APK_FILE" /tmp/release-out/HK-Bus-ETA-Fullscreen.apk
+          cp "$AAB_FILE" /tmp/release-out/HK-Bus-ETA-GooglePlay.aab
+          cp release-key.keystore /tmp/release-out/release-key.keystore
+
+      - name: Upload Native Fullscreen Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: HK-Bus-ETA-Ultra-Package
+          path: /tmp/release-out/
+          retention-days: 90
