@@ -32,12 +32,17 @@ run: |
 npm install
 npx cap add android
 npx cap sync android
-​- name: Inject GPS Location Permissions into AndroidManifest.xml
+​- name: Inject GPS Location Permissions
 run: |
-MANIFEST="android/app/src/main/AndroidManifest.xml"
-sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />|' $MANIFEST
-cat $MANIFEST
-​- name: Configure Native App Icons & Fullscreen WebView
+node -e "
+const fs = require('fs');
+const p = 'android/app/src/main/AndroidManifest.xml';
+let xml = fs.readFileSync(p, 'utf8');
+const perms = '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n    <application';
+xml = xml.replace('<application', perms);
+fs.writeFileSync(p, xml);
+"
+​- name: Configure Native App Icons
 run: |
 if [ -f icon-512.png ]; then
 for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
