@@ -1,7 +1,9 @@
-name: Build HK Bus App v2
+name: Build HK Bus App Final
 ​on:
 push:
-branches: [ main, master ]
+branches:
+- main
+- master
 workflow_dispatch:
 ​jobs:
 build:
@@ -50,5 +52,5 @@ cp android/app/build/outputs/bundle/release/app-release.aab out/HK-Bus-ETA-Relea
 cp release-key.keystore out/
 - uses: actions/upload-artifact@v4
 with:
-name: HK-Bus-ETA-v2-Package
+name: HK-Bus-ETA-Final-Package
 path: out/
