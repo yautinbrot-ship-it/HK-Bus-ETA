@@ -11,108 +11,101 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: '20'
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
-          java-version: "21"
+          distribution: 'temurin'
+          java-version: '21'
 
-      - name: Prepare web assets
+      - name: Prepare Web Assets
         run: |
           mkdir -p www
           cp index.html www/
-          if [ -f manifest.json ]; then cp manifest.json www/; fi
-          if [ -f sw.js ]; then cp sw.js www/; fi
-          if [ -f privacy.html ]; then cp privacy.html www/; fi
-          if [ -f icon-192.png ]; then cp icon-192.png www/; fi
-          if [ -f icon-512.png ]; then cp icon-512.png www/; fi
+          for f in manifest.json sw.js privacy.html icon-192.png icon-512.png; do
+            [ -f "$f" ] && cp "$f" www/ || true
+          done
 
-      - name: Install dependencies and sync Capacitor Android
+      - name: Initialize Capacitor Android
         run: |
+          if [ ! -f package.json ]; then
+            cat <<'EOF' > package.json
+          {
+            "name": "hk-bus-realtime-eta",
+            "version": "1.1.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/core": "^6.1.2"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.1.2"
+            }
+          }
+          EOF
+          fi
+          if [ ! -f capacitor.config.json ]; then
+            cat <<'EOF' > capacitor.config.json
+          {
+            "appId": "com.hkbuseta.app",
+            "appName": "全香港巴士實時ETA",
+            "webDir": "www"
+          }
+          EOF
+          fi
           npm install
           npx cap add android
           npx cap sync android
 
-      - name: Inject location permissions into AndroidManifest.xml
+      - name: Add GPS Location Permissions
         run: |
-          python3 -c '
-          path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              content = f.read()
-          perms = (
-              "<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n"
-              "    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n"
-              "    <uses-feature android:name=\"android.hardware.location.gps\" android:required=\"false\" />\n"
-              "    <application"
-          )
-          if "ACCESS_FINE_LOCATION" not in content:
-              content = content.replace("<application", perms, 1)
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(content)
-          '
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            python3 - <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          txt = open(p, encoding="utf-8").read()
+          perms = '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <application'
+          if "ACCESS_FINE_LOCATION" not in txt and "<application" in txt:
+              txt = txt.replace("<application", perms, 1)
+              open(p, "w", encoding="utf-8").write(txt)
+          PY
+          fi
 
-      - name: Copy app icons to mipmap folders
+      - name: Copy Launcher Icons
         run: |
           if [ -f icon-512.png ]; then
             for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
               mkdir -p "android/app/src/main/res/$d"
               cp icon-512.png "android/app/src/main/res/$d/ic_launcher.png"
               cp icon-512.png "android/app/src/main/res/$d/ic_launcher_round.png"
-              cp icon-512.png "android/app/src/main/res/$d/ic_launcher_foreground.png"
             done
           fi
 
-      - name: Build signed APK and AAB
+      - name: Build Signed Release APK and AAB
         run: |
-          keytool -genkeypair -v \
-            -keystore release-key.keystore \
-            -alias hkbuseta \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass hkbuseta2026 \
-            -keypass hkbuseta2026 \
-            -dname "CN=HK Bus ETA, OU=App, O=Independent, L=Hong Kong, ST=Hong Kong, C=HK"
-
+          keytool -genkeypair -v -keystore release-key.keystore -alias hkbuseta -keyalg RSA -keysize 2048 -validity 10000 -storepass hkbuseta2026 -keypass hkbuseta2026 -dname "CN=HKBus, OU=Dev, O=Independent, L=HK, ST=HK, C=HK"
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease
           cd ..
+          BT=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          "$BT/zipalign" -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks release-key.keystore --ks-pass pass:hkbuseta2026 --key-pass pass:hkbuseta2026 --out HK-Bus-ETA-Release.apk aligned.apk
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.keystore -storepass hkbuseta2026 -keypass hkbuseta2026 android/app/build/outputs/bundle/release/app-release.aab hkbuseta
+          mkdir -p out
+          cp HK-Bus-ETA-Release.apk out/
+          cp android/app/build/outputs/bundle/release/app-release.aab out/HK-Bus-ETA-Release.aab
+          cp release-key.keystore out/
 
-          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
-          "$BUILD_TOOLS/zipalign" -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          "$BUILD_TOOLS/apksigner" sign \
-            --ks release-key.keystore \
-            --ks-pass pass:hkbuseta2026 \
-            --key-pass pass:hkbuseta2026 \
-            --out HK-Bus-ETA-Release.apk \
-            aligned.apk
-
-          jarsigner -verbose \
-            -sigalg SHA256withRSA \
-            -digestalg SHA-256 \
-            -keystore release-key.keystore \
-            -storepass hkbuseta2026 \
-            -keypass hkbuseta2026 \
-            android/app/build/outputs/bundle/release/app-release.aab \
-            hkbuseta
-
-          mkdir -p artifacts-out
-          cp HK-Bus-ETA-Release.apk artifacts-out/
-          cp android/app/build/outputs/bundle/release/app-release.aab artifacts-out/HK-Bus-ETA-Release.aab
-          cp release-key.keystore artifacts-out/
-
-      - name: Upload build artifacts
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: HK-Bus-ETA-Android-Build
-          path: artifacts-out/
-          retention-days: 90
+          path: out/
