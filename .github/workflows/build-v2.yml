@@ -8,47 +8,47 @@ build:
 runs-on: ubuntu-latest
 steps:
 - uses: actions/checkout@v4
-​- uses: actions/setup-node@v4
+- uses: actions/setup-node@v4
 with:
 node-version: '20'
-​- uses: actions/setup-java@v4
+- uses: actions/setup-java@v4
 with:
 distribution: 'temurin'
 java-version: '21'
-​- name: Prepare Web Assets
+- name: Prepare Web Assets
 run: |
 mkdir -p www
 cp index.html www/
 cp -f manifest.json sw.js privacy.html icon-192.png icon-512.png www/ 2>/dev/null || true
-​- name: Build Capacitor Android
+- name: Build Capacitor Android
 run: |
 npm install
 npx cap add android
 npx cap sync android
-​- name: Add GPS Permissions
+- name: Add GPS Permissions
 run: |
-sed -i 's/<application/<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /><application/' android/app/src/main/AndroidManifest.xml
-​- name: Copy Icons
+python3 -c 'p="android/app/src/main/AndroidManifest.xml"; s=open(p).read().replace("<application", "<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><application", 1); open(p,"w").write(s)'
+- name: Copy Icons
 run: |
 for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
 mkdir -p android/app/src/main/res/$d
-cp -f icon-512.png android/app/src/main/res/$d/ic_launcher.png 2>/dev/null || true
+cp -f icon-512.png android/app/src/main/res/d/ic_launcher.png 2>/dev/null || true
 done
-​- name: Sign APK and AAB
+- name: Sign APK and AAB
 run: |
 keytool -genkey -v -keystore release-key.keystore -alias hkbuseta -keyalg RSA -keysize 2048 -validity 10000 -storepass hkbuseta2026 -keypass hkbuseta2026 -dname "CN=HKBus,OU=Dev,O=Dev,L=HK,ST=HK,C=HK"
 cd android
 chmod +x gradlew
 ./gradlew assembleRelease bundleRelease
 cd ..
-BT=$(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 \vert{} sort -V \vert{} tail -n 1)$BT/zipalign -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+BT=(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 \vert{} sort -V \vert{} tail -n 1)$BT/zipalign -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
 $BT/apksigner sign --ks release-key.keystore --ks-pass pass:hkbuseta2026 --key-pass pass:hkbuseta2026 --out HK-Bus-ETA-Release.apk aligned.apk
 jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.keystore -storepass hkbuseta2026 -keypass hkbuseta2026 android/app/build/outputs/bundle/release/app-release.aab hkbuseta
 mkdir -p out
 cp HK-Bus-ETA-Release.apk out/
 cp android/app/build/outputs/bundle/release/app-release.aab out/HK-Bus-ETA-Release.aab
 cp release-key.keystore out/
-​- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v4
 with:
 name: HK-Bus-ETA-v2-Package
 path: out/
