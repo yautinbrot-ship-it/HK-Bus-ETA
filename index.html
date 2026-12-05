@@ -19,10 +19,11 @@ body.light{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
 #app{display:flex;flex-direction:column;height:100dvh;max-width:600px;margin:0 auto;padding:env(safe-area-inset-top,8px) 10px env(safe-area-inset-bottom,6px)}
-.hdr,.rtop,.panel{background:var(--card);border:1px solid var(--brd);border-radius:18px;box-shadow:var(--shd);flex-shrink:0}
-.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin-bottom:9px}
+.hdr,.rtop,.panel,.ftr-card{background:var(--card);border:1px solid var(--brd);border-radius:18px;box-shadow:var(--shd);flex-shrink:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin-bottom:8px}
 .rtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:8px}
-.panel{padding:12px;margin-bottom:9px}
+.panel{padding:12px;margin-bottom:8px}
+.ftr-card{padding:7px 12px;margin-top:4px;border-radius:14px}
 .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#fbbf24,#f59e0b 50%,#ef4444);box-shadow:0 4px 14px rgba(245,158,11,.38);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
 .btn{border:1px solid var(--brd);background:var(--card2);color:var(--txt);border-radius:12px;height:36px;padding:0 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .btn:active,.tab:active,.rcard:active{transform:scale(.97)}
@@ -43,8 +44,8 @@ body.light .tab.t-xfer{color:#059669}body.light .tab.t-p2p{color:#4f46e5}
 .sinp::placeholder{color:var(--sub);font-weight:500;font-size:13.5px}
 .sbtn{height:46px;padding:0 13px;border-radius:14px;font-size:13px}
 .sbtn-near{background:rgba(59,130,246,.13);border-color:rgba(59,130,246,.42)}
-#nearBanner{display:none;background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(16,185,129,.06));border:1px solid rgba(16,185,129,.5);border-radius:14px;padding:10px 13px;margin-bottom:8px;font-size:12.5px;cursor:pointer;align-items:center;justify-content:space-between;flex-shrink:0}
-#routeList,#stopListScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:9px;padding:2px 1px 10px;position:relative}
+#nearBanner{display:none;background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(16,185,129,.06));border:1px solid rgba(16,185,129,.5);border-radius:14px;padding:9px 13px;margin-bottom:7px;font-size:12.5px;cursor:pointer;align-items:center;justify-content:space-between;flex-shrink:0}
+#routeList,#stopListScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:9px;padding:2px 1px 8px;position:relative}
 .rcard,.scard{background:var(--card);border:1px solid var(--brd);border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
 .rcard{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;gap:10px}
 .scard{padding:12px 14px}
@@ -58,10 +59,10 @@ body.light .tab.t-xfer{color:#059669}body.light .tab.t-p2p{color:#4f46e5}
 .op-NLB{background:rgba(20,184,166,.16);color:#2dd4bf;border:1px solid rgba(20,184,166,.35)}
 .op-MTR{background:rgba(59,130,246,.16);color:#60a5fa;border:1px solid rgba(59,130,246,.35)}
 .op-SUN,.op-PI,.op-DB{background:rgba(168,85,247,.16);color:#c084fc;border:1px solid rgba(168,85,247,.35)}
-body.light .op-CTB{color:#b45309}body.light .op-JOINT{color:#b45309}
+body.light .op-CTB,body.light .op-JOINT{color:#b45309}
 .fav-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--brd);background:var(--inp);color:var(--sub);font-size:15px;cursor:pointer;flex-shrink:0}
 .fav-btn.on{color:#facc15;border-color:#facc15;background:rgba(250,204,21,.12)}
-#mapWrap{position:relative;height:212px;border-radius:16px;overflow:hidden;border:1px solid var(--brd);margin-bottom:8px;flex-shrink:0;z-index:1;background:#cbd5e1;box-shadow:var(--shd)}
+#mapWrap{position:relative;height:208px;border-radius:16px;overflow:hidden;border:1px solid var(--brd);margin-bottom:8px;flex-shrink:0;z-index:1;background:#cbd5e1;box-shadow:var(--shd)}
 body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!important}
 #map{width:100%;height:100%}
 .mctrl{position:absolute;right:9px;top:9px;z-index:500;display:flex;flex-direction:column;gap:6px}
@@ -130,7 +131,7 @@ body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!importa
       <span id="nearBannerTxt" style="font-weight:800">📍 附近車站定位中...</span>
       <span style="font-weight:800;color:var(--ok)">實時班次 ›</span>
     </div>
-    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);padding:0 5px 6px">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);padding:0 5px 5px">
       <span id="countTxt">載入中...</span><span>點擊路線自動跳去最近車站</span>
     </div>
     <div id="routeList"></div>
@@ -161,9 +162,14 @@ body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!importa
     <div id="stopListScroll"></div>
   </div>
 
-  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--sub);padding:4px 2px 0;flex-shrink:0">
-    <span id="footMsg">正在連線實時巴士資料庫...</span>
-    <span><span id="verTxt" style="color:#ef4444;font-weight:800">⚠️貼上未完整</span> · <span id="clockTxt">--:--:--</span></span>
+  <div class="ftr-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--sub)">
+      <span id="footMsg">正在連線實時巴士資料庫...</span>
+      <span><span id="verTxt" style="color:#ef4444;font-weight:800">⚠️貼上未完整</span> · <span id="clockTxt">--:--:--</span></span>
+    </div>
+    <div style="font-size:10.5px;color:var(--sub);text-align:center;margin-top:4px;padding-top:4px;border-top:1px solid var(--brd);line-height:1.4">
+      非官方個人開發應用 · 數據源自資料一線通 · 預計到站時間僅供參考 · <span onclick="openTerms(false)" style="color:var(--acc);font-weight:800;text-decoration:underline;cursor:pointer">使用條款及私隱政策</span>
+    </div>
   </div>
 </div>
 
@@ -542,6 +548,21 @@ async function walkStop(i){
 function openMod(id){document.body.classList.add('modal-open');el(id).classList.add('show')}
 function closeMod(id){el(id).classList.remove('show');if(!document.querySelector('.modal.show'))document.body.classList.remove('modal-open');if(map)setTimeout(()=>map.invalidateSize(),80)}
 
+function openTerms(first){
+  let ok=false;try{ok=localStorage.getItem('hkbus_tos')==='1'}catch(e){}
+  el('umTitle').textContent='📜 使用條款及私隱權政策';
+  el('umSub').textContent='全香港巴士實時ETA · 用戶須知及免責聲明';
+  el('umBar').style.display='none';
+  el('umBody').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.65">
+    <div class="scard"><b style="color:var(--acc);font-size:14px">1. 非官方性質及免責聲明</b><p style="color:var(--sub);margin-top:4px">本應用程式（「全香港巴士實時ETA」）為非官方個人開發項目，與九巴、龍運、城巴、新大嶼山巴士、港鐵、陽光巴士、珀麗灣客運、愉景灣交通及香港特區政府無任何官方附屬或授權關係。</p></div>
+    <div class="scard"><b style="color:var(--acc);font-size:14px">2. 實時數據來源及準確性</b><p style="color:var(--sub);margin-top:4px">所有路線、車站及預計到站時間（ETA）均源自香港政府「資料一線通」（data.gov.hk）公開數據接口。受路面交通、天氣、班次調動或網絡延遲影響，預計時間僅供參考，開發者概不就任何因班次誤差引致之延誤或損失承擔責任。</p></div>
+    <div class="scard"><b style="color:var(--acc);font-size:14px">3. 實時定位及私隱保護</b><p style="color:var(--sub);margin-top:4px">本程式僅在你的裝置本地使用實時 GPS 定位，以自動跳轉至最近巴士站及提供步行路線。我們絕不會收集、儲存、上傳或向任何第三方分享你的個人身份資料或位置紀錄；常用路線及主題設定僅儲存於你手機本機記憶體。</p></div>
+    <div class="scard"><b style="color:var(--acc);font-size:14px">4. 外部地圖及導航服務</b><p style="color:var(--sub);margin-top:4px">地圖圖資、街景及導航連結由 Google Maps、OpenStreetMap 及 OSRM 提供，使用外部導航時須受相關平台之服務條款約束。</p></div>
+    <button class="btn sbtn" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;width:100%;font-size:14px;margin-top:2px" onclick="try{localStorage.setItem('hkbus_tos','1')}catch(e){};closeMod('uModal')">${ok&&!first?'✓ 我已了解（關閉視窗）':'✅ 我已閱讀並同意使用條款'}</button>
+  </div>`;
+  openMod('uModal');
+}
+
 function openJourney(){
   if(!curRoute||!curStops.length)return;depIdx=0;
   el('umTitle').textContent=`⏱️ 車程 · ${curRoute.route} 往 ${curRoute.dest}`;el('umSub').textContent='點擊任何車站可改設為上車站';
@@ -606,9 +627,10 @@ function toggleTheme(){const l=document.body.classList.toggle('light');try{local
 function manualRefresh(){sec=30;curRoute?fetchETA(activeIdx):renderList()}
 
 (function boot(){
-  el('verTxt').innerHTML='<b style="color:var(--ok)">v8.5 ✓</b>';
+  el('verTxt').innerHTML='<b style="color:var(--ok)">v8.6 ✓</b>';
   el('clockTxt').textContent=new Date().toTimeString().slice(0,8);
   try{if(localStorage.getItem('hkbus_light')==='1'){document.body.classList.add('light');el('themeBtn').textContent='🌙 黑'}}catch(e){}
+  try{if(localStorage.getItem('hkbus_tos')!=='1')setTimeout(()=>openTerms(true),250)}catch(e){}
   renderList();initGPS();loadLf(()=>{});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)initGPS()});
   idb('readonly','stops').then(s=>{if(s&&Object.keys(s).length>500){kmbStops=s;updHomeNear()}});
@@ -622,4 +644,4 @@ function manualRefresh(){sec=30;curRoute?fetchETA(activeIdx):renderList()}
 })();
 </script>
 </body>
-</html><!-- V85_OK -->
+</html><!-- V86_OK -->
