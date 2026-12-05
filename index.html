@@ -6,70 +6,97 @@
 <meta name="referrer" content="no-referrer">
 <title>全香港巴士實時ETA</title>
 <style>
-:root{--bg:#0b1120;--card:#131c31;--card2:#1b2742;--txt:#f1f5f9;--sub:#94a3b8;--brd:#263554;--acc:#f59e0b;--acc2:#ef4444;--ok:#10b981;--blue:#3b82f6}
-body.light{--bg:#f1f5f9;--card:#fff;--card2:#f8fafc;--txt:#0f172a;--sub:#64748b;--brd:#cbd5e1;--acc:#d97706;--acc2:#dc2626;--ok:#059669;--blue:#2563eb}
+:root{
+  --bg:#090f1d;--card:#121c32;--card2:#1a2744;--inp:#0b1324;--txt:#f8fafc;--sub:#94a3b8;
+  --brd:#283959;--acc:#f59e0b;--acc2:#ef4444;--ok:#10b981;--blue:#3b82f6;
+  --shd:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);
+}
+body.light{
+  --bg:#eef2f7;--card:#ffffff;--card2:#f8fafc;--inp:#f1f5f9;--txt:#0f172a;--sub:#64748b;
+  --brd:#cbd5e1;--acc:#d97706;--acc2:#dc2626;--ok:#059669;--blue:#2563eb;
+  --shd:0 6px 20px rgba(15,23,42,.07),inset 0 1px 0 rgba(255,255,255,.8);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
-#app{display:flex;flex-direction:column;height:100dvh;max-width:600px;margin:0 auto;padding:env(safe-area-inset-top,6px) 8px env(safe-area-inset-bottom,4px)}
-.hdr,.rtop,.panel{background:var(--card);border:1px solid var(--brd);border-radius:13px;padding:7px 9px;margin-bottom:6px;flex-shrink:0}
-.hdr,.rtop{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
-.btn{border:1px solid var(--brd);background:var(--card2);color:var(--txt);border-radius:9px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:600px;margin:0 auto;padding:env(safe-area-inset-top,8px) 10px env(safe-area-inset-bottom,6px)}
+.hdr,.rtop,.panel{background:var(--card);border:1px solid var(--brd);border-radius:18px;box-shadow:var(--shd);flex-shrink:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin-bottom:9px}
+.rtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:8px}
+.panel{padding:12px;margin-bottom:9px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#fbbf24,#f59e0b 50%,#ef4444);box-shadow:0 4px 14px rgba(245,158,11,.38);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.btn{border:1px solid var(--brd);background:var(--card2);color:var(--txt);border-radius:12px;height:36px;padding:0 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.btn:active,.tab:active,.rcard:active{transform:scale(.97)}
 #homeView,#routeView{display:flex;flex-direction:column;flex:1;min-height:0}
 #routeView{display:none}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:6px}
-.tab{border:1px solid var(--brd);background:var(--card2);color:var(--txt);border-radius:8px;padding:5px 2px;font-size:11px;font-weight:700;text-align:center;cursor:pointer;white-space:nowrap}
-.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.sinp{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--brd);border-radius:9px;padding:7px 26px 7px 9px;font-size:13px;outline:none}
-#nearBanner{display:none;background:rgba(16,185,129,.14);border:1px solid var(--ok);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:12px;cursor:pointer;align-items:center;justify-content:space-between;flex-shrink:0}
-#routeList,#stopListScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding-bottom:8px;position:relative}
-.rcard,.scard{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:8px 10px}
-.rcard{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
-.rnum-box{min-width:62px;background:var(--bg);border:1px solid var(--brd);border-radius:9px;padding:4px 5px;text-align:center;flex-shrink:0}
-.rnum{font-size:15px;font-weight:900;color:var(--acc)}
-.rop{display:inline-block;margin-top:2px;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:800;white-space:nowrap}
-.op-KMB{background:rgba(239,68,68,.18);color:#f87171}.op-LWB{background:rgba(249,115,22,.18);color:#fb923c}
-.op-CTB{background:rgba(234,179,8,.18);color:#facc15}.op-JOINT{background:rgba(245,158,11,.22);color:#fde047}
-.op-NLB{background:rgba(20,184,166,.18);color:#2dd4bf}.op-MTR{background:rgba(59,130,246,.18);color:#60a5fa}
-.op-SUN,.op-PI,.op-DB{background:rgba(168,85,247,.18);color:#c084fc}
-.fav-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--brd);background:var(--bg);color:var(--sub);font-size:13px;cursor:pointer;flex-shrink:0}
-.fav-btn.on{color:#facc15;border-color:#facc15}
-#mapWrap{position:relative;height:195px;border-radius:12px;overflow:hidden;border:1px solid var(--brd);margin-bottom:6px;flex-shrink:0;z-index:1;background:#cbd5e1}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px}
+.tab{border:1px solid var(--brd);background:var(--card2);color:var(--txt);border-radius:12px;min-height:38px;padding:6px 3px;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.tab.t-xfer{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4);color:#34d399}
+.tab.t-p2p{background:rgba(99,102,241,.14);border-color:rgba(99,102,241,.42);color:#818cf8}
+body.light .tab.t-xfer{color:#059669}body.light .tab.t-p2p{color:#4f46e5}
+.tab.on{background:linear-gradient(135deg,#fbbf24,#f59e0b 55%,#ea580c)!important;color:#fff!important;border-color:#f59e0b!important;box-shadow:0 4px 12px rgba(245,158,11,.35)}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.srow{display:flex;gap:8px;align-items:center}
+.sinp-w{flex:1;position:relative;display:flex;align-items:center}
+.sico{position:absolute;left:13px;font-size:15px;pointer-events:none;opacity:.75}
+.sinp{width:100%;height:46px;background:var(--inp);color:var(--txt);border:1.5px solid var(--brd);border-radius:14px;padding:0 34px 0 38px;font-size:15px;font-weight:600;outline:none;transition:border-color .15s,box-shadow .15s}
+.sinp:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+.sinp::placeholder{color:var(--sub);font-weight:500;font-size:13.5px}
+.sbtn{height:46px;padding:0 13px;border-radius:14px;font-size:13px}
+.sbtn-near{background:rgba(59,130,246,.13);border-color:rgba(59,130,246,.42)}
+#nearBanner{display:none;background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(16,185,129,.06));border:1px solid rgba(16,185,129,.5);border-radius:14px;padding:10px 13px;margin-bottom:8px;font-size:12.5px;cursor:pointer;align-items:center;justify-content:space-between;flex-shrink:0}
+#routeList,#stopListScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:9px;padding:2px 1px 10px;position:relative}
+.rcard,.scard{background:var(--card);border:1px solid var(--brd);border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.rcard{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;gap:10px}
+.scard{padding:12px 14px}
+.rnum-box{min-width:70px;background:var(--inp);border:1px solid var(--brd);border-radius:13px;padding:7px 8px;text-align:center;flex-shrink:0}
+.rnum{font-size:18px;font-weight:900;color:var(--acc);line-height:1.15;letter-spacing:.3px}
+.rop{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.op-KMB{background:rgba(239,68,68,.16);color:#f87171;border:1px solid rgba(239,68,68,.35)}
+.op-LWB{background:rgba(249,115,22,.16);color:#fb923c;border:1px solid rgba(249,115,22,.35)}
+.op-CTB{background:rgba(234,179,8,.16);color:#facc15;border:1px solid rgba(234,179,8,.35)}
+.op-JOINT{background:linear-gradient(90deg,rgba(239,68,68,.2),rgba(234,179,8,.2));color:#fde047;border:1px solid rgba(245,158,11,.45)}
+.op-NLB{background:rgba(20,184,166,.16);color:#2dd4bf;border:1px solid rgba(20,184,166,.35)}
+.op-MTR{background:rgba(59,130,246,.16);color:#60a5fa;border:1px solid rgba(59,130,246,.35)}
+.op-SUN,.op-PI,.op-DB{background:rgba(168,85,247,.16);color:#c084fc;border:1px solid rgba(168,85,247,.35)}
+body.light .op-CTB{color:#b45309}body.light .op-JOINT{color:#b45309}
+.fav-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--brd);background:var(--inp);color:var(--sub);font-size:15px;cursor:pointer;flex-shrink:0}
+.fav-btn.on{color:#facc15;border-color:#facc15;background:rgba(250,204,21,.12)}
+#mapWrap{position:relative;height:212px;border-radius:16px;overflow:hidden;border:1px solid var(--brd);margin-bottom:8px;flex-shrink:0;z-index:1;background:#cbd5e1;box-shadow:var(--shd)}
 body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!important}
 #map{width:100%;height:100%}
-.mctrl{position:absolute;right:7px;top:7px;z-index:500;display:flex;flex-direction:column;gap:5px}
-.mbtn{width:31px;height:31px;border-radius:50%;border:none;background:rgba(15,23,42,.85);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
-.scard.active{border:1.6px solid var(--acc);background:var(--card2)}
-.shead{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer}
-.sseq{width:23px;height:23px;border-radius:50%;background:var(--bg);border:1px solid var(--brd);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mctrl{position:absolute;right:9px;top:9px;z-index:500;display:flex;flex-direction:column;gap:6px}
+.mbtn{width:35px;height:35px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.86);color:#fff;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.scard.active{border:1.8px solid var(--acc);background:var(--card2)}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+.sseq{width:27px;height:27px;border-radius:50%;background:var(--inp);border:1px solid var(--brd);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .scard.active .sseq{background:var(--acc2);color:#fff;border-color:var(--acc2)}
-.near-tag{background:rgba(16,185,129,.2);color:var(--ok);border:1px solid var(--ok);font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;flex-shrink:0}
-.sdist{font-size:11px;font-weight:700;color:#f87171;background:rgba(239,68,68,.12);padding:2px 6px;border-radius:5px;white-space:nowrap;flex-shrink:0}
-.sbody{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--brd)}
+.near-tag{background:rgba(16,185,129,.18);color:var(--ok);border:1px solid var(--ok);font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;flex-shrink:0}
+.sdist{font-size:11.5px;font-weight:800;color:#f87171;background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.25);padding:3px 8px;border-radius:8px;white-space:nowrap;flex-shrink:0}
+.sbody{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--brd)}
 .scard.active .sbody{display:block}
-.eta-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:6px 9px;margin-bottom:5px;font-size:13px}
-.sacts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
-.sact{padding:6px 2px;font-size:11px;font-weight:700;border-radius:7px;border:1px solid var(--brd);background:var(--bg);color:var(--txt);text-align:center;cursor:pointer}
-.modal{display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);flex-direction:column;padding:env(safe-area-inset-top,8px) 10px env(safe-area-inset-bottom,8px)}
+.eta-row{display:flex;align-items:center;justify-content:space-between;background:var(--inp);border:1px solid var(--brd);border-radius:11px;padding:8px 11px;margin-bottom:6px;font-size:13.5px}
+.sacts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.sact{height:36px;font-size:12px;font-weight:800;border-radius:10px;border:1px solid var(--brd);background:var(--inp);color:var(--txt);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);flex-direction:column;padding:env(safe-area-inset-top,10px) 12px env(safe-area-inset-bottom,10px)}
 .modal.show{display:flex}
-.pin-icon{width:22px;height:22px;border-radius:50%;background:#dc2626;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
-.pin-icon.cur{background:#f59e0b;transform:scale(1.18)}
-.user-dot{width:14px;height:14px;border-radius:50%;background:#2563eb;border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(37,99,235,.3)}
-.leaflet-popup-content-wrapper{background:#0f172a!important;color:#f8fafc!important;border-radius:10px!important}
+.pin-icon{width:24px;height:24px;border-radius:50%;background:#dc2626;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.pin-icon.cur{background:#f59e0b;transform:scale(1.2)}
+.user-dot{width:15px;height:15px;border-radius:50%;background:#2563eb;border:2.5px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.3)}
+.leaflet-popup-content-wrapper{background:#0f172a!important;color:#f8fafc!important;border-radius:12px!important;border:1px solid #334155}
 .leaflet-popup-tip{background:#0f172a!important}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="hdr">
-    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+    <div style="display:flex;align-items:center;gap:11px;min-width:0">
       <div class="logo">🚌</div>
       <div style="min-width:0">
-        <div style="font-size:15px;font-weight:800">全香港巴士實時ETA</div>
-        <div style="font-size:11px;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="gpsStatus" onclick="initGPS()">📡 正在鎖定手機實時GPS...</div>
+        <div style="font-size:17px;font-weight:900;letter-spacing:.3px">全香港巴士實時ETA</div>
+        <div style="font-size:11.5px;color:var(--ok);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" id="gpsStatus" onclick="initGPS()">📡 正在鎖定手機實時GPS...</div>
       </div>
     </div>
-    <div style="display:flex;gap:5px;flex-shrink:0">
+    <div style="display:flex;gap:7px;flex-shrink:0">
       <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ 白</button>
       <button class="btn" onclick="manualRefresh()">🔄 <span id="cdTxt">30s</span></button>
     </div>
@@ -79,31 +106,32 @@ body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!importa
     <div class="panel">
       <div class="tabs" id="opTabs">
         <div class="tab on" data-op="ALL">全部</div>
-        <div class="tab" data-op="KMB">九巴/龍運</div>
-        <div class="tab" data-op="CTB">城巴</div>
-        <div class="tab" data-op="NLB">嶼巴</div>
-        <div class="tab" data-op="MTR">港鐵巴</div>
-        <div class="tab" data-op="SUN">陽光巴</div>
-        <div class="tab" data-op="PI">珀麗灣</div>
-        <div class="tab" data-op="DB">愉景灣</div>
-        <div class="tab" data-op="XFER">🔄轉乘</div>
-        <div class="tab" data-op="P2P">🧭點對點</div>
+        <div class="tab" data-op="KMB"><span class="dot" style="background:#ef4444"></span>九巴/龍運</div>
+        <div class="tab" data-op="CTB"><span class="dot" style="background:#facc15"></span>城巴</div>
+        <div class="tab" data-op="NLB"><span class="dot" style="background:#2dd4bf"></span>嶼巴</div>
+        <div class="tab" data-op="MTR"><span class="dot" style="background:#60a5fa"></span>港鐵巴</div>
+        <div class="tab" data-op="SUN"><span class="dot" style="background:#fb923c"></span>陽光巴</div>
+        <div class="tab" data-op="PI"><span class="dot" style="background:#c084fc"></span>珀麗灣</div>
+        <div class="tab" data-op="DB"><span class="dot" style="background:#38bdf8"></span>愉景灣</div>
+        <div class="tab t-xfer" data-op="XFER">🔄 轉乘</div>
+        <div class="tab t-p2p" data-op="P2P">🧭 點對點</div>
       </div>
-      <div style="display:flex;gap:5px">
-        <div style="flex:1;position:relative;display:flex;align-items:center">
-          <input class="sinp" id="searchInp" placeholder="搜尋路線或地區 (例: 671, 619, 36)" oninput="renderList()">
-          <button id="clrBtn" onclick="document.getElementById('searchInp').value='';renderList()" style="display:none;position:absolute;right:6px;background:none;border:none;color:var(--sub);font-size:13px">✕</button>
+      <div class="srow">
+        <div class="sinp-w">
+          <span class="sico">🔍</span>
+          <input class="sinp" id="searchInp" placeholder="輸入路線、地區或車站 (例: 671, 36)" oninput="renderList()">
+          <button id="clrBtn" onclick="el('searchInp').value='';renderList()" style="display:none;position:absolute;right:9px;width:22px;height:22px;border-radius:50%;background:var(--card2);border:none;color:var(--sub);font-size:12px;cursor:pointer">✕</button>
         </div>
-        <button class="btn" onclick="openNearby()">📍 附近</button>
-        <button class="btn" id="favTabBtn" onclick="favOnly=!favOnly;this.style.borderColor=favOnly?'var(--acc)':'';renderList()">⭐ 常用</button>
+        <button class="btn sbtn sbtn-near" onclick="openNearby()">📍 附近</button>
+        <button class="btn sbtn" id="favTabBtn" onclick="favOnly=!favOnly;this.style.borderColor=favOnly?'var(--acc)':'';renderList()">⭐ 常用</button>
       </div>
     </div>
     <div id="nearBanner" onclick="openNearby()">
-      <span id="nearBannerTxt" style="font-weight:700">📍 附近車站定位中...</span>
+      <span id="nearBannerTxt" style="font-weight:800">📍 附近車站定位中...</span>
       <span style="font-weight:800;color:var(--ok)">實時班次 ›</span>
     </div>
-    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--sub);padding:0 4px 4px">
-      <span id="countTxt">載入中...</span><span>點擊路線即自動跳去最近站</span>
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);padding:0 5px 6px">
+      <span id="countTxt">載入中...</span><span>點擊路線自動跳去最近車站</span>
     </div>
     <div id="routeList"></div>
   </div>
@@ -112,10 +140,10 @@ body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!importa
     <div class="rtop">
       <button class="btn" onclick="curRoute=null;el('routeView').style.display='none';el('homeView').style.display='flex'">← 返回</button>
       <div style="flex:1;min-width:0;text-align:center;cursor:pointer" onclick="jumpNearest(false)">
-        <div style="font-size:13px;font-weight:900;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rtTitle">-</div>
-        <div style="font-size:11px;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rtSub">定位最近車站中...</div>
+        <div style="font-size:14.5px;font-weight:900;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rtTitle">-</div>
+        <div style="font-size:11.5px;color:var(--ok);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rtSub">定位最近車站中...</div>
       </div>
-      <div style="display:flex;gap:4px;flex-shrink:0">
+      <div style="display:flex;gap:5px;flex-shrink:0">
         <button class="btn" style="color:var(--acc)" onclick="openJourney()">⏱️車程</button>
         <button class="btn" id="hideMapBtn" onclick="toggleMap()">收圖</button>
         <button class="btn" style="color:var(--ok)" onclick="revDir()">⇄</button>
@@ -133,31 +161,31 @@ body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!importa
     <div id="stopListScroll"></div>
   </div>
 
-  <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--sub);padding-top:3px;flex-shrink:0">
+  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--sub);padding:4px 2px 0;flex-shrink:0">
     <span id="footMsg">正在連線實時巴士資料庫...</span>
     <span><span id="verTxt" style="color:#ef4444;font-weight:800">⚠️貼上未完整</span> · <span id="clockTxt">--:--:--</span></span>
   </div>
 </div>
 
 <div class="modal" id="uModal">
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--brd)">
-    <div><div style="font-size:14px;font-weight:900;color:var(--acc)" id="umTitle">功能</div><div style="font-size:11px;color:var(--sub)" id="umSub"></div></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--brd)">
+    <div><div style="font-size:15.5px;font-weight:900;color:var(--acc)" id="umTitle">功能</div><div style="font-size:11.5px;color:var(--sub);margin-top:2px" id="umSub"></div></div>
     <button class="btn" style="background:var(--acc2);color:#fff;border:none" onclick="closeMod('uModal')">✕ 關閉</button>
   </div>
-  <div id="umBar" style="display:none;gap:6px;padding:7px 2px;overflow-x:auto;flex-shrink:0"></div>
-  <div style="flex:1;overflow-y:auto;padding:8px 2px" id="umBody"></div>
+  <div id="umBar" style="display:none;gap:7px;padding:9px 2px;overflow-x:auto;flex-shrink:0"></div>
+  <div style="flex:1;overflow-y:auto;padding:10px 2px" id="umBody"></div>
 </div>
 
 <div class="modal" id="fsMapModal">
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--brd)">
-    <div style="font-size:13px;font-weight:900;color:var(--acc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fsTitle">地圖</div>
-    <div style="display:flex;gap:5px">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--brd)">
+    <div style="font-size:14px;font-weight:900;color:var(--acc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fsTitle">地圖</div>
+    <div style="display:flex;gap:6px">
       <button class="btn" onclick="jumpNearest(true)">📍最近站</button>
       <button class="btn" onclick="fitAll(true)">全線</button>
       <button class="btn" style="background:var(--acc2);color:#fff;border:none" onclick="closeMod('fsMapModal')">✕ 關閉</button>
     </div>
   </div>
-  <div id="fsMap" style="flex:1;width:100%;border-radius:10px;margin:6px 0"></div>
+  <div id="fsMap" style="flex:1;width:100%;border-radius:14px;margin:8px 0"></div>
   <div id="fsPills" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0;flex-shrink:0"></div>
 </div>
 
@@ -241,23 +269,24 @@ function loadLf(cb){
 function initGPS(){
   const onFix=(lat,lng)=>{
     if(!lat||!lng||isNaN(lat)||isNaN(lng))return;
-    const first=!userPos,moved=first||distM(userPos.lat,userPos.lng,lat,lng)>15;
+    const moved=!userPos||distM(userPos.lat,userPos.lng,lat,lng)>15;
     userPos={lat,lng};
-    try{sessionStorage.setItem('hkbus_gps',JSON.stringify(userPos))}catch(e){}
-    el('gpsStatus').textContent='🟢 GPS實時定位已鎖定';
+    try{localStorage.setItem('hkbus_gps85',JSON.stringify({lat,lng,ts:Date.now()}))}catch(e){}
+    el('gpsStatus').textContent='🟢 已鎖定你嘅實時位置';
     if(moved){updHomeNear();if(curRoute)syncNearest(false);drawUDot()}
   };
-  try{const sv=JSON.parse(sessionStorage.getItem('hkbus_gps')||'null');if(sv&&sv.lat)onFix(sv.lat,sv.lng)}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem('hkbus_gps85')||'null');if(sv&&sv.lat&&Date.now()-sv.ts<900000)onFix(sv.lat,sv.lng)}catch(e){}
   try{
     const cg=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation;
     if(cg){cg.requestPermissions().catch(()=>{}).finally(()=>{
-      cg.getCurrentPosition({enableHighAccuracy:false,timeout:4500,maximumAge:60000}).then(p=>onFix(p.coords.latitude,p.coords.longitude)).catch(()=>{});
+      cg.getCurrentPosition({enableHighAccuracy:false,timeout:5000,maximumAge:120000}).then(p=>onFix(p.coords.latitude,p.coords.longitude)).catch(()=>{});
       cg.watchPosition({enableHighAccuracy:true},p=>{if(p&&p.coords)onFix(p.coords.latitude,p.coords.longitude)});
     })}
   }catch(e){}
   if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(p=>onFix(p.coords.latitude,p.coords.longitude),err=>{if(err.code===1&&!userPos)el('gpsStatus').textContent='⚠️ 請點此允許App定位權限'},{enableHighAccuracy:false,timeout:5000,maximumAge:60000});
-    navigator.geolocation.watchPosition(p=>onFix(p.coords.latitude,p.coords.longitude),()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
+    navigator.geolocation.getCurrentPosition(p=>onFix(p.coords.latitude,p.coords.longitude),()=>{},{enableHighAccuracy:false,timeout:6000,maximumAge:180000});
+    navigator.geolocation.getCurrentPosition(p=>onFix(p.coords.latitude,p.coords.longitude),err=>{if(err.code===1&&!userPos)el('gpsStatus').textContent='⚠️ 請點此開啟手機定位權限'},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+    navigator.geolocation.watchPosition(p=>onFix(p.coords.latitude,p.coords.longitude),()=>{},{enableHighAccuracy:true,timeout:20000,maximumAge:5000});
   }
 }
 
@@ -301,8 +330,8 @@ function renderList(){
   el('countTxt').textContent=`共 ${list.length} 條路線`;
   el('routeList').innerHTML=list.slice(0,200).map(r=>{
     const f=favs.includes(r.id);
-    return `<div class="rcard" onclick="openRoute('${r.id}')"><div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1"><div class="rnum-box"><div class="rnum">${r.route}</div><span class="rop ${r.joint?'op-JOINT':'op-'+r.op}">${r.opTxt}</span></div><div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">往 ${r.dest}</div><div style="font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">由 ${r.orig} 開出</div></div></div><button class="fav-btn ${f?'on':''}" onclick="event.stopPropagation();togFav('${r.id}',this)">${f?'★':'☆'}</button></div>`;
-  }).join('')||'<div style="text-align:center;padding:28px;color:var(--sub)">找不到符合路線</div>';
+    return `<div class="rcard" onclick="openRoute('${r.id}')"><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1"><div class="rnum-box"><div class="rnum">${r.route}</div><span class="rop ${r.joint?'op-JOINT':'op-'+r.op}">${r.opTxt}</span></div><div style="min-width:0;flex:1"><div style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">往 ${r.dest}</div><div style="font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">由 ${r.orig} 開出</div></div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><button class="fav-btn ${f?'on':''}" onclick="event.stopPropagation();togFav('${r.id}',this)">${f?'★':'☆'}</button><span style="color:var(--sub);font-size:15px;font-weight:800">›</span></div></div>`;
+  }).join('')||'<div style="text-align:center;padding:34px;color:var(--sub)">找不到符合路線</div>';
 }
 
 function togFav(id,b){const i=favs.indexOf(id);i>=0?favs.splice(i,1):favs.push(id);try{localStorage.setItem('hkbus_fav8',JSON.stringify(favs))}catch(e){}b.classList.toggle('on',favs.includes(id));b.textContent=favs.includes(id)?'★':'☆'}
@@ -323,7 +352,7 @@ async function openRoute(id){
   curRoute=r;curStops=[];manualPick=false;nearestIdx=-1;activeIdx=0;
   el('homeView').style.display='none';el('routeView').style.display='flex';
   el('rtTitle').textContent=`${r.route} 往 ${r.dest}`;el('rtSub').textContent='正在載入車站及跳至最近站...';
-  el('stopListScroll').innerHTML='<div style="text-align:center;padding:26px;color:var(--sub)">⚡ 正在載入車站及定位最近站...</div>';
+  el('stopListScroll').innerHTML='<div style="text-align:center;padding:30px;color:var(--sub)">⚡ 正在載入車站及定位最近站...</div>';
   loadLf(initMap);
 
   if(r.op==='KMB'||r.op==='LWB'){
@@ -344,10 +373,8 @@ async function openRoute(id){
   }else if(r.stops){curStops=r.stops.map((x,i)=>({seq:i+1,id:'S'+i,n:x.n,lat:x.lat,lng:x.lng}))}
 
   if(curRoute!==r)return;
-  calcNearest();
-  activeIdx=nearestIdx>=0?nearestIdx:0;
-  buildStopsDOM();
-  loadLf(()=>{initMap();drawRouteMap()});
+  calcNearest();activeIdx=nearestIdx>=0?nearestIdx:0;
+  buildStopsDOM();loadLf(()=>{initMap();drawRouteMap()});
   selectStop(activeIdx,true);
 }
 
@@ -358,9 +385,7 @@ async function matchJointCtb(r){
   if(curRoute!==r||!curStops.length)return;
   let dirIds=oIds;
   if(oIds.length&&iIds.length&&ctbStops[oIds[0]]&&ctbStops[iIds[0]]){
-    const dO=distM(curStops[0].lat,curStops[0].lng,ctbStops[oIds[0]].lat,ctbStops[oIds[0]].lng);
-    const dI=distM(curStops[0].lat,curStops[0].lng,ctbStops[iIds[0]].lat,ctbStops[iIds[0]].lng);
-    dirIds=dI<dO?iIds:oIds;
+    dirIds=distM(curStops[0].lat,curStops[0].lng,ctbStops[iIds[0]].lat,ctbStops[iIds[0]].lng)<distM(curStops[0].lat,curStops[0].lng,ctbStops[oIds[0]].lat,ctbStops[oIds[0]].lng)?iIds:oIds;
   }else if(!oIds.length)dirIds=iIds;
   curStops.forEach((s,idx)=>{
     let best=null,bd=380;
@@ -380,12 +405,12 @@ function calcNearest(){
 function buildStopsDOM(){
   el('stopListScroll').innerHTML=curStops.map((s,i)=>`<div class="scard ${i===activeIdx?'active':''}" id="sc-${i}">
     <div class="shead" onclick="manualPick=true;selectStop(${i},false)">
-      <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1"><div class="sseq">${s.seq}</div><div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.n}</div><span class="near-tag" id="nt-${i}" style="display:${i===nearestIdx?'inline-block':'none'}">最近你</span></div>
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1"><div class="sseq">${s.seq}</div><div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.n}</div><span class="near-tag" id="nt-${i}" style="display:${i===nearestIdx?'inline-block':'none'}">最近你</span></div>
       <span class="sdist" id="sd-${i}" style="display:${s.dist<1e8?'inline-block':'none'}">${s.dist<1e8?'📍 '+fmtD(s.dist):''}</span>
     </div>
-    <div class="sbody"><div id="eb-${i}" style="font-size:12px;color:var(--sub)">讀取實時班次中...</div>
+    <div class="sbody"><div id="eb-${i}" style="font-size:12.5px;color:var(--sub)">讀取實時班次中...</div>
       <div class="sacts">
-        <div class="sact" style="color:var(--acc)" onclick="openJourney()">⏱️ 車程</div>
+        <div class="sact" style="color:var(--acc)" onclick="openJourney()">⏱️ 車程表</div>
         <div class="sact" style="color:var(--blue)" onclick="walkStop(${i})">🚶 行路</div>
         <div class="sact" style="color:var(--ok)" onclick="navStop(${i})">🚀 導航</div>
         <div class="sact" onclick="streetStop(${i})">🗺️ 街景</div>
@@ -418,7 +443,7 @@ function selectStop(idx,scroll){
   const cu=el('sc-'+idx);if(cu)cu.classList.add('active');
   sec=30;fetchETA(idx);
   const s=curStops[idx];
-  if(map&&s.lat){map.setView([s.lat,s.lng],16,{animate:true}); markers.forEach((m,i)=>m.setIcon(L.divIcon({className:'',html:`<div class="pin-icon ${i===activeIdx?'cur':''}">${i+1}</div>`,iconSize:[22,22],iconAnchor:[11,11]})))}
+  if(map&&s.lat){map.setView([s.lat,s.lng],16,{animate:true});markers.forEach((m,i)=>m.setIcon(L.divIcon({className:'',html:`<div class="pin-icon ${i===activeIdx?'cur':''}">${i+1}</div>`,iconSize:[24,24],iconAnchor:[12,12]})))}
   if(scroll&&cu){
     const sc=el('stopListScroll'),go=()=>{sc.scrollTop+=cu.getBoundingClientRect().top-sc.getBoundingClientRect().top-6};
     go();setTimeout(go,80);setTimeout(go,220);
@@ -456,7 +481,7 @@ async function fetchETA(idx){
     const st=mr&&mr.busStop&&(mr.busStop[idx]||mr.busStop[0]);if(st&&st.bus)st.bus.slice(0,3).forEach(b=>{const sc=parseInt(b.arrivalTimeInSecond||b.departureTimeInSecond)||300,m=Math.max(0,Math.round(sc/60)),dt=new Date(now+sc*1000);arr.push({t:dt.getTime(),m,hm:dt.toTimeString().slice(0,5),op:'港鐵巴',cls:'op-MTR',rmk:b.busRemark||'實時班次'})})}catch(e){}
   }else if(r.mins){[1,2,3].forEach(k=>{const m=k*r.mins-(now/60000%r.mins|0),dt=new Date(now+m*60000);arr.push({t:dt.getTime(),m,hm:dt.toTimeString().slice(0,5),op:r.opTxt,cls:'op-'+r.op,rmk:'班次參考'})})}
   arr.sort((a,b)=>a.t-b.t);const top=arr.slice(0,4);if(idx===activeIdx)curEtas=top;
-  if(box)box.innerHTML=top.length?top.map((e,k)=>`<div class="eta-row"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:var(--sub)">${k+1}</span><b style="color:var(--txt)">${e.hm}</b><span class="rop ${e.cls}">${e.op}</span><span style="font-size:11px;color:var(--sub)">${e.rmk}</span></div><b style="color:var(--acc);font-size:14px">${e.m===0?'即將到站':e.m+' 分鐘'}</b></div>`).join(''):'<div class="eta-row" style="color:var(--sub)">暫無即將到站班次</div>';
+  if(box)box.innerHTML=top.length?top.map((e,k)=>`<div class="eta-row"><div style="display:flex;align-items:center;gap:7px"><span style="font-size:11.5px;color:var(--sub)">${k+1}</span><b style="color:var(--txt);font-size:14.5px">${e.hm}</b><span class="rop ${e.cls}" style="margin:0">${e.op}</span><span style="font-size:11.5px;color:var(--sub)">${e.rmk}</span></div><b style="color:var(--acc);font-size:15px">${e.m===0?'即將到站':e.m+' 分鐘'}</b></div>`).join(''):'<div class="eta-row" style="color:var(--sub)">暫無即將到站班次 (或尾班車已過)</div>';
   return top;
 }
 
@@ -466,16 +491,16 @@ function syncTiles(){if(tLayer)tLayer.setUrl(tUrl());if(fsTLayer)fsTLayer.setUrl
 function initMap(){if(!window.L)return;if(!map){map=L.map('map',{zoomControl:false,attributionControl:false}).setView([22.3193,114.1694],13);tLayer=addTile(map)}[0,150,400].forEach(t=>setTimeout(()=>map&&map.invalidateSize(),t));drawUDot()}
 function drawUDot(){
   if(!userPos||!window.L)return;
-  const ic=L.divIcon({className:'',html:'<div class="user-dot"></div>',iconSize:[14,14],iconAnchor:[7,7]});
+  const ic=L.divIcon({className:'',html:'<div class="user-dot"></div>',iconSize:[15,15],iconAnchor:[7,7]});
   if(map){uMk?uMk.setLatLng([userPos.lat,userPos.lng]):uMk=L.marker([userPos.lat,userPos.lng],{icon:ic,zIndexOffset:900}).addTo(map)}
   if(fsMap){fsUMk?fsUMk.setLatLng([userPos.lat,userPos.lng]):fsUMk=L.marker([userPos.lat,userPos.lng],{icon:ic,zIndexOffset:900}).addTo(fsMap)}
 }
 function bindPop(mk,i,tm){
   mk.on('click',async()=>{
     manualPick=true;selectStop(i,false);const s=curStops[i];
-    const p=L.popup({offset:[0,-6]}).setLatLng([s.lat,s.lng]).setContent(`<div style="min-width:170px"><b style="color:#f59e0b">${s.seq}. ${s.n}</b><div style="font-size:12px;color:#94a3b8">讀取中...</div></div>`).openOn(tm);
+    const p=L.popup({offset:[0,-6]}).setLatLng([s.lat,s.lng]).setContent(`<div style="min-width:175px"><b style="color:#f59e0b">${s.seq}. ${s.n}</b><div style="font-size:12px;color:#94a3b8">讀取中...</div></div>`).openOn(tm);
     const es=await fetchETA(i),rows=es.length?es.slice(0,3).map(e=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0"><span>${e.hm} <b style="color:#facc15">[${e.op}]</b></span><b style="color:#f59e0b">${e.m===0?'即將到站':e.m+'分'}</b></div>`).join(''):'<div style="font-size:12px;color:#94a3b8">暫無班次</div>';
-    p.setContent(`<div style="min-width:180px"><b style="color:#f59e0b">${s.seq}. ${s.n}</b>${rows}<div style="display:flex;gap:5px;margin-top:5px"><button onclick="walkStop(${i})" style="flex:1;padding:4px;border:none;border-radius:5px;background:#2563eb;color:#fff;font-size:11px">🚶行路</button><button onclick="navStop(${i})" style="flex:1;padding:4px;border:none;border-radius:5px;background:#059669;color:#fff;font-size:11px">🚀導航</button></div></div>`);
+    p.setContent(`<div style="min-width:185px"><b style="color:#f59e0b">${s.seq}. ${s.n}</b>${rows}<div style="display:flex;gap:5px;margin-top:6px"><button onclick="walkStop(${i})" style="flex:1;padding:5px;border:none;border-radius:6px;background:#2563eb;color:#fff;font-size:11px;font-weight:700">🚶行路</button><button onclick="navStop(${i})" style="flex:1;padding:5px;border:none;border-radius:6px;background:#059669;color:#fff;font-size:11px;font-weight:700">🚀導航</button></div></div>`);
   });
 }
 
@@ -484,14 +509,14 @@ async function drawRouteMap(){
   markers.forEach(m=>map.removeLayer(m));markers=[];
   if(pLayer)map.removeLayer(pLayer);if(wLayer)map.removeLayer(wLayer);
   const pts=[];
-  curStops.forEach((s,i)=>{if(!s.lat)return;pts.push([s.lat,s.lng]);const mk=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:`<div class="pin-icon ${i===activeIdx?'cur':''}">${s.seq}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);bindPop(mk,i,map);markers.push(mk)});
+  curStops.forEach((s,i)=>{if(!s.lat)return;pts.push([s.lat,s.lng]);const mk=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:`<div class="pin-icon ${i===activeIdx?'cur':''}">${s.seq}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).addTo(map);bindPop(mk,i,map);markers.push(mk)});
   if(!pts.length)return;
-  pLayer=L.polyline(pts,{color:'#e11d48',weight:4.5}).addTo(map);
+  pLayer=L.polyline(pts,{color:'#e11d48',weight:4.8}).addTo(map);
   const fc=curStops[activeIdx]&&curStops[activeIdx].lat?curStops[activeIdx]:curStops[0];
   if(fc&&fc.lat)map.setView([fc.lat,fc.lng],16);
   const vs=curStops.filter(s=>s.lat),snap=curRoute,path=[];
   for(let i=0;i<vs.length-1;i+=22){
-    const ch=vs.slice(i,Math.min(vs.length,i+23)), d=await sFetch(`https://router.project-osrm.org/route/v1/driving/${ch.map(s=>s.lng+','+s.lat).join(';')}?overview=false&geometries=geojson&steps=true`,6000);
+    const ch=vs.slice(i,Math.min(vs.length,i+23)),d=await sFetch(`https://router.project-osrm.org/route/v1/driving/${ch.map(s=>s.lng+','+s.lat).join(';')}?overview=false&geometries=geojson&steps=true`,6000);
     if(curRoute!==snap)return;
     if(d&&d.routes&&d.routes[0]&&d.routes[0].legs){d.routes[0].legs.forEach((lg,k)=>{const A=ch[k],B=ch[k+1];if(lg.distance<=distM(A.lat,A.lng,B.lat,B.lng)*2.8+400&&lg.steps)lg.steps.forEach(st=>st.geometry.coordinates.forEach(c=>path.push([c[1],c[0]])));else path.push([A.lat,A.lng],[B.lat,B.lng])})}
     else ch.forEach(s=>path.push([s.lat,s.lng]));
@@ -499,7 +524,7 @@ async function drawRouteMap(){
   if(curRoute===snap&&pLayer&&path.length>2){pLayer.setLatLngs(path);if(fsPLayer)fsPLayer.setLatLngs(path)}
 }
 
-function fitAll(fs){const m=fs?fsMap:map;if(m&&pLayer)m.fitBounds(pLayer.getBounds(),{padding:[20,20]})}
+function fitAll(fs){const m=fs?fsMap:map;if(m&&pLayer)m.fitBounds(pLayer.getBounds(),{padding:[22,22]})}
 function toggleMap(){const w=el('mapWrap'),h=w.style.display!=='none';w.style.display=h?'none':'block';el('hideMapBtn').textContent=h?'展圖':'收圖';if(!h&&map)setTimeout(()=>map.invalidateSize(),80)}
 function revDir(){if(!curRoute)return;const o=allRoutes.find(x=>x.route===curRoute.route&&x.op===curRoute.op&&x.bound!==curRoute.bound);if(o)openRoute(o.id)}
 function ext(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
@@ -524,13 +549,13 @@ function openJourney(){
 }
 function renderJourney(){
   const deps=curEtas.length?curEtas:[{t:Date.now(),m:0,hm:new Date().toTimeString().slice(0,5)}];
-  el('umBar').innerHTML=deps.slice(0,3).map((d,i)=>`<button class="btn" style="${i===depIdx?'background:var(--acc);color:#fff':''}" onclick="depIdx=${i};renderJourney()">🚌 ${d.hm} (${d.m===0?'即將開出':d.m+'分'})</button>`).join('');
+  el('umBar').innerHTML=deps.slice(0,3).map((d,i)=>`<button class="btn" style="${i===depIdx?'background:var(--acc);color:#fff;border-color:var(--acc)':''}" onclick="depIdx=${i};renderJourney()">🚌 ${d.hm} (${d.m===0?'即將開出':d.m+'分'})</button>`).join('');
   const bt=(deps[depIdx]||deps[0]).t;let acc=0;
   el('umBody').innerHTML=curStops.slice(activeIdx).map((s,k)=>{
     const ri=activeIdx+k;let st=0;
     if(k>0){const pv=curStops[ri-1],dk=distM(pv.lat,pv.lng,s.lat,s.lng)/1000;st=dk>1.8?(dk*1.28/46)*60:dk>0.75?(dk*1.3/27)*60+0.4:(dk*1.32/17.5)*60+0.55;acc+=Math.max(0.8,Math.min(18,st))}
     const tot=Math.round(acc),df=Math.max(1,tot-(k>0?Math.round(acc-st):0)),tm=new Date(bt+tot*60000).toTimeString().slice(0,5);
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 6px;border-bottom:1px solid var(--brd);cursor:pointer" onclick="manualPick=true;selectStop(${ri},true);renderJourney()"><div><div style="font-size:14px;font-weight:800">${s.seq}. ${s.n}</div><div style="font-size:11px;color:${k===0?'var(--acc2)':'var(--sub)'}">${k===0?'🔴 上車站':`車程 ${tot} 分鐘 (站距 +${df}分)`}</div></div><b style="color:${k===0?'var(--acc)':'var(--txt)'}">${tm}</b></div>`;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 6px;border-bottom:1px solid var(--brd);cursor:pointer" onclick="manualPick=true;selectStop(${ri},true);renderJourney()"><div><div style="font-size:14.5px;font-weight:800">${s.seq}. ${s.n}</div><div style="font-size:11.5px;margin-top:2px;color:${k===0?'var(--acc2)':'var(--sub)'}">${k===0?'🔴 上車站 (點擊其他站改起點)':`車程 ${tot} 分鐘 (站距 +${df}分)`}</div></div><b style="font-size:14.5px;color:${k===0?'var(--acc)':'var(--txt)'}">${tm}</b></div>`;
   }).join('');
 }
 
@@ -539,7 +564,7 @@ function openFsMap(){
   loadLf(()=>setTimeout(()=>{
     if(!fsMap){fsMap=L.map('fsMap',{zoomControl:true,attributionControl:false}).setView([22.3193,114.1694],13);fsTLayer=addTile(fsMap)}
     fsMap.invalidateSize();fsMarkers.forEach(m=>fsMap.removeLayer(m));fsMarkers=[];if(fsPLayer)fsMap.removeLayer(fsPLayer);
-    curStops.forEach((s,i)=>{if(!s.lat)return;const mk=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:`<div class="pin-icon ${i===activeIdx?'cur':''}">${s.seq}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(fsMap);bindPop(mk,i,fsMap);fsMarkers.push(mk)});
+    curStops.forEach((s,i)=>{if(!s.lat)return;const mk=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:`<div class="pin-icon ${i===activeIdx?'cur':''}">${s.seq}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).addTo(fsMap);bindPop(mk,i,fsMap);fsMarkers.push(mk)});
     if(pLayer)fsPLayer=L.polyline(pLayer.getLatLngs(),{color:'#e11d48',weight:5}).addTo(fsMap);
     drawUDot();const c=curStops[activeIdx]||curStops[0];if(c&&c.lat)fsMap.setView([c.lat,c.lng],16);
   },80));
@@ -548,11 +573,11 @@ function openFsMap(){
 
 function openNearby(){
   el('umTitle').textContent='📍 你附近最近車站';el('umSub').textContent='點擊路線直接打開並置頂該站';el('umBar').style.display='none';openMod('uModal');
-  if(!userPos){el('umBody').innerHTML='<div style="padding:24px;text-align:center;color:var(--sub)">📡 正在向手機請求實時 GPS 定位...</div>';initGPS();return}
+  if(!userPos){el('umBody').innerHTML='<div style="padding:28px;text-align:center;color:var(--sub)">📡 正在向手機請求實時 GPS 定位...</div>';initGPS();return}
   const near=[];for(const id in kmbStops){const s=kmbStops[id],d=distM(userPos.lat,userPos.lng,s.lat,s.lng);if(d<=800)near.push({id,n:s.n,d})}
   near.sort((a,b)=>a.d-b.d);const top=near.slice(0,12);
-  if(!top.length){el('umBody').innerHTML='<div style="padding:24px;text-align:center;color:var(--sub)">⚡ 全港車站座標同步中，請2秒後再點...</div>';return}
-  el('umBody').innerHTML=top.map((s,i)=>`<div class="scard" style="margin-bottom:7px" id="nb-${i}" onclick="loadNearStop('${s.id}',this)"><div class="shead"><b>${s.n}</b><span class="sdist">📍 ${fmtD(s.d)}</span></div><div class="nb-b" style="font-size:12px;color:var(--sub);margin-top:5px">點擊查看途經路線實時到站 ›</div></div>`).join('');
+  if(!top.length){el('umBody').innerHTML='<div style="padding:28px;text-align:center;color:var(--sub)">⚡ 全港車站座標同步中，請稍候再點...</div>';return}
+  el('umBody').innerHTML=top.map((s,i)=>`<div class="scard" style="margin-bottom:9px" id="nb-${i}" onclick="loadNearStop('${s.id}',this)"><div class="shead"><b style="font-size:15px">${s.n}</b><span class="sdist">📍 ${fmtD(s.d)}</span></div><div class="nb-b" style="font-size:12px;color:var(--sub);margin-top:6px">點擊查看途經路線實時到站 ›</div></div>`).join('');
   if(el('nb-0'))loadNearStop(top[0].id,el('nb-0'));
 }
 async function loadNearStop(sid,card){
@@ -560,18 +585,18 @@ async function loadNearStop(sid,card){
   const d=await sFetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${sid}`,7000),now=Date.now(),mp=new Map();
   if(d&&d.data)d.data.filter(e=>e.eta).forEach(e=>{const k=e.route+'_'+e.dir,m=Math.max(0,Math.round((new Date(e.eta).getTime()-now)/60000));if(!mp.has(k))mp.set(k,{rt:e.route,dest:e.dest_tc,bd:e.dir,m})});
   const ls=[...mp.values()];
-  b.innerHTML=ls.length?ls.map(x=>`<div class="eta-row" onclick="event.stopPropagation();closeMod('uModal');const r=allRoutes.find(a=>a.route==='${x.rt}'&&a.bound==='${x.bd}');if(r)openRoute(r.id)"><span><b style="color:var(--acc)">${x.rt}</b> 往 ${x.dest}</span><b style="color:var(--ok)">${x.m===0?'即將到站':x.m+' 分鐘'}</b></div>`).join(''):'此站暫無即將到站班次';
+  b.innerHTML=ls.length?ls.map(x=>`<div class="eta-row" onclick="event.stopPropagation();closeMod('uModal');const r=allRoutes.find(a=>a.route==='${x.rt}'&&a.bound==='${x.bd}');if(r)openRoute(r.id)"><span><b style="color:var(--acc);font-size:14.5px">${x.rt}</b> 往 ${x.dest}</span><b style="color:var(--ok)">${x.m===0?'即將到站':x.m+' 分鐘'}</b></div>`).join(''):'此站暫無即將到站班次';
 }
 
 el('opTabs').addEventListener('click',e=>{
   const t=e.target.closest('.tab');if(!t)return;const op=t.dataset.op;
   if(op==='XFER'){
-    el('umTitle').textContent='🔄 全港主要轉乘站';el('umSub').textContent='';el('umBar').style.display='none';openMod('uModal');
-    el('umBody').innerHTML=['大欖隧道','屯門公路','青嶼幹線','城門隧道','大老山隧道','獅子山隧道','海底隧道','東區海底隧道','西區海底隧道','彩虹轉車站'].map(h=>`<div class="rcard" style="margin-bottom:6px" onclick="closeMod('uModal');el('searchInp').value='${h}';renderList()"><b>🚏 ${h}</b><span style="color:var(--acc)">搜尋 ›</span></div>`).join('');return;
+    el('umTitle').textContent='🔄 全港主要轉乘站';el('umSub').textContent='點擊即篩選途經路線';el('umBar').style.display='none';openMod('uModal');
+    el('umBody').innerHTML=['大欖隧道','屯門公路','青嶼幹線','城門隧道','大老山隧道','獅子山隧道','海底隧道','東區海底隧道','西區海底隧道','彩虹轉車站'].map(h=>`<div class="rcard" style="margin-bottom:8px" onclick="closeMod('uModal');el('searchInp').value='${h}';renderList()"><b>🚏 ${h}</b><span style="color:var(--acc);font-weight:800">搜尋 ›</span></div>`).join('');return;
   }
   if(op==='P2P'){
-    el('umTitle').textContent='🧭 點對點搜尋';el('umSub').textContent='';el('umBar').style.display='none';openMod('uModal');
-    el('umBody').innerHTML=`<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px"><input class="sinp" id="pf" placeholder="起點地區 (例: 屯門 / 荃灣 / 鑽石山)"><input class="sinp" id="pt" placeholder="終點地區 (例: 中環 / 銅鑼灣 / 觀塘)"><button class="btn" style="background:var(--acc);color:#fff;justify-content:center;padding:9px" onclick="const f=el('pf').value.trim(),t=el('pt').value.trim(),h=allRoutes.filter(r=>r.orig.includes(f)&&r.dest.includes(t));el('pr').innerHTML=(h.length?h:allRoutes.filter(r=>r.dest.includes(t))).slice(0,25).map(r=>'<div class=\\'rcard\\' style=\\'margin-bottom:6px\\' onclick=\\'closeMod(\"uModal\");openRoute(\"'+r.id+'\")\\'><b>'+r.route+' 往 '+r.dest+'</b><span>由 '+r.orig+'</span></div>').join('')">🔍 搜尋路線</button></div><div id="pr"></div>`;return;
+    el('umTitle').textContent='🧭 點對點搜尋';el('umSub').textContent='輸入起訖地區搜尋路線';el('umBar').style.display='none';openMod('uModal');
+    el('umBody').innerHTML=`<div style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px"><input class="sinp" style="padding-left:14px" id="pf" placeholder="起點地區 (例: 屯門 / 荃灣 / 鑽石山)"><input class="sinp" style="padding-left:14px" id="pt" placeholder="終點地區 (例: 中環 / 銅鑼灣 / 觀塘)"><button class="btn sbtn" style="background:var(--acc);color:#fff;border:none" onclick="const f=el('pf').value.trim(),t=el('pt').value.trim(),h=allRoutes.filter(r=>r.orig.includes(f)&&r.dest.includes(t));el('pr').innerHTML=(h.length?h:allRoutes.filter(r=>r.dest.includes(t))).slice(0,25).map(r=>'<div class=\\'rcard\\' style=\\'margin-bottom:8px\\' onclick=\\'closeMod(\"uModal\");openRoute(\"'+r.id+'\")\\'><b>'+r.route+' 往 '+r.dest+'</b><span style=\\'color:var(--sub);font-size:12px\\'>由 '+r.orig+'</span></div>').join('')">🔍 搜尋路線</button></div><div id="pr"></div>`;return;
   }
   curOp=op;favOnly=false;el('favTabBtn').style.borderColor='';
   document.querySelectorAll('#opTabs .tab').forEach(x=>x.classList.toggle('on',x===t));renderList();
@@ -581,10 +606,11 @@ function toggleTheme(){const l=document.body.classList.toggle('light');try{local
 function manualRefresh(){sec=30;curRoute?fetchETA(activeIdx):renderList()}
 
 (function boot(){
-  el('verTxt').innerHTML='<b style="color:var(--ok)">v8.0 ✓</b>';
+  el('verTxt').innerHTML='<b style="color:var(--ok)">v8.5 ✓</b>';
   el('clockTxt').textContent=new Date().toTimeString().slice(0,8);
   try{if(localStorage.getItem('hkbus_light')==='1'){document.body.classList.add('light');el('themeBtn').textContent='🌙 黑'}}catch(e){}
   renderList();initGPS();loadLf(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)initGPS()});
   idb('readonly','stops').then(s=>{if(s&&Object.keys(s).length>500){kmbStops=s;updHomeNear()}});
   idb('readonly','ctbStops').then(c=>{if(c)ctbStops=c});
   idb('readonly','routes').then(r=>{if(r&&r.length>300&&allRoutes.length<100){allRoutes=r;renderList();el('footMsg').textContent=`已載入快取 ${r.length} 條路線`}});
@@ -596,4 +622,4 @@ function manualRefresh(){sec=30;curRoute?fetchETA(activeIdx):renderList()}
 })();
 </script>
 </body>
-</html><!-- V8_OK -->
+</html><!-- V85_OK -->
