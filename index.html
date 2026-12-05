@@ -92,7 +92,6 @@
     </div>
 
     <div class="w-full max-w-3xl mx-auto px-3 sm:px-5 safe-top-pad pb-8 flex-1 flex flex-col gap-3.5">
-        <!-- 頂部標題與實時更新狀態欄 -->
         <header class="theme-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 via-amber-500 to-yellow-400 flex items-center justify-center shadow-lg shrink-0">
@@ -114,7 +113,6 @@
             </div>
         </header>
 
-        <!-- 功能模式切換、路線搜尋及點對點導航面板 -->
         <section class="theme-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col gap-3">
             <div class="grid grid-cols-5 gap-1.5" role="tablist">
                 <button data-op="ALL" class="op-tab py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-amber-500 text-slate-950 shadow-md text-center">全部</button>
@@ -129,7 +127,6 @@
                 <button data-op="P2P" class="op-tab py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer bg-indigo-950/80 text-indigo-300 border border-indigo-700/50 hover:bg-indigo-900/70 flex items-center justify-center gap-1"><span>🧭</span>點對點</button>
             </div>
 
-            <!-- 路線搜尋列 + GPS 附近巴士站 -->
             <div id="route-search-panel" class="flex flex-col gap-2.5">
                 <div class="flex gap-1.5 sm:gap-2">
                     <div class="relative flex-1 min-w-0">
@@ -143,7 +140,6 @@
                 </div>
             </div>
 
-            <!-- 轉乘樞紐查詢面板 -->
             <div id="bbi-search-panel" class="hidden flex flex-col gap-2.5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div class="relative">
@@ -174,7 +170,6 @@
                 <div class="text-[11px] text-emerald-300/90 px-1">💡 點擊任何轉乘路線編號，即刻打開並自動跳去你最近車站查班次！</div>
             </div>
 
-            <!-- 點對點智能規劃面板 -->
             <div id="p2p-search-panel" class="hidden flex flex-col gap-2.5">
                 <div class="flex items-center gap-2">
                     <div class="flex-1 flex flex-col gap-2">
@@ -198,7 +193,6 @@
             </div>
         </section>
 
-        <!-- 主內容顯示區 -->
         <main id="main-content-area" class="theme-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xl min-h-[380px] flex flex-col gap-3">
             <div class="flex-1 flex flex-col items-center justify-center py-14 text-slate-400 gap-3">
                 <div class="text-3xl animate-bounce">⏳</div>
@@ -206,7 +200,6 @@
             </div>
         </main>
 
-        <!-- 底部狀態列與合規聲明 -->
         <footer class="theme-card bg-slate-900/80 border border-slate-800/80 rounded-2xl px-4 py-2.5 text-[11px] text-slate-400 flex flex-col gap-1">
             <div class="flex items-center justify-between">
                 <span id="status-bar-text" class="truncate">就緒 · 點擊路線會自動跳轉至離你最近的巴士站</span>
@@ -218,5 +211,7 @@
         </footer>
     </div>
 
-    <!-- 全屏互動地圖大視窗 -->
-    <div id="fullscreen-map-modal" class="hidden fixed inset-0 z-50
+    <div id="fullscreen-map-modal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+        <div class="bg-slate-900 border-b border-slate-800 px-3 pb-2 safe-top-pad flex items-center justify-between gap-2 shrink-0">
+            <div class="min-w-0 flex-1 pl-1">
+                <h2 id="fullscree
