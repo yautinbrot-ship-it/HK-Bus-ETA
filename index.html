@@ -11,95 +11,65 @@ body.light{--bg:#f1f5f9;--card:#fff;--card2:#f8fafc;--txt:#0f172a;--sub:#64748b;
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
 #app{display:flex;flex-direction:column;height:100dvh;max-width:600px;margin:0 auto;padding:env(safe-area-inset-top,6px) 8px env(safe-area-inset-bottom,4px)}
-.hdr{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:8px 10px;margin-bottom:6px;flex-shrink:0}
-.hdr-l{display:flex;align-items:center;gap:8px;min-width:0}
-.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
-.hdr-t{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hdr-s{font-size:11px;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn{border:1px solid var(--brd);background:var(--card2);color:var(--txt);border-radius:10px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
-.btn:active{transform:scale(.96)}
-#homeView{display:flex;flex-direction:column;flex:1;min-height:0}
-.panel{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:8px;margin-bottom:6px;flex-shrink:0}
+.hdr,.rtop,.panel{background:var(--card);border:1px solid var(--brd);border-radius:13px;padding:7px 9px;margin-bottom:6px;flex-shrink:0}
+.hdr,.rtop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.btn{border:1px solid var(--brd);background:var(--card2);color:var(--txt);border-radius:9px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+#homeView,#routeView{display:flex;flex-direction:column;flex:1;min-height:0}
+#routeView{display:none}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:6px}
-.tab{border:1px solid var(--brd);background:var(--card2);color:var(--txt);border-radius:9px;padding:6px 2px;font-size:11px;font-weight:700;text-align:center;cursor:pointer;white-space:nowrap}
+.tab{border:1px solid var(--brd);background:var(--card2);color:var(--txt);border-radius:8px;padding:5px 2px;font-size:11px;font-weight:700;text-align:center;cursor:pointer;white-space:nowrap}
 .tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.srow{display:flex;gap:6px}
-.sinp-w{flex:1;position:relative;display:flex;align-items:center}
-.sinp{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--brd);border-radius:10px;padding:8px 28px 8px 10px;font-size:13px;outline:none}
-.clr-x{position:absolute;right:7px;background:var(--card2);color:var(--sub);border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;display:none}
-#nearBanner{display:none;background:rgba(16,185,129,.13);border:1px solid var(--ok);border-radius:11px;padding:7px 10px;margin-bottom:6px;font-size:12px;cursor:pointer;align-items:center;justify-content:space-between;flex-shrink:0}
-.meta-bar{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);padding:0 4px 4px;flex-shrink:0}
-#routeList{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
-.rcard{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--brd);border-radius:13px;padding:9px 10px;cursor:pointer}
-.rleft{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.rnum-box{min-width:64px;background:var(--bg);border:1px solid var(--brd);border-radius:10px;padding:5px 6px;text-align:center;flex-shrink:0}
-.rnum{font-size:16px;font-weight:900;color:var(--acc);line-height:1.1}
-.rop{display:inline-block;margin-top:3px;padding:1px 5px;border-radius:5px;font-size:10px;font-weight:800;white-space:nowrap}
-.op-KMB{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.4)}
-.op-LWB{background:rgba(249,115,22,.18);color:#fb923c;border:1px solid rgba(249,115,22,.4)}
-.op-CTB{background:rgba(234,179,8,.18);color:#facc15;border:1px solid rgba(234,179,8,.4)}
-.op-JOINT{background:linear-gradient(90deg,rgba(239,68,68,.22),rgba(234,179,8,.22));color:#fde047;border:1px solid rgba(245,158,11,.5)}
-.op-NLB{background:rgba(20,184,166,.18);color:#2dd4bf;border:1px solid rgba(20,184,166,.4)}
-.op-MTR{background:rgba(59,130,246,.18);color:#60a5fa;border:1px solid rgba(59,130,246,.4)}
-.op-SUN,.op-PI,.op-DB{background:rgba(168,85,247,.18);color:#c084fc;border:1px solid rgba(168,85,247,.4)}
-.rinfo{min-width:0;flex:1}
-.rdest{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rorig{font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fav-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--brd);background:var(--bg);color:var(--sub);font-size:14px;cursor:pointer;flex-shrink:0}
+.sinp{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--brd);border-radius:9px;padding:7px 26px 7px 9px;font-size:13px;outline:none}
+#nearBanner{display:none;background:rgba(16,185,129,.14);border:1px solid var(--ok);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:12px;cursor:pointer;align-items:center;justify-content:space-between;flex-shrink:0}
+#routeList,#stopListScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding-bottom:8px;position:relative}
+.rcard,.scard{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:8px 10px}
+.rcard{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.rnum-box{min-width:62px;background:var(--bg);border:1px solid var(--brd);border-radius:9px;padding:4px 5px;text-align:center;flex-shrink:0}
+.rnum{font-size:15px;font-weight:900;color:var(--acc)}
+.rop{display:inline-block;margin-top:2px;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:800;white-space:nowrap}
+.op-KMB{background:rgba(239,68,68,.18);color:#f87171}.op-LWB{background:rgba(249,115,22,.18);color:#fb923c}
+.op-CTB{background:rgba(234,179,8,.18);color:#facc15}.op-JOINT{background:rgba(245,158,11,.22);color:#fde047}
+.op-NLB{background:rgba(20,184,166,.18);color:#2dd4bf}.op-MTR{background:rgba(59,130,246,.18);color:#60a5fa}
+.op-SUN,.op-PI,.op-DB{background:rgba(168,85,247,.18);color:#c084fc}
+.fav-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--brd);background:var(--bg);color:var(--sub);font-size:13px;cursor:pointer;flex-shrink:0}
 .fav-btn.on{color:#facc15;border-color:#facc15}
-#routeView{display:none;flex-direction:column;flex:1;min-height:0}
-.rtop{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card);border:1px solid var(--brd);border-radius:13px;padding:7px 8px;margin-bottom:6px;flex-shrink:0}
-.rt-mid{flex:1;min-width:0;text-align:center;cursor:pointer}
-.rt-title{font-size:13px;font-weight:900;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rt-sub{font-size:11px;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mapWrap{position:relative;height:200px;border-radius:13px;overflow:hidden;border:1px solid var(--brd);margin-bottom:6px;flex-shrink:0;z-index:1;background:#cbd5e1}
+#mapWrap{position:relative;height:195px;border-radius:12px;overflow:hidden;border:1px solid var(--brd);margin-bottom:6px;flex-shrink:0;z-index:1;background:#cbd5e1}
 body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!important}
 #map{width:100%;height:100%}
-.mctrl{position:absolute;right:8px;top:8px;z-index:500;display:flex;flex-direction:column;gap:5px}
-.mbtn{width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.25);background:rgba(15,23,42,.85);color:#fff;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#stopListScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;display:flex;flex-direction:column;gap:6px;padding-bottom:8px}
-.scard{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:9px 10px}
+.mctrl{position:absolute;right:7px;top:7px;z-index:500;display:flex;flex-direction:column;gap:5px}
+.mbtn{width:31px;height:31px;border-radius:50%;border:none;background:rgba(15,23,42,.85);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
 .scard.active{border:1.6px solid var(--acc);background:var(--card2)}
-.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
-.sleft{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-.sseq{width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--brd);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer}
+.sseq{width:23px;height:23px;border-radius:50%;background:var(--bg);border:1px solid var(--brd);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .scard.active .sseq{background:var(--acc2);color:#fff;border-color:var(--acc2)}
-.sname{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.near-tag{background:rgba(16,185,129,.2);color:var(--ok);border:1px solid var(--ok);font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;flex-shrink:0}
-.sdist{font-size:11px;font-weight:700;color:#f87171;background:rgba(239,68,68,.12);padding:2px 6px;border-radius:6px;white-space:nowrap;flex-shrink:0}
+.near-tag{background:rgba(16,185,129,.2);color:var(--ok);border:1px solid var(--ok);font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;flex-shrink:0}
+.sdist{font-size:11px;font-weight:700;color:#f87171;background:rgba(239,68,68,.12);padding:2px 6px;border-radius:5px;white-space:nowrap;flex-shrink:0}
 .sbody{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--brd)}
 .scard.active .sbody{display:block}
-.eta-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--brd);border-radius:9px;padding:6px 9px;margin-bottom:5px;font-size:13px}
-.eta-min{font-weight:900;color:var(--acc);font-size:14px}
+.eta-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:6px 9px;margin-bottom:5px;font-size:13px}
 .sacts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
-.sact{padding:6px 2px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid var(--brd);background:var(--bg);color:var(--txt);text-align:center;cursor:pointer}
+.sact{padding:6px 2px;font-size:11px;font-weight:700;border-radius:7px;border:1px solid var(--brd);background:var(--bg);color:var(--txt);text-align:center;cursor:pointer}
 .modal{display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);flex-direction:column;padding:env(safe-area-inset-top,8px) 10px env(safe-area-inset-bottom,8px)}
 .modal.show{display:flex}
-.mhdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid var(--brd);flex-shrink:0}
-.mbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 2px}
-.tl-row{display:flex;align-items:center;justify-content:space-between;padding:9px 6px;border-bottom:1px solid var(--brd);cursor:pointer}
-.tl-l{display:flex;align-items:center;gap:9px;min-width:0}
-.tl-dot{width:12px;height:12px;border-radius:50%;background:var(--ok);flex-shrink:0}
-.tl-dot.origin{background:var(--acc2);box-shadow:0 0 0 3px rgba(239,68,68,.3)}
-.ftr{display:flex;justify-content:space-between;font-size:10px;color:var(--sub);padding-top:3px;flex-shrink:0}
-.pin-icon{width:22px;height:22px;border-radius:50%;background:#dc2626;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.pin-icon{width:22px;height:22px;border-radius:50%;background:#dc2626;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .pin-icon.cur{background:#f59e0b;transform:scale(1.18)}
-.user-dot{width:14px;height:14px;border-radius:50%;background:#2563eb;border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(37,99,235,.28)}
-.leaflet-popup-content-wrapper{background:#0f172a!important;color:#f8fafc!important;border-radius:11px!important;border:1px solid #334155}
+.user-dot{width:14px;height:14px;border-radius:50%;background:#2563eb;border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(37,99,235,.3)}
+.leaflet-popup-content-wrapper{background:#0f172a!important;color:#f8fafc!important;border-radius:10px!important}
 .leaflet-popup-tip{background:#0f172a!important}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="hdr">
-    <div class="hdr-l">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0">
       <div class="logo">🚌</div>
       <div style="min-width:0">
-        <div class="hdr-t">全香港巴士實時ETA</div>
-        <div class="hdr-s" id="gpsStatus">📡 正在讀取手機實時GPS...</div>
+        <div style="font-size:15px;font-weight:800">全香港巴士實時ETA</div>
+        <div style="font-size:11px;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="gpsStatus" onclick="initGPS()">📡 正在鎖定手機實時GPS...</div>
       </div>
     </div>
-    <div style="display:flex;gap:6px;flex-shrink:0">
+    <div style="display:flex;gap:5px;flex-shrink:0">
       <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ 白</button>
       <button class="btn" onclick="manualRefresh()">🔄 <span id="cdTxt">30s</span></button>
     </div>
@@ -119,130 +89,511 @@ body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!importa
         <div class="tab" data-op="XFER">🔄轉乘</div>
         <div class="tab" data-op="P2P">🧭點對點</div>
       </div>
-      <div class="srow">
-        <div class="sinp-w">
-          <input class="sinp" id="searchInp" placeholder="輸入路線或地區 (例: 671, 619, 36)" oninput="renderRouteList()">
-          <button class="clr-x" id="clrBtn" onclick="clearSearch()">✕</button>
+      <div style="display:flex;gap:5px">
+        <div style="flex:1;position:relative;display:flex;align-items:center">
+          <input class="sinp" id="searchInp" placeholder="搜尋路線或地區 (例: 671, 619, 36)" oninput="renderList()">
+          <button id="clrBtn" onclick="document.getElementById('searchInp').value='';renderList()" style="display:none;position:absolute;right:6px;background:none;border:none;color:var(--sub);font-size:13px">✕</button>
         </div>
         <button class="btn" onclick="openNearby()">📍 附近</button>
-        <button class="btn" id="favTabBtn" onclick="toggleFavFilter()">⭐ 常用</button>
+        <button class="btn" id="favTabBtn" onclick="favOnly=!favOnly;this.style.borderColor=favOnly?'var(--acc)':'';renderList()">⭐ 常用</button>
       </div>
     </div>
     <div id="nearBanner" onclick="openNearby()">
-      <span id="nearBannerTxt">📍 最近車站計算中...</span>
-      <span style="font-weight:800;color:var(--ok)">查看 ›</span>
+      <span id="nearBannerTxt" style="font-weight:700">📍 附近車站定位中...</span>
+      <span style="font-weight:800;color:var(--ok)">實時班次 ›</span>
     </div>
-    <div class="meta-bar">
-      <span id="countTxt">啟動中...</span>
-      <span>點擊路線自動跳去最近車站</span>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--sub);padding:0 4px 4px">
+      <span id="countTxt">載入中...</span><span>點擊路線即自動跳去最近站</span>
     </div>
     <div id="routeList"></div>
   </div>
 
   <div id="routeView">
     <div class="rtop">
-      <button class="btn" onclick="closeRoute()">← 返回</button>
-      <div class="rt-mid" onclick="jumpToNearestNow()">
-        <div class="rt-title" id="rtTitle">-</div>
-        <div class="rt-sub" id="rtSub">正在定位最近車站...</div>
+      <button class="btn" onclick="curRoute=null;el('routeView').style.display='none';el('homeView').style.display='flex'">← 返回</button>
+      <div style="flex:1;min-width:0;text-align:center;cursor:pointer" onclick="jumpNearest(false)">
+        <div style="font-size:13px;font-weight:900;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rtTitle">-</div>
+        <div style="font-size:11px;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rtSub">定位最近車站中...</div>
       </div>
       <div style="display:flex;gap:4px;flex-shrink:0">
         <button class="btn" style="color:var(--acc)" onclick="openJourney()">⏱️車程</button>
-        <button class="btn" id="hideMapBtn" onclick="toggleMapBox()">收圖</button>
-        <button class="btn" style="color:var(--ok)" onclick="reverseDir()">⇄</button>
+        <button class="btn" id="hideMapBtn" onclick="toggleMap()">收圖</button>
+        <button class="btn" style="color:var(--ok)" onclick="revDir()">⇄</button>
       </div>
     </div>
     <div id="mapWrap">
       <div id="map"></div>
       <div class="mctrl">
-        <button class="mbtn" onclick="jumpToNearestNow()">➤</button>
-        <button class="mbtn" onclick="fitFullRoute()">全線</button>
-        <button class="mbtn" onclick="switchTile()">🛰️</button>
+        <button class="mbtn" onclick="jumpNearest(false)">➤</button>
+        <button class="mbtn" onclick="fitAll(false)">全線</button>
+        <button class="mbtn" onclick="satMode=!satMode;syncTiles()">🛰️</button>
         <button class="mbtn" onclick="openFsMap()">⛶</button>
       </div>
     </div>
     <div id="stopListScroll"></div>
   </div>
 
-  <div class="ftr">
-    <span id="footMsg">正在連線政府實時巴士資料庫...</span>
+  <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--sub);padding-top:3px;flex-shrink:0">
+    <span id="footMsg">正在連線實時巴士資料庫...</span>
     <span><span id="verTxt" style="color:#ef4444;font-weight:800">⚠️貼上未完整</span> · <span id="clockTxt">--:--:--</span></span>
   </div>
 </div>
 
-<div class="modal" id="journeyModal">
-  <div class="mhdr">
-    <div>
-      <div style="font-size:14px;font-weight:900;color:var(--acc)" id="jmTitle">⏱️ 預計車程</div>
-      <div style="font-size:11px;color:var(--sub)">點擊下方任何車站即可改設為「上車站」</div>
-    </div>
-    <button class="btn" style="background:var(--acc2);color:#fff;border:none" onclick="closeModal('journeyModal')">✕ 關閉</button>
+<div class="modal" id="uModal">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--brd)">
+    <div><div style="font-size:14px;font-weight:900;color:var(--acc)" id="umTitle">功能</div><div style="font-size:11px;color:var(--sub)" id="umSub"></div></div>
+    <button class="btn" style="background:var(--acc2);color:#fff;border:none" onclick="closeMod('uModal')">✕ 關閉</button>
   </div>
-  <div id="jmDepBar" style="display:flex;gap:6px;padding:7px 2px;flex-shrink:0;overflow-x:auto"></div>
-  <div class="mbody" id="jmBody"></div>
+  <div id="umBar" style="display:none;gap:6px;padding:7px 2px;overflow-x:auto;flex-shrink:0"></div>
+  <div style="flex:1;overflow-y:auto;padding:8px 2px" id="umBody"></div>
 </div>
 
 <div class="modal" id="fsMapModal">
-  <div class="mhdr">
-    <div style="font-size:13px;font-weight:900;color:var(--acc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fsTitle">路線地圖</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--brd)">
+    <div style="font-size:13px;font-weight:900;color:var(--acc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fsTitle">地圖</div>
     <div style="display:flex;gap:5px">
-      <button class="btn" onclick="jumpToNearestNow(true)">📍最近站</button>
-      <button class="btn" onclick="fitFullRoute(true)">全線</button>
-      <button class="btn" style="background:var(--acc2);color:#fff;border:none" onclick="closeModal('fsMapModal')">✕ 關閉</button>
+      <button class="btn" onclick="jumpNearest(true)">📍最近站</button>
+      <button class="btn" onclick="fitAll(true)">全線</button>
+      <button class="btn" style="background:var(--acc2);color:#fff;border:none" onclick="closeMod('fsMapModal')">✕ 關閉</button>
     </div>
   </div>
   <div id="fsMap" style="flex:1;width:100%;border-radius:10px;margin:6px 0"></div>
   <div id="fsPills" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0;flex-shrink:0"></div>
 </div>
 
-<div class="modal" id="toolModal">
-  <div class="mhdr">
-    <div style="font-size:15px;font-weight:900;color:var(--acc)" id="tmTitle">功能</div>
-    <button class="btn" style="background:var(--acc2);color:#fff;border:none" onclick="closeModal('toolModal')">✕ 關閉</button>
-  </div>
-  <div class="mbody" id="tmBody"></div>
-</div>
-
 <script>
-window.onerror=function(m,u,l){var e=document.getElementById('footMsg');if(e)e.textContent='提示:'+m+'@'+l;};
+const el=id=>document.getElementById(id);
 const LWB_RE=/^(A[34]|E[34]|NA[34]|S1$|S64|S65|R8$|R33$|R42$|X33|X36|X40|X43)/;
 const JOINT_RE=/^(1\d\d[A-Z]?|307[A-Z]?|6\d\d[A-Z]?|9\d\d[A-Z]?|N1\d\d|N3\d\d|N6\d\d|N9\d\d|R8$|S1$)$/;
-
-const STATIC_ROUTES=[
-  {id:'SUN_NR331_O',route:'NR331',op:'SUN',opTxt:'陽光巴',orig:'馬灣(東灣)',dest:'荃灣站',bound:'O',mins:12,stops:[{n:'馬灣(東灣)總站',lat:22.3516,lng:114.0628},{n:'珀欣路',lat:22.3492,lng:114.0598},{n:'荃灣站(南豐中心)',lat:22.3736,lng:114.1162}]},
-  {id:'SUN_NR331_I',route:'NR331',op:'SUN',opTxt:'陽光巴',orig:'荃灣站',dest:'馬灣(東灣)',bound:'I',mins:12,stops:[{n:'荃灣站(南豐中心)',lat:22.3736,lng:114.1162},{n:'珀欣路',lat:22.3492,lng:114.0598},{n:'馬灣(東灣)總站',lat:22.3516,lng:114.0628}]},
-  {id:'SUN_NR331S_O',route:'NR331S',op:'SUN',opTxt:'陽光巴',orig:'馬灣(東灣)',dest:'荃灣西站',bound:'O',mins:15,stops:[{n:'馬灣(東灣)總站',lat:22.3516,lng:114.0628},{n:'珀欣路',lat:22.3492,lng:114.0598},{n:'荃灣西站',lat:22.3685,lng:114.1105}]},
-  {id:'SUN_NR331S_I',route:'NR331S',op:'SUN',opTxt:'陽光巴',orig:'荃灣西站',dest:'馬灣(東灣)',bound:'I',mins:15,stops:[{n:'荃灣西站',lat:22.3685,lng:114.1105},{n:'珀欣路',lat:22.3492,lng:114.0598},{n:'馬灣(東灣)總站',lat:22.3516,lng:114.0628}]},
-  {id:'PI_NR330_O',route:'NR330',op:'PI',opTxt:'珀麗灣',orig:'珀麗灣',dest:'青衣站',bound:'O',mins:10,stops:[{n:'珀麗灣總站',lat:22.3526,lng:114.0615},{n:'青衣站',lat:22.3586,lng:114.1069}]},
-  {id:'PI_NR330_I',route:'NR330',op:'PI',opTxt:'珀麗灣',orig:'青衣站',dest:'珀麗灣',bound:'I',mins:10,stops:[{n:'青衣站',lat:22.3586,lng:114.1069},{n:'珀麗灣總站',lat:22.3526,lng:114.0615}]},
-  {id:'PI_NR332_O',route:'NR332',op:'PI',opTxt:'珀麗灣',orig:'珀麗灣',dest:'葵芳(新都會)',bound:'O',mins:12,stops:[{n:'珀麗灣總站',lat:22.3526,lng:114.0615},{n:'葵芳新都會廣場',lat:22.3575,lng:114.1268}]},
-  {id:'PI_NR334_O',route:'NR334',op:'PI',opTxt:'珀麗灣',orig:'珀麗灣',dest:'香港國際機場',bound:'O',mins:30,stops:[{n:'珀麗灣總站',lat:22.3526,lng:114.0615},{n:'一號客運大樓',lat:22.3156,lng:113.9362}]},
-  {id:'DB_01R_O',route:'DB01R',op:'DB',opTxt:'愉景灣',orig:'愉景灣廣場',dest:'東涌站',bound:'O',mins:15,stops:[{n:'愉景灣廣場',lat:22.2962,lng:114.0165},{n:'愉景灣隧道',lat:22.3112,lng:113.9935},{n:'東涌站總站',lat:22.2896,lng:113.9412}]},
-  {id:'DB_03R_O',route:'DB03R',op:'DB',opTxt:'愉景灣',orig:'愉景灣遊艇徑',dest:'欣澳站',bound:'O',mins:15,stops:[{n:'愉景灣遊艇徑',lat:22.3032,lng:114.0135},{n:'欣澳站',lat:22.3318,lng:114.0289}]},
-  {id:'MTR_506_O',route:'506',op:'MTR',opTxt:'港鐵巴',orig:'屯門碼頭',dest:'兆麟',bound:'O',stops:[{n:'屯門碼頭總站',lat:22.3728,lng:113.9662},{n:'美樂花園',lat:22.3752,lng:113.9628},{n:'建生邨',lat:22.4067,lng:113.9698},{n:'屯門站',lat:22.3951,lng:113.9731},{n:'屯門市中心',lat:22.3918,lng:113.9765},{n:'安定邨',lat:22.3838,lng:113.9762},{n:'兆麟苑',lat:22.3821,lng:113.9792}]},
-  {id:'MTR_K51_O',route:'K51',op:'MTR',opTxt:'港鐵巴',orig:'富泰',dest:'大欖',bound:'O',stops:[{n:'富泰邨總站',lat:22.4136,lng:113.9825},{n:'兆康站(南)',lat:22.4112,lng:113.9782},{n:'屯門站',lat:22.3951,lng:113.9731},{n:'屯門市中心',lat:22.3918,lng:113.9765},{n:'黃金泳灘',lat:22.3722,lng:113.9922},{n:'大欖涌',lat:22.3652,lng:114.0185}]},
-  {id:'MTR_K52_O',route:'K52',op:'MTR',opTxt:'港鐵巴',orig:'悅湖山莊',dest:'龍鼓灘',bound:'O',stops:[{n:'悅湖山莊',lat:22.3735,lng:113.9708},{n:'屯門碼頭',lat:22.3728,lng:113.9662},{n:'屯門市中心',lat:22.3918,lng:113.9765},{n:'屯門站',lat:22.3951,lng:113.9731},{n:'龍鼓灘總站',lat:22.3912,lng:113.9195}]},
-  {id:'MTR_K54_O',route:'K54',op:'MTR',opTxt:'港鐵巴',orig:'和田邨',dest:'屯門市中心(循環線)',bound:'O',stops:[{n:'和田邨總站',lat:22.4158,lng:113.9688},{n:'菁田邨',lat:22.4132,lng:113.9705},{n:'欣田邨',lat:22.4126,lng:113.9752},{n:'兆康站(北)',lat:22.4122,lng:113.9788},{n:'屯門市中心',lat:22.3924,lng:113.9766}]},
-  {id:'MTR_K58_O',route:'K58',op:'MTR',opTxt:'港鐵巴',orig:'富泰',dest:'掃管笏',bound:'O',stops:[{n:'富泰邨總站',lat:22.4136,lng:113.9825},{n:'兆康站(南)',lat:22.4112,lng:113.9782},{n:'良景邨',lat:22.4072,lng:113.9638},{n:'屯門站',lat:22.3951,lng:113.9731},{n:'掃管笏路',lat:22.3748,lng:114.0038}]},
-  {id:'MTR_K65_O',route:'K65',op:'MTR',opTxt:'港鐵巴',orig:'元朗站',dest:'流浮山',bound:'O',stops:[{n:'元朗站',lat:22.4458,lng:114.0348},{n:'天水圍站',lat:22.4482,lng:114.0045},{n:'流浮山總站',lat:22.4685,lng:113.9842}]},
-  {id:'MTR_K73_O',route:'K73',op:'MTR',opTxt:'港鐵巴',orig:'天恆',dest:'元朗西',bound:'O',stops:[{n:'天恆邨總站',lat:22.4698,lng:113.9998},{n:'頌富',lat:22.4628,lng:113.9982},{n:'元朗廣場',lat:22.4449,lng:114.0242}]},
-  {id:'MTR_K12_O',route:'K12',op:'MTR',opTxt:'港鐵巴',orig:'八號花園',dest:'大埔墟站',bound:'O',stops:[{n:'八號花園',lat:22.4538,lng:114.1652},{n:'大埔中心',lat:22.4525,lng:114.1688},{n:'大埔墟站',lat:22.4445,lng:114.1698}]}
+const RAW_STATIC=[
+  'SUN|NR331|陽光巴|12|2|馬灣(東灣),22.3516,114.0628;珀欣路,22.3492,114.0598;荃灣站,22.3736,114.1162',
+  'SUN|NR331S|陽光巴|15|2|馬灣(東灣),22.3516,114.0628;珀欣路,22.3492,114.0598;荃灣西站,22.3685,114.1105',
+  'PI|NR330|珀麗灣|10|2|珀麗灣總站,22.3526,114.0615;青衣站,22.3586,114.1069',
+  'PI|NR332|珀麗灣|12|2|珀麗灣總站,22.3526,114.0615;葵芳新都會廣場,22.3575,114.1268',
+  'PI|NR334|珀麗灣|30|1|珀麗灣總站,22.3526,114.0615;一號客運大樓,22.3156,113.9362',
+  'DB|DB01R|愉景灣|15|2|愉景灣廣場,22.2962,114.0165;愉景灣隧道,22.3112,113.9935;東涌站總站,22.2896,113.9412',
+  'DB|DB03R|愉景灣|15|2|愉景灣遊艇徑,22.3032,114.0135;欣澳站,22.3318,114.0289',
+  'MTR|506|港鐵巴|0|2|屯門碼頭,22.3728,113.9662;美樂花園,22.3752,113.9628;建生邨,22.4067,113.9698;屯門站,22.3951,113.9731;屯門市中心,22.3918,113.9765;兆麟苑,22.3821,113.9792',
+  'MTR|K51|港鐵巴|0|2|富泰邨,22.4136,113.9825;兆康站(南),22.4112,113.9782;屯門站,22.3951,113.9731;屯門市中心,22.3918,113.9765;黃金泳灘,22.3722,113.9922;大欖涌,22.3652,114.0185',
+  'MTR|K52|港鐵巴|0|2|悅湖山莊,22.3735,113.9708;屯門碼頭,22.3728,113.9662;屯門市中心,22.3918,113.9765;屯門站,22.3951,113.9731;龍鼓灘,22.3912,113.9195',
+  'MTR|K54|港鐵巴|0|1|和田邨,22.4158,113.9688;菁田邨,22.4132,113.9705;欣田邨,22.4126,113.9752;兆康站(北),22.4122,113.9788;屯門市中心,22.3924,113.9766',
+  'MTR|K58|港鐵巴|0|2|富泰邨,22.4136,113.9825;兆康站(南),22.4112,113.9782;良景邨,22.4072,113.9638;屯門站,22.3951,113.9731;掃管笏,22.3748,114.0038',
+  'MTR|K65|港鐵巴|0|2|元朗站,22.4458,114.0348;天水圍站,22.4482,114.0045;流浮山,22.4685,113.9842',
+  'MTR|K73|港鐵巴|0|1|天恆邨,22.4698,113.9998;頌富,22.4628,113.9982;元朗廣場,22.4449,114.0242',
+  'MTR|K12|港鐵巴|0|2|八號花園,22.4538,114.1652;大埔中心,22.4525,114.1688;大埔墟站,22.4445,114.1698'
 ];
+const STATIC_ROUTES=[];
+RAW_STATIC.forEach(line=>{
+  const [op,rt,opTxt,m,bi,stStr]=line.split('|');
+  const st=stStr.split(';').map(x=>{const p=x.split(',');return{n:p[0],lat:+p[1],lng:+p[2]}});
+  STATIC_ROUTES.push({id:`${op}_${rt}_O`,route:rt,op,opTxt,orig:st[0].n,dest:st[st.length-1].n,bound:'O',mins:+m,stops:st});
+  if(bi==='2'){const rev=[...st].reverse();STATIC_ROUTES.push({id:`${op}_${rt}_I`,route:rt,op,opTxt,orig:rev[0].n,dest:rev[rev.length-1].n,bound:'I',mins:+m,stops:rev})}
+});
 
-let allRoutes=[],rawKmb=null,rawCtb=null,rawNlb=null,kmbStops={},ctbStops={},favs=[];
-try{favs=JSON.parse(localStorage.getItem('hkbus_favs_v7')||'[]')}catch(e){}
+let allRoutes=[...STATIC_ROUTES],rawK=null,rawC=null,rawN=null,kmbStops={},ctbStops={},favs=[];
+try{favs=JSON.parse(localStorage.getItem('hkbus_fav8')||'[]')}catch(e){}
 let curOp='ALL',favOnly=false,curRoute=null,curStops=[],activeIdx=0,nearestIdx=-1,manualPick=false;
-let userPos=null,map=null,fsMap=null,tileLayer=null,fsTileLayer=null,polyLayer=null,fsPolyLayer=null,walkLayer=null;
-let mapMarkers=[],fsMarkers=[],userMarker=null,fsUserMarker=null,satMode=false,secLeft=30,curActiveEtas=[],selDepIdx=0,lfBusy=false;
+let userPos=null,map=null,fsMap=null,tLayer=null,fsTLayer=null,pLayer=null,fsPLayer=null,wLayer=null;
+let markers=[],fsMarkers=[],uMk=null,fsUMk=null,satMode=false,sec=30,curEtas=[],depIdx=0,lfLoaded=false;
 
-function loadLeaflet(cb){
-  if(window.L){cb();return}
-  if(lfBusy){const iv=setInterval(()=>{if(window.L){clearInterval(iv);cb()}},120);return}
-  lfBusy=true;
-  ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css'].forEach((u,i)=>{
-    if(i===0){const l=document.createElement('link');l.rel='stylesheet';l.href=u;l.onerror=()=>{const l2=document.createElement('link');l2.rel='stylesheet';l2.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css';document.head.appendChild(l2)};document.head.appendChild(l)}
+const norm=s=>String(s||'').replace(/[\s()（）\-—邨站總碼頭公共運輸交匯處巴]/g,'');
+const fmtD=m=>m>=1000?(m/1000).toFixed(1)+'公里':Math.round(m)+'米';
+function distM(a,b,c,d){
+  if(!a||!b||!c||!d)return 1e9;
+  const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;
+  return 12742000*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function matchDest(a,b){const x=norm(a),y=norm(b);return !!(x&&y&&(x.includes(y)||y.includes(x)||x.slice(0,2)===y.slice(0,2)||x.slice(-2)===y.slice(-2)))}
+
+function sFetch(url,ms=9000){
+  return new Promise(res=>{
+    let ok=false;const tm=setTimeout(()=>{if(!ok){ok=true;res(null)}},ms);
+    fetch(url).then(r=>r.ok?r.json():null).then(d=>{if(!ok){ok=true;clearTimeout(tm);res(d)}}).catch(()=>{
+      try{const x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=ms;
+      x.onload=()=>{if(!ok){ok=true;clearTimeout(tm);try{res(JSON.parse(x.responseText))}catch(e){res(null)}}};
+      x.onerror=x.ontimeout=()=>{if(!ok){ok=true;clearTimeout(tm);res(null)}};x.send()}catch(e){if(!ok){ok=true;res(null)}}
+    });
   });
-  const urls=['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
-  const tryNext=i=>{
-    if(i>=urls.length)return;
-    const s=document.createElem
+}
+
+function idb(mode,k,v){
+  return new Promise(res=>{
+    let ok=false;const tm=setTimeout(()=>{if(!ok){ok=true;res(null)}},300);
+    try{const rq=indexedDB.open('hkbus_v8',1);rq.onupgradeneeded=e=>e.target.result.createObjectStore('s');
+    rq.onsuccess=e=>{const tx=e.target.result.transaction('s',mode),op=mode==='readonly'?tx.objectStore('s').get(k):tx.objectStore('s').put(v,k);
+    op.onsuccess=()=>{if(!ok){ok=true;clearTimeout(tm);res(op.result)}};op.onerror=()=>{if(!ok){ok=true;res(null)}}};
+    rq.onerror=()=>{if(!ok){ok=true;res(null)}}}catch(e){if(!ok){ok=true;res(null)}}
+  });
+}
+
+function loadLf(cb){
+  if(window.L){cb();return}
+  if(!lfLoaded){
+    lfLoaded=true;
+    const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
+    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    s.onerror=()=>{const s2=document.createElement('script');s2.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js';document.head.appendChild(s2)};
+    document.head.appendChild(s);
+  }
+  const iv=setInterval(()=>{if(window.L){clearInterval(iv);cb()}},100);
+}
+
+function initGPS(){
+  const onFix=(lat,lng)=>{
+    if(!lat||!lng||isNaN(lat)||isNaN(lng))return;
+    const first=!userPos,moved=first||distM(userPos.lat,userPos.lng,lat,lng)>15;
+    userPos={lat,lng};
+    try{sessionStorage.setItem('hkbus_gps',JSON.stringify(userPos))}catch(e){}
+    el('gpsStatus').textContent='🟢 GPS實時定位已鎖定';
+    if(moved){updHomeNear();if(curRoute)syncNearest(false);drawUDot()}
+  };
+  try{const sv=JSON.parse(sessionStorage.getItem('hkbus_gps')||'null');if(sv&&sv.lat)onFix(sv.lat,sv.lng)}catch(e){}
+  try{
+    const cg=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation;
+    if(cg){cg.requestPermissions().catch(()=>{}).finally(()=>{
+      cg.getCurrentPosition({enableHighAccuracy:false,timeout:4500,maximumAge:60000}).then(p=>onFix(p.coords.latitude,p.coords.longitude)).catch(()=>{});
+      cg.watchPosition({enableHighAccuracy:true},p=>{if(p&&p.coords)onFix(p.coords.latitude,p.coords.longitude)});
+    })}
+  }catch(e){}
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(p=>onFix(p.coords.latitude,p.coords.longitude),err=>{if(err.code===1&&!userPos)el('gpsStatus').textContent='⚠️ 請點此允許App定位權限'},{enableHighAccuracy:false,timeout:5000,maximumAge:60000});
+    navigator.geolocation.watchPosition(p=>onFix(p.coords.latitude,p.coords.longitude),()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
+  }
+}
+
+function updHomeNear(){
+  if(!userPos)return;
+  let best=null,bd=1e9;
+  for(const id in kmbStops){const s=kmbStops[id],d=distM(userPos.lat,userPos.lng,s.lat,s.lng);if(d<bd){bd=d;best=s}}
+  if(!best)STATIC_ROUTES.forEach(r=>r.stops.forEach(s=>{const d=distM(userPos.lat,userPos.lng,s.lat,s.lng);if(d<bd){bd=d;best=s}}));
+  if(best){el('nearBanner').style.display='flex';el('nearBannerTxt').textContent=`📍 最近你：${best.n} (${fmtD(bd)})`}
+}
+
+function rebuild(){
+  const km=new Map();
+  if(rawK)rawK.forEach(r=>{const k=`${r.route}_${r.bound}`;if(!km.has(k)||String(r.service_type)==='1'){const lw=LWB_RE.test(r.route);km.set(k,{id:'K_'+k,route:r.route,op:lw?'LWB':'KMB',opTxt:lw?'龍運':'九巴',orig:r.orig_tc,dest:r.dest_tc,bound:r.bound,st:String(r.service_type||'1')})}});
+  const cl=[];
+  if(rawC)rawC.forEach(r=>{cl.push({id:`C_${r.route}_O`,route:r.route,op:'CTB',opTxt:'城巴',orig:r.orig_tc,dest:r.dest_tc,bound:'O'});if(r.orig_tc!==r.dest_tc)cl.push({id:`C_${r.route}_I`,route:r.route,op:'CTB',opTxt:'城巴',orig:r.dest_tc,dest:r.orig_tc,bound:'I'})});
+  const used=new Set(),out=[];
+  km.forEach(kr=>{
+    const it=Object.assign({},kr);
+    if(JOINT_RE.test(it.route)){const m=cl.find(cr=>!used.has(cr.id)&&cr.route===it.route&&(matchDest(cr.dest,it.dest)||matchDest(cr.orig,it.orig)));if(m){used.add(m.id);it.joint=true;it.ctbBound=m.bound;it.opTxt=(it.op==='LWB'?'龍運':'九巴')+'·城巴'}}
+    out.push(it);
+  });
+  cl.forEach(cr=>{if(!used.has(cr.id))out.push(cr)});
+  if(rawN)rawN.forEach(r=>{const p=String(r.routeName_c||'').split('>');out.push({id:'N_'+r.routeId,nlbId:r.routeId,route:r.routeNo,op:'NLB',opTxt:'嶼巴',orig:(p[0]||'').trim(),dest:(p[1]||r.routeName_c||'').trim(),bound:'O'})});
+  STATIC_ROUTES.forEach(s=>out.push(s));
+  out.sort((a,b)=>(parseInt(a.route)||9999)-(parseInt(b.route)||9999)||a.route.localeCompare(b.route));
+  allRoutes=out;renderList();
+  if(out.length>300){idb('readwrite','routes',out);el('footMsg').textContent=`已同步 ${out.length} 條全港實時路線`}
+}
+
+function renderList(){
+  const q=el('searchInp').value.trim().toUpperCase();
+  el('clrBtn').style.display=q?'block':'none';
+  const list=allRoutes.filter(r=>{
+    if(favOnly&&!favs.includes(r.id))return false;
+    if(curOp==='KMB'&&!(r.op==='KMB'||r.op==='LWB'))return false;
+    if(curOp==='CTB'&&!(r.op==='CTB'||r.joint))return false;
+    if(['NLB','MTR','SUN','PI','DB'].includes(curOp)&&r.op!==curOp)return false;
+    return !q||r.route.toUpperCase().includes(q)||r.dest.includes(q)||r.orig.includes(q);
+  });
+  el('countTxt').textContent=`共 ${list.length} 條路線`;
+  el('routeList').innerHTML=list.slice(0,200).map(r=>{
+    const f=favs.includes(r.id);
+    return `<div class="rcard" onclick="openRoute('${r.id}')"><div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1"><div class="rnum-box"><div class="rnum">${r.route}</div><span class="rop ${r.joint?'op-JOINT':'op-'+r.op}">${r.opTxt}</span></div><div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">往 ${r.dest}</div><div style="font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">由 ${r.orig} 開出</div></div></div><button class="fav-btn ${f?'on':''}" onclick="event.stopPropagation();togFav('${r.id}',this)">${f?'★':'☆'}</button></div>`;
+  }).join('')||'<div style="text-align:center;padding:28px;color:var(--sub)">找不到符合路線</div>';
+}
+
+function togFav(id,b){const i=favs.indexOf(id);i>=0?favs.splice(i,1):favs.push(id);try{localStorage.setItem('hkbus_fav8',JSON.stringify(favs))}catch(e){}b.classList.toggle('on',favs.includes(id));b.textContent=favs.includes(id)?'★':'☆'}
+
+async function ensureStops(isCtb,ids){
+  const dict=isCtb?ctbStops:kmbStops,miss=[...new Set(ids)].filter(id=>!dict[id]);
+  for(let i=0;i<miss.length;i+=25){
+    await Promise.all(miss.slice(i,i+25).map(async id=>{
+      const u=isCtb?`https://rt.data.gov.hk/v2/transport/citybus/stop/${id}`:`https://data.etabus.gov.hk/v1/transport/kmb/stop/${id}`;
+      const d=await sFetch(u,6000);if(d&&d.data)dict[id]={n:d.data.name_tc,lat:+d.data.lat,lng:+d.data.long};
+    }));
+  }
+  if(isCtb&&miss.length)idb('readwrite','ctbStops',ctbStops);
+}
+
+async function openRoute(id){
+  const r=allRoutes.find(x=>x.id===id);if(!r)return;
+  curRoute=r;curStops=[];manualPick=false;nearestIdx=-1;activeIdx=0;
+  el('homeView').style.display='none';el('routeView').style.display='flex';
+  el('rtTitle').textContent=`${r.route} 往 ${r.dest}`;el('rtSub').textContent='正在載入車站及跳至最近站...';
+  el('stopListScroll').innerHTML='<div style="text-align:center;padding:26px;color:var(--sub)">⚡ 正在載入車站及定位最近站...</div>';
+  loadLf(initMap);
+
+  if(r.op==='KMB'||r.op==='LWB'){
+    const dir=r.bound==='O'?'outbound':'inbound';
+    let rs=await sFetch(`https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${r.route}/${dir}/${r.st||'1'}`,8000);
+    if(!rs||!rs.data||!rs.data.length)rs=await sFetch(`https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${r.route}/${dir}/1`,8000);
+    const raw=(rs&&rs.data)||[];await ensureStops(false,raw.map(x=>x.stop));
+    curStops=raw.map((x,i)=>{const s=kmbStops[x.stop]||{n:x.stop,lat:0,lng:0};return{seq:i+1,id:x.stop,n:s.n,lat:s.lat,lng:s.lng}});
+    if(r.joint)matchJointCtb(r);
+  }else if(r.op==='CTB'){
+    const dir=r.bound==='O'?'outbound':'inbound';
+    const rs=await sFetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${r.route}/${dir}`,8000);
+    const raw=(rs&&rs.data)||[];await ensureStops(true,raw.map(x=>x.stop));
+    curStops=raw.map((x,i)=>{const s=ctbStops[x.stop]||{n:x.stop,lat:0,lng:0};return{seq:i+1,id:x.stop,n:s.n,lat:s.lat,lng:s.lng}});
+  }else if(r.op==='NLB'){
+    const rs=await sFetch(`https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId=${r.nlbId}`,8000);
+    curStops=((rs&&rs.stops)||[]).map((x,i)=>({seq:i+1,id:x.stopId,n:x.stopName_c,lat:+x.latitude,lng:+x.longitude}));
+  }else if(r.stops){curStops=r.stops.map((x,i)=>({seq:i+1,id:'S'+i,n:x.n,lat:x.lat,lng:x.lng}))}
+
+  if(curRoute!==r)return;
+  calcNearest();
+  activeIdx=nearestIdx>=0?nearestIdx:0;
+  buildStopsDOM();
+  loadLf(()=>{initMap();drawRouteMap()});
+  selectStop(activeIdx,true);
+}
+
+async function matchJointCtb(r){
+  const [oR,iR]=await Promise.all([sFetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${r.route}/outbound`,8000),sFetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${r.route}/inbound`,8000)]);
+  const oIds=((oR&&oR.data)||[]).map(x=>x.stop),iIds=((iR&&iR.data)||[]).map(x=>x.stop);
+  await ensureStops(true,[...oIds,...iIds]);
+  if(curRoute!==r||!curStops.length)return;
+  let dirIds=oIds;
+  if(oIds.length&&iIds.length&&ctbStops[oIds[0]]&&ctbStops[iIds[0]]){
+    const dO=distM(curStops[0].lat,curStops[0].lng,ctbStops[oIds[0]].lat,ctbStops[oIds[0]].lng);
+    const dI=distM(curStops[0].lat,curStops[0].lng,ctbStops[iIds[0]].lat,ctbStops[iIds[0]].lng);
+    dirIds=dI<dO?iIds:oIds;
+  }else if(!oIds.length)dirIds=iIds;
+  curStops.forEach((s,idx)=>{
+    let best=null,bd=380;
+    dirIds.forEach(cid=>{const cs=ctbStops[cid];if(!cs)return;const d=distM(s.lat,s.lng,cs.lat,cs.lng);if(d<bd){bd=d;best=cid}});
+    if(!best&&idx===0&&dirIds[0])best=dirIds[0];
+    s.ctbId=best;
+  });
+  fetchETA(activeIdx);
+}
+
+function calcNearest(){
+  nearestIdx=-1;if(!userPos||!curStops.length)return;
+  let bd=1e9;
+  curStops.forEach((s,i)=>{if(!s.lat)return;const d=distM(userPos.lat,userPos.lng,s.lat,s.lng);s.dist=d;if(d<bd){bd=d;nearestIdx=i}});
+}
+
+function buildStopsDOM(){
+  el('stopListScroll').innerHTML=curStops.map((s,i)=>`<div class="scard ${i===activeIdx?'active':''}" id="sc-${i}">
+    <div class="shead" onclick="manualPick=true;selectStop(${i},false)">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1"><div class="sseq">${s.seq}</div><div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.n}</div><span class="near-tag" id="nt-${i}" style="display:${i===nearestIdx?'inline-block':'none'}">最近你</span></div>
+      <span class="sdist" id="sd-${i}" style="display:${s.dist<1e8?'inline-block':'none'}">${s.dist<1e8?'📍 '+fmtD(s.dist):''}</span>
+    </div>
+    <div class="sbody"><div id="eb-${i}" style="font-size:12px;color:var(--sub)">讀取實時班次中...</div>
+      <div class="sacts">
+        <div class="sact" style="color:var(--acc)" onclick="openJourney()">⏱️ 車程</div>
+        <div class="sact" style="color:var(--blue)" onclick="walkStop(${i})">🚶 行路</div>
+        <div class="sact" style="color:var(--ok)" onclick="navStop(${i})">🚀 導航</div>
+        <div class="sact" onclick="streetStop(${i})">🗺️ 街景</div>
+      </div>
+    </div></div>`).join('');
+  updSub();
+}
+
+function updSub(){
+  if(nearestIdx>=0&&curStops[nearestIdx]){const s=curStops[nearestIdx];el('rtSub').textContent=`📍 最近你：${s.seq}. ${s.n} (${fmtD(s.dist)})`}
+  else el('rtSub').textContent=`共 ${curStops.length} 站 · 點擊查看實時班次`;
+}
+
+function syncNearest(force){
+  if(!curRoute||!curStops.length)return;
+  calcNearest();
+  curStops.forEach((s,i)=>{
+    const nt=el('nt-'+i),sd=el('sd-'+i);
+    if(nt)nt.style.display=i===nearestIdx?'inline-block':'none';
+    if(sd){sd.style.display=s.dist<1e8?'inline-block':'none';sd.textContent=s.dist<1e8?'📍 '+fmtD(s.dist):''}
+  });
+  updSub();
+  if(nearestIdx>=0&&(force||!manualPick))selectStop(nearestIdx,true);
+}
+
+function selectStop(idx,scroll){
+  if(!curStops[idx])return;
+  const pv=el('sc-'+activeIdx);if(pv)pv.classList.remove('active');
+  activeIdx=idx;
+  const cu=el('sc-'+idx);if(cu)cu.classList.add('active');
+  sec=30;fetchETA(idx);
+  const s=curStops[idx];
+  if(map&&s.lat){map.setView([s.lat,s.lng],16,{animate:true}); markers.forEach((m,i)=>m.setIcon(L.divIcon({className:'',html:`<div class="pin-icon ${i===activeIdx?'cur':''}">${i+1}</div>`,iconSize:[22,22],iconAnchor:[11,11]})))}
+  if(scroll&&cu){
+    const sc=el('stopListScroll'),go=()=>{sc.scrollTop+=cu.getBoundingClientRect().top-sc.getBoundingClientRect().top-6};
+    go();setTimeout(go,80);setTimeout(go,220);
+  }
+}
+
+function jumpNearest(inFs){
+  if(nearestIdx>=0){manualPick=false;selectStop(nearestIdx,true);const s=curStops[nearestIdx];if(inFs&&fsMap&&s.lat)fsMap.setView([s.lat,s.lng],16)}
+  else initGPS();
+}
+
+async function fetchETA(idx){
+  const r=curRoute,s=curStops[idx];if(!r||!s)return[];
+  const box=el('eb-'+idx),now=Date.now(),arr=[];
+  if(r.op==='KMB'||r.op==='LWB'){
+    const d=await sFetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${s.id}`,7000);
+    if(d&&d.data){
+      let ls=d.data.filter(e=>e.route===r.route&&e.dir===r.bound&&e.eta);
+      const ex=ls.filter(e=>+e.seq===s.seq);if(ex.length)ls=ex;
+      const seen=new Set();
+      ls.forEach(e=>{const k=e.eta.slice(0,16);if(seen.has(k))return;seen.add(k);const t=new Date(e.eta).getTime(),m=Math.max(0,Math.round((t-now)/60000));if(t>now-90000)arr.push({t,m,hm:e.eta.slice(11,16),op:r.op==='LWB'?'龍運':'九巴',cls:'op-'+r.op,rmk:e.rmk_tc||'實時班次'})});
+    }
+    if(r.joint&&s.ctbId){
+      const cd=await sFetch(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${s.ctbId}/${r.route}`,7000);
+      if(cd&&cd.data)cd.data.filter(e=>e.eta&&matchDest(e.dest_tc,r.dest)).forEach(e=>{const t=new Date(e.eta).getTime(),m=Math.max(0,Math.round((t-now)/60000));if(t>now-90000)arr.push({t,m,hm:e.eta.slice(11,16),op:'城巴',cls:'op-CTB',rmk:e.rmk_tc||'實時班次'})});
+    }
+  }else if(r.op==='CTB'){
+    const cd=await sFetch(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${s.id}/${r.route}`,7000);
+    if(cd&&cd.data)cd.data.filter(e=>e.eta&&(e.dir===r.bound||matchDest(e.dest_tc,r.dest))).forEach(e=>{const t=new Date(e.eta).getTime(),m=Math.max(0,Math.round((t-now)/60000));if(t>now-90000)arr.push({t,m,hm:e.eta.slice(11,16),op:'城巴',cls:'op-CTB',rmk:e.rmk_tc||'實時班次'})});
+  }else if(r.op==='NLB'){
+    const nd=await sFetch(`https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId=${r.nlbId}&stopId=${s.id}&language=zh`,7000);
+    if(nd&&nd.estimatedArrivals)nd.estimatedArrivals.forEach(e=>{const t=new Date(String(e.estimatedArrivalTime).replace(' ','T')).getTime(),m=Math.max(0,Math.round((t-now)/60000));if(t>now-90000)arr.push({t,m,hm:String(e.estimatedArrivalTime).slice(11,16),op:'嶼巴',cls:'op-NLB',rmk:'實時班次'})});
+  }else if(r.op==='MTR'){
+    try{const mr=await fetch('https://rt.data.gov.hk/v1/transport/mtr/bus/getSchedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:'zh',routeName:r.route})}).then(x=>x.json());
+    const st=mr&&mr.busStop&&(mr.busStop[idx]||mr.busStop[0]);if(st&&st.bus)st.bus.slice(0,3).forEach(b=>{const sc=parseInt(b.arrivalTimeInSecond||b.departureTimeInSecond)||300,m=Math.max(0,Math.round(sc/60)),dt=new Date(now+sc*1000);arr.push({t:dt.getTime(),m,hm:dt.toTimeString().slice(0,5),op:'港鐵巴',cls:'op-MTR',rmk:b.busRemark||'實時班次'})})}catch(e){}
+  }else if(r.mins){[1,2,3].forEach(k=>{const m=k*r.mins-(now/60000%r.mins|0),dt=new Date(now+m*60000);arr.push({t:dt.getTime(),m,hm:dt.toTimeString().slice(0,5),op:r.opTxt,cls:'op-'+r.op,rmk:'班次參考'})})}
+  arr.sort((a,b)=>a.t-b.t);const top=arr.slice(0,4);if(idx===activeIdx)curEtas=top;
+  if(box)box.innerHTML=top.length?top.map((e,k)=>`<div class="eta-row"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:var(--sub)">${k+1}</span><b style="color:var(--txt)">${e.hm}</b><span class="rop ${e.cls}">${e.op}</span><span style="font-size:11px;color:var(--sub)">${e.rmk}</span></div><b style="color:var(--acc);font-size:14px">${e.m===0?'即將到站':e.m+' 分鐘'}</b></div>`).join(''):'<div class="eta-row" style="color:var(--sub)">暫無即將到站班次</div>';
+  return top;
+}
+
+const tUrl=()=>`https://mt1.google.com/vt/lyrs=${satMode?'y':'m'}&hl=zh-TW&gl=HK&scale=2&x={x}&y={y}&z={z}`;
+function addTile(m){const tl=L.tileLayer(tUrl(),{maxZoom:20});let sw=false;tl.on('tileerror',()=>{if(!sw){sw=true;tl.setUrl('https://tile.openstreetmap.org/{z}/{x}/{y}.png')}});tl.addTo(m);return tl}
+function syncTiles(){if(tLayer)tLayer.setUrl(tUrl());if(fsTLayer)fsTLayer.setUrl(tUrl())}
+function initMap(){if(!window.L)return;if(!map){map=L.map('map',{zoomControl:false,attributionControl:false}).setView([22.3193,114.1694],13);tLayer=addTile(map)}[0,150,400].forEach(t=>setTimeout(()=>map&&map.invalidateSize(),t));drawUDot()}
+function drawUDot(){
+  if(!userPos||!window.L)return;
+  const ic=L.divIcon({className:'',html:'<div class="user-dot"></div>',iconSize:[14,14],iconAnchor:[7,7]});
+  if(map){uMk?uMk.setLatLng([userPos.lat,userPos.lng]):uMk=L.marker([userPos.lat,userPos.lng],{icon:ic,zIndexOffset:900}).addTo(map)}
+  if(fsMap){fsUMk?fsUMk.setLatLng([userPos.lat,userPos.lng]):fsUMk=L.marker([userPos.lat,userPos.lng],{icon:ic,zIndexOffset:900}).addTo(fsMap)}
+}
+function bindPop(mk,i,tm){
+  mk.on('click',async()=>{
+    manualPick=true;selectStop(i,false);const s=curStops[i];
+    const p=L.popup({offset:[0,-6]}).setLatLng([s.lat,s.lng]).setContent(`<div style="min-width:170px"><b style="color:#f59e0b">${s.seq}. ${s.n}</b><div style="font-size:12px;color:#94a3b8">讀取中...</div></div>`).openOn(tm);
+    const es=await fetchETA(i),rows=es.length?es.slice(0,3).map(e=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0"><span>${e.hm} <b style="color:#facc15">[${e.op}]</b></span><b style="color:#f59e0b">${e.m===0?'即將到站':e.m+'分'}</b></div>`).join(''):'<div style="font-size:12px;color:#94a3b8">暫無班次</div>';
+    p.setContent(`<div style="min-width:180px"><b style="color:#f59e0b">${s.seq}. ${s.n}</b>${rows}<div style="display:flex;gap:5px;margin-top:5px"><button onclick="walkStop(${i})" style="flex:1;padding:4px;border:none;border-radius:5px;background:#2563eb;color:#fff;font-size:11px">🚶行路</button><button onclick="navStop(${i})" style="flex:1;padding:4px;border:none;border-radius:5px;background:#059669;color:#fff;font-size:11px">🚀導航</button></div></div>`);
+  });
+}
+
+async function drawRouteMap(){
+  if(!map||!window.L||!curStops.length)return;
+  markers.forEach(m=>map.removeLayer(m));markers=[];
+  if(pLayer)map.removeLayer(pLayer);if(wLayer)map.removeLayer(wLayer);
+  const pts=[];
+  curStops.forEach((s,i)=>{if(!s.lat)return;pts.push([s.lat,s.lng]);const mk=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:`<div class="pin-icon ${i===activeIdx?'cur':''}">${s.seq}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);bindPop(mk,i,map);markers.push(mk)});
+  if(!pts.length)return;
+  pLayer=L.polyline(pts,{color:'#e11d48',weight:4.5}).addTo(map);
+  const fc=curStops[activeIdx]&&curStops[activeIdx].lat?curStops[activeIdx]:curStops[0];
+  if(fc&&fc.lat)map.setView([fc.lat,fc.lng],16);
+  const vs=curStops.filter(s=>s.lat),snap=curRoute,path=[];
+  for(let i=0;i<vs.length-1;i+=22){
+    const ch=vs.slice(i,Math.min(vs.length,i+23)), d=await sFetch(`https://router.project-osrm.org/route/v1/driving/${ch.map(s=>s.lng+','+s.lat).join(';')}?overview=false&geometries=geojson&steps=true`,6000);
+    if(curRoute!==snap)return;
+    if(d&&d.routes&&d.routes[0]&&d.routes[0].legs){d.routes[0].legs.forEach((lg,k)=>{const A=ch[k],B=ch[k+1];if(lg.distance<=distM(A.lat,A.lng,B.lat,B.lng)*2.8+400&&lg.steps)lg.steps.forEach(st=>st.geometry.coordinates.forEach(c=>path.push([c[1],c[0]])));else path.push([A.lat,A.lng],[B.lat,B.lng])})}
+    else ch.forEach(s=>path.push([s.lat,s.lng]));
+  }
+  if(curRoute===snap&&pLayer&&path.length>2){pLayer.setLatLngs(path);if(fsPLayer)fsPLayer.setLatLngs(path)}
+}
+
+function fitAll(fs){const m=fs?fsMap:map;if(m&&pLayer)m.fitBounds(pLayer.getBounds(),{padding:[20,20]})}
+function toggleMap(){const w=el('mapWrap'),h=w.style.display!=='none';w.style.display=h?'none':'block';el('hideMapBtn').textContent=h?'展圖':'收圖';if(!h&&map)setTimeout(()=>map.invalidateSize(),80)}
+function revDir(){if(!curRoute)return;const o=allRoutes.find(x=>x.route===curRoute.route&&x.op===curRoute.op&&x.bound!==curRoute.bound);if(o)openRoute(o.id)}
+function ext(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function navStop(i){const s=curStops[i];if(s&&s.lat)ext(`https://www.google.com/maps/dir/?api=1${userPos?`&origin=${userPos.lat},${userPos.lng}`:''}&destination=${s.lat},${s.lng}&travelmode=walking`)}
+function streetStop(i){const s=curStops[i];if(s&&s.lat)ext(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat},${s.lng}`)}
+async function walkStop(i){
+  const s=curStops[i];if(!s||!s.lat)return;if(!userPos){navStop(i);return}
+  const d=await sFetch(`https://router.project-osrm.org/route/v1/foot/${userPos.lng},${userPos.lat};${s.lng},${s.lat}?overview=full&geometries=geojson`,6000);
+  if(wLayer&&map)map.removeLayer(wLayer);
+  const c=d&&d.routes&&d.routes[0]?d.routes[0].geometry.coordinates.map(x=>[x[1],x[0]]):[[userPos.lat,userPos.lng],[s.lat,s.lng]];
+  if(map&&window.L){wLayer=L.polyline(c,{color:'#3b82f6',weight:5,dashArray:'7,7'}).addTo(map);map.fitBounds(wLayer.getBounds(),{padding:[25,25]})}
+  closeMod('fsMapModal');
+}
+
+function openMod(id){document.body.classList.add('modal-open');el(id).classList.add('show')}
+function closeMod(id){el(id).classList.remove('show');if(!document.querySelector('.modal.show'))document.body.classList.remove('modal-open');if(map)setTimeout(()=>map.invalidateSize(),80)}
+
+function openJourney(){
+  if(!curRoute||!curStops.length)return;depIdx=0;
+  el('umTitle').textContent=`⏱️ 車程 · ${curRoute.route} 往 ${curRoute.dest}`;el('umSub').textContent='點擊任何車站可改設為上車站';
+  el('umBar').style.display='flex';openMod('uModal');renderJourney();
+}
+function renderJourney(){
+  const deps=curEtas.length?curEtas:[{t:Date.now(),m:0,hm:new Date().toTimeString().slice(0,5)}];
+  el('umBar').innerHTML=deps.slice(0,3).map((d,i)=>`<button class="btn" style="${i===depIdx?'background:var(--acc);color:#fff':''}" onclick="depIdx=${i};renderJourney()">🚌 ${d.hm} (${d.m===0?'即將開出':d.m+'分'})</button>`).join('');
+  const bt=(deps[depIdx]||deps[0]).t;let acc=0;
+  el('umBody').innerHTML=curStops.slice(activeIdx).map((s,k)=>{
+    const ri=activeIdx+k;let st=0;
+    if(k>0){const pv=curStops[ri-1],dk=distM(pv.lat,pv.lng,s.lat,s.lng)/1000;st=dk>1.8?(dk*1.28/46)*60:dk>0.75?(dk*1.3/27)*60+0.4:(dk*1.32/17.5)*60+0.55;acc+=Math.max(0.8,Math.min(18,st))}
+    const tot=Math.round(acc),df=Math.max(1,tot-(k>0?Math.round(acc-st):0)),tm=new Date(bt+tot*60000).toTimeString().slice(0,5);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 6px;border-bottom:1px solid var(--brd);cursor:pointer" onclick="manualPick=true;selectStop(${ri},true);renderJourney()"><div><div style="font-size:14px;font-weight:800">${s.seq}. ${s.n}</div><div style="font-size:11px;color:${k===0?'var(--acc2)':'var(--sub)'}">${k===0?'🔴 上車站':`車程 ${tot} 分鐘 (站距 +${df}分)`}</div></div><b style="color:${k===0?'var(--acc)':'var(--txt)'}">${tm}</b></div>`;
+  }).join('');
+}
+
+function openFsMap(){
+  if(!curRoute)return;openMod('fsMapModal');el('fsTitle').textContent=`${curRoute.route} 往 ${curRoute.dest}`;
+  loadLf(()=>setTimeout(()=>{
+    if(!fsMap){fsMap=L.map('fsMap',{zoomControl:true,attributionControl:false}).setView([22.3193,114.1694],13);fsTLayer=addTile(fsMap)}
+    fsMap.invalidateSize();fsMarkers.forEach(m=>fsMap.removeLayer(m));fsMarkers=[];if(fsPLayer)fsMap.removeLayer(fsPLayer);
+    curStops.forEach((s,i)=>{if(!s.lat)return;const mk=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:`<div class="pin-icon ${i===activeIdx?'cur':''}">${s.seq}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(fsMap);bindPop(mk,i,fsMap);fsMarkers.push(mk)});
+    if(pLayer)fsPLayer=L.polyline(pLayer.getLatLngs(),{color:'#e11d48',weight:5}).addTo(fsMap);
+    drawUDot();const c=curStops[activeIdx]||curStops[0];if(c&&c.lat)fsMap.setView([c.lat,c.lng],16);
+  },80));
+  el('fsPills').innerHTML=curStops.map((s,i)=>`<button class="btn" onclick="if(fsMap&&curStops[${i}].lat)fsMap.setView([curStops[${i}].lat,curStops[${i}].lng],17)">${s.seq}.${s.n}</button>`).join('');
+}
+
+function openNearby(){
+  el('umTitle').textContent='📍 你附近最近車站';el('umSub').textContent='點擊路線直接打開並置頂該站';el('umBar').style.display='none';openMod('uModal');
+  if(!userPos){el('umBody').innerHTML='<div style="padding:24px;text-align:center;color:var(--sub)">📡 正在向手機請求實時 GPS 定位...</div>';initGPS();return}
+  const near=[];for(const id in kmbStops){const s=kmbStops[id],d=distM(userPos.lat,userPos.lng,s.lat,s.lng);if(d<=800)near.push({id,n:s.n,d})}
+  near.sort((a,b)=>a.d-b.d);const top=near.slice(0,12);
+  if(!top.length){el('umBody').innerHTML='<div style="padding:24px;text-align:center;color:var(--sub)">⚡ 全港車站座標同步中，請2秒後再點...</div>';return}
+  el('umBody').innerHTML=top.map((s,i)=>`<div class="scard" style="margin-bottom:7px" id="nb-${i}" onclick="loadNearStop('${s.id}',this)"><div class="shead"><b>${s.n}</b><span class="sdist">📍 ${fmtD(s.d)}</span></div><div class="nb-b" style="font-size:12px;color:var(--sub);margin-top:5px">點擊查看途經路線實時到站 ›</div></div>`).join('');
+  if(el('nb-0'))loadNearStop(top[0].id,el('nb-0'));
+}
+async function loadNearStop(sid,card){
+  const b=card.querySelector('.nb-b');b.innerHTML='讀取實時班次中...';
+  const d=await sFetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${sid}`,7000),now=Date.now(),mp=new Map();
+  if(d&&d.data)d.data.filter(e=>e.eta).forEach(e=>{const k=e.route+'_'+e.dir,m=Math.max(0,Math.round((new Date(e.eta).getTime()-now)/60000));if(!mp.has(k))mp.set(k,{rt:e.route,dest:e.dest_tc,bd:e.dir,m})});
+  const ls=[...mp.values()];
+  b.innerHTML=ls.length?ls.map(x=>`<div class="eta-row" onclick="event.stopPropagation();closeMod('uModal');const r=allRoutes.find(a=>a.route==='${x.rt}'&&a.bound==='${x.bd}');if(r)openRoute(r.id)"><span><b style="color:var(--acc)">${x.rt}</b> 往 ${x.dest}</span><b style="color:var(--ok)">${x.m===0?'即將到站':x.m+' 分鐘'}</b></div>`).join(''):'此站暫無即將到站班次';
+}
+
+el('opTabs').addEventListener('click',e=>{
+  const t=e.target.closest('.tab');if(!t)return;const op=t.dataset.op;
+  if(op==='XFER'){
+    el('umTitle').textContent='🔄 全港主要轉乘站';el('umSub').textContent='';el('umBar').style.display='none';openMod('uModal');
+    el('umBody').innerHTML=['大欖隧道','屯門公路','青嶼幹線','城門隧道','大老山隧道','獅子山隧道','海底隧道','東區海底隧道','西區海底隧道','彩虹轉車站'].map(h=>`<div class="rcard" style="margin-bottom:6px" onclick="closeMod('uModal');el('searchInp').value='${h}';renderList()"><b>🚏 ${h}</b><span style="color:var(--acc)">搜尋 ›</span></div>`).join('');return;
+  }
+  if(op==='P2P'){
+    el('umTitle').textContent='🧭 點對點搜尋';el('umSub').textContent='';el('umBar').style.display='none';openMod('uModal');
+    el('umBody').innerHTML=`<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px"><input class="sinp" id="pf" placeholder="起點地區 (例: 屯門 / 荃灣 / 鑽石山)"><input class="sinp" id="pt" placeholder="終點地區 (例: 中環 / 銅鑼灣 / 觀塘)"><button class="btn" style="background:var(--acc);color:#fff;justify-content:center;padding:9px" onclick="const f=el('pf').value.trim(),t=el('pt').value.trim(),h=allRoutes.filter(r=>r.orig.includes(f)&&r.dest.includes(t));el('pr').innerHTML=(h.length?h:allRoutes.filter(r=>r.dest.includes(t))).slice(0,25).map(r=>'<div class=\\'rcard\\' style=\\'margin-bottom:6px\\' onclick=\\'closeMod(\"uModal\");openRoute(\"'+r.id+'\")\\'><b>'+r.route+' 往 '+r.dest+'</b><span>由 '+r.orig+'</span></div>').join('')">🔍 搜尋路線</button></div><div id="pr"></div>`;return;
+  }
+  curOp=op;favOnly=false;el('favTabBtn').style.borderColor='';
+  document.querySelectorAll('#opTabs .tab').forEach(x=>x.classList.toggle('on',x===t));renderList();
+});
+
+function toggleTheme(){const l=document.body.classList.toggle('light');try{localStorage.setItem('hkbus_light',l?'1':'0')}catch(e){}el('themeBtn').textContent=l?'🌙 黑':'☀️ 白'}
+function manualRefresh(){sec=30;curRoute?fetchETA(activeIdx):renderList()}
+
+(function boot(){
+  el('verTxt').innerHTML='<b style="color:var(--ok)">v8.0 ✓</b>';
+  el('clockTxt').textContent=new Date().toTimeString().slice(0,8);
+  try{if(localStorage.getItem('hkbus_light')==='1'){document.body.classList.add('light');el('themeBtn').textContent='🌙 黑'}}catch(e){}
+  renderList();initGPS();loadLf(()=>{});
+  idb('readonly','stops').then(s=>{if(s&&Object.keys(s).length>500){kmbStops=s;updHomeNear()}});
+  idb('readonly','ctbStops').then(c=>{if(c)ctbStops=c});
+  idb('readonly','routes').then(r=>{if(r&&r.length>300&&allRoutes.length<100){allRoutes=r;renderList();el('footMsg').textContent=`已載入快取 ${r.length} 條路線`}});
+  sFetch('https://data.etabus.gov.hk/v1/transport/kmb/route/',14000).then(d=>{if(d&&d.data){rawK=d.data;rebuild()}});
+  sFetch('https://rt.data.gov.hk/v2/transport/citybus/route/CTB',14000).then(d=>{if(d&&d.data){rawC=d.data;rebuild()}});
+  sFetch('https://rt.data.gov.hk/v2/transport/nlb/route.php?action=list',12000).then(d=>{if(d&&d.routes){rawN=d.routes;rebuild()}});
+  sFetch('https://data.etabus.gov.hk/v1/transport/kmb/stop',45000).then(d=>{if(d&&d.data){const m={};d.data.forEach(s=>m[s.stop]={n:s.name_tc,lat:+s.lat,lng:+s.long});kmbStops=m;idb('readwrite','stops',m);updHomeNear();if(curRoute)syncNearest(false)}});
+  setInterval(()=>{el('clockTxt').textContent=new Date().toTimeString().slice(0,8);if(--sec<=0){sec=30;if(curRoute)fetchETA(activeIdx)}el('cdTxt').textContent=sec+'s'},1000);
+})();
+</script>
+</body>
+</html><!-- V8_OK -->
