@@ -120,8 +120,8 @@ body.modal-open #mapWrap{visibility:hidden!important;pointer-events:none!importa
       <div class="srow">
         <div class="sinp-w">
           <span class="sico">🔍</span>
-          <input class="sinp" id="searchInp" placeholder="輸入路線、地區或車站 (例: 671, 36)" oninput="renderList()">
-          <button id="clrBtn" onclick="el('searchInp').value='';renderList()" style="display:none;position:absolute;right:9px;width:22px;height:22px;border-radius:50%;background:var(--card2);border:none;color:var(--sub);font-size:12px;cursor:pointer">✕</button>
+          <input class="sinp" id="searchInp" placeholder="輸入路線、地區或車站 (例: 671, 36)" oninput="onSearchInput()">
+          <button id="clrBtn" onclick="clearSearch()" style="display:none;position:absolute;right:9px;width:22px;height:22px;border-radius:50%;background:var(--card2);border:none;color:var(--sub);font-size:12px;cursor:pointer">✕</button>
         </div>
         <button class="btn sbtn sbtn-near" onclick="openNearby()">📍 附近</button>
         <button class="btn sbtn" id="favTabBtn" onclick="favOnly=!favOnly;this.style.borderColor=favOnly?'var(--acc)':'';renderList()">⭐ 常用</button>
@@ -216,6 +216,45 @@ const RAW_STATIC=[
   'MTR|K73|港鐵巴|0|1|天恆邨,22.4698,113.9998;頌富,22.4628,113.9982;元朗廣場,22.4449,114.0242',
   'MTR|K12|港鐵巴|0|2|八號花園,22.4538,114.1652;大埔中心,22.4525,114.1688;大埔墟站,22.4445,114.1698'
 ];
+
+// 全港十大主要轉乘站路線庫
+const XFER_MAP={
+  '大欖隧道':['68E','68M','68X','69C','69M','69P','69X','251A','251B','251M','265B','265M','268A','268B','268C','268M','268P','268X','269A','269B','269C','269D','269M','269P','269S','269X','279A','279B','279X','967','967X','968','968A','968X','969','969A','969B','969C','969P','969X','976','976A','978','978A','978B','A36','A37','E36','E36P','E36S','N269','N368','N969','NA36','NA37'],
+  '屯門公路':['52X','53','57M','58M','58P','58X','59A','59M','59X','60M','60X','61M','61P','61X','62P','62X','63X','66M','66X','67A','67M','67X','68A','252','258A','258D','258P','258S','258X','259B','259C','259D','259E','259S','259X','260C','260X','263','263A','263B','263C','950','952','952C','952P','960','960A','960B','960C','960P','960S','960X','961','961P','961S','962','962A','962C','962G','962P','962X','A33','E33','E33P','N260','N952','N960','N962','NA33','P960'],
+  '青嶼幹線':['A10','A11','A12','A17','A20','A21','A22','A23','A25','A26','A28','A29','A31','A32','A38','A41','A41P','A42','A43','A43P','A46','A47X','E11','E11A','E11B','E11S','E21','E21A','E21B','E21C','E21D','E21X','E22','E22A','E22C','E22P','E22S','E22X','E23','E23A','E31','E32','E32A','E41','E42','E42C','E42P','N11','N21','N21A','N23','N26','N29','N30','N31','N42','N42A','NA10','NA11','NA12','NA20','NA21','NA29','NA31','NA32','NA40','NA41','NA43','NA47','R8'],
+  '城門隧道':['40P','40X','43P','43X','46P','46S','46X','47A','47X','48P','48X','49P','49X','73P','73X','81C','249X','263','263A','263B','263C','269D','273C','273P','278A','278P','278X','848','868','N48'],
+  '大老山隧道':['74A','74B','74C','74D','74E','74F','74P','74X','75X','80X','82P','82X','83A','83X','84M','85M','85X','88','88X','89C','89D','89P','89X','272S','274P','274X','277A','277E','277P','277X','286M','307','307A','307P','680','680A','680B','680P','680X','681','681P','682','682A','682B','682C','682P','N680'],
+  '獅子山隧道':['72X','74A','80','80M','81C','81S','85','85A','85B','86','86A','86C','87B','87C','87D','87E','89','89B','170','182','182X','270A','270B','270C','270P','271','271B','271P','271X','281A','281B','281M','281X','N170','N182','N271','N281'],
+  '海底隧道':['101','101X','102','102P','103','104','106','106A','106P','107','107P','108','109','110','111','111P','112','113','115','115P','116','117','118','118P','170','171','171A','171P','182','301','H1','H2','N118','N121','N122','N170','N171','N182','N368','N373'],
+  '東區海底隧道':['302','302A','307','307A','307P','373','601','601P','603','603A','603P','603S','606','606A','606X','608','608P','613','613A','619','619P','619X','621','641','671','671X','673','673A','673P','678','679','680','680B','680P','680X','681','681P','682','682A','682B','682P','690','690P','690S','694','694S','N619','N680','N691'],
+  '西區海底隧道':['900','904','905','905A','905P','907B','907C','914','914P','914X','930','930A','930B','930X','933','934','934A','935','936','936A','948','948A','948B','948E','948P','948X','950','952','952C','952P','955','960','960A','960B','960C','960P','960S','960X','961','961P','961S','962','962A','962C','962G','962P','962X','967','967X','968','968A','968X','969','969A','969B','969C','969P','969X','970','970X','971','973','976','976A','978','978A','978B','979','980A','980X','981P','982C','982X','985','985A','985B','986','988','989','A10','A11','A12','A17','E11','E11A','E11B','E11S','N930','N952','N960','N962','N969','NA10','NA11','NA12','P960','P968','X962','X970'],
+  '彩虹轉車站':['1A','2A','3D','3M','5','6D','6P','9','11B','11C','11D','14','14B','15','16','17','21','24','26','26M','27','28','29M','38','40','40A','40P','42','42C','61X','62P','62X','74A','74B','74D','74E','74P','74X','75X','80','80P','80X','82X','83A','83X','88','89','89B','89C','89D','89X','91','91M','91P','92','95','96R','98C','98S','101','107','111','113','116','213A','213B','213D','213M','213S','213X','214','252X','258A','258D','258P','258S','259D','259X','267X','268A','268C','269C','277A','277E','277P','277X','290','290A','290B','290E','290X','296A','296C','297','606','606A','671','889','A22','A26','A28','A29','E22','E22A','E22C','E22P','E22S','E22X','N121','N213','N214','N216','N290','N293']
+};
+
+// 點對點地區同義詞擴充（輸入大區可自動配對區內總站）
+const AREA_KW={
+  '屯門':['屯門','良景','田景','山景','大興','建生','寶田','兆康','富泰','欣田','菁田','和田','蝴蝶','湖景','悅湖','美樂','龍門','三聖','置樂','黃金','掃管笏','龍鼓灘','兆麟','友愛','安定'],
+  '元朗':['元朗','朗屏','錦田','八鄉','洪水橋','流浮山','新田','落馬洲'],
+  '天水圍':['天水圍','天恆','天瑞','天恩','天慈','天富','天悅','天晴','俊宏','濕地'],
+  '荃灣':['荃灣','梨木樹','石圍角','象山','麗城','灣景','深井','如心','愉景新城','海濱'],
+  '葵青':['葵涌','葵芳','葵盛','葵興','石籬','石蔭','安蔭','荔景','青衣','長安','長亨','長宏','長康','長青','美景','翠怡'],
+  '沙田':['沙田','大圍','火炭','禾輋','瀝源','沙角','秦石','新翠','顯徑','美林','廣源','水泉澳','圓洲角','威爾斯','穗禾'],
+  '馬鞍山':['馬鞍山','烏溪沙','利安','錦英','耀安','恆安','頌安','欣安','富寶'],
+  '大埔':['大埔','太和','富亨','富善','大元','廣福','運頭塘','白石角'],
+  '北區':['上水','粉嶺','華明','聯和墟','皇后山','清河','祥華','彩園','打鼓嶺','沙頭角'],
+  '將軍澳':['將軍澳','寶琳','坑口','尚德','調景嶺','康城','彩明','翠林','康盛','寶達'],
+  '觀塘':['觀塘','藍田','油塘','秀茂坪','順利','順天','樂華','九龍灣','牛頭角','麗港城','啟田','平田','廣田','安達','安泰'],
+  '黃大仙':['黃大仙','鑽石山','彩虹','慈雲山','樂富','竹園','富山','新蒲崗','彩雲'],
+  '九龍城':['九龍城','紅磡','土瓜灣','馬頭圍','何文田','愛民','黃埔','九龍塘','啟德'],
+  '油尖旺':['尖沙咀','旺角','油麻地','佐敦','大角咀','奧運','維港灣','西九龍','天星碼頭'],
+  '深水埗':['深水埗','長沙灣','荔枝角','美孚','南昌','蘇屋','白田','石硤尾','海麗','昂船洲'],
+  '中西區':['中環','金鐘','上環','西環','堅尼地城','石塘咀','西營盤','灣仔','港澳碼頭','交易廣場'],
+  '灣仔':['灣仔','銅鑼灣','跑馬地','天后','大坑','會展'],
+  '東區':['北角','鰂魚涌','太古','西灣河','筲箕灣','柴灣','小西灣','藍灣半島','愛秩序灣'],
+  '南區':['香港仔','鴨脷洲','利東','海怡','華富','華貴','數碼港','置富','赤柱','淺水灣','黃竹坑'],
+  '大嶼山':['東涌','機場','博覽館','梅窩','昂坪','大澳','欣澳','迪士尼']
+};
+
 const STATIC_ROUTES=[];
 RAW_STATIC.forEach(line=>{
   const [op,rt,opTxt,m,bi,stStr]=line.split('|');
@@ -226,7 +265,7 @@ RAW_STATIC.forEach(line=>{
 
 let allRoutes=[...STATIC_ROUTES],rawK=null,rawC=null,rawN=null,kmbStops={},ctbStops={},favs=[];
 try{favs=JSON.parse(localStorage.getItem('hkbus_fav8')||'[]')}catch(e){}
-let curOp='ALL',favOnly=false,curRoute=null,curStops=[],activeIdx=0,nearestIdx=-1,manualPick=false;
+let curOp='ALL',favOnly=false,activeHub='',curRoute=null,curStops=[],activeIdx=0,nearestIdx=-1,manualPick=false;
 let userPos=null,map=null,fsMap=null,tLayer=null,fsTLayer=null,pLayer=null,fsPLayer=null,wLayer=null;
 let markers=[],fsMarkers=[],uMk=null,fsUMk=null,satMode=false,sec=30,curEtas=[],depIdx=0,lfLoaded=false;
 
@@ -238,6 +277,17 @@ function distM(a,b,c,d){
   return 12742000*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 }
 function matchDest(a,b){const x=norm(a),y=norm(b);return !!(x&&y&&(x.includes(y)||y.includes(x)||x.slice(0,2)===y.slice(0,2)||x.slice(-2)===y.slice(-2)))}
+
+function matchPlace(stopName,kw){
+  if(!kw)return true;
+  if(stopName.includes(kw))return true;
+  for(const k in AREA_KW){
+    if(k.includes(kw)||kw.includes(k)){
+      if(AREA_KW[k].some(sub=>stopName.includes(sub)))return true;
+    }
+  }
+  return false;
+}
 
 function sFetch(url,ms=9000){
   return new Promise(res=>{
@@ -323,17 +373,69 @@ function rebuild(){
   if(out.length>300){idb('readwrite','routes',out);el('footMsg').textContent=`已同步 ${out.length} 條全港實時路線`}
 }
 
+function onSearchInput(){
+  const v=el('searchInp').value.trim();
+  if(activeHub&&v!==activeHub)activeHub='';
+  renderList();
+}
+
+function clearSearch(){
+  activeHub='';
+  el('searchInp').value='';
+  renderList();
+}
+
+function pickHub(h){
+  closeMod('uModal');
+  activeHub=h;
+  curOp='ALL';
+  favOnly=false;
+  el('favTabBtn').style.borderColor='';
+  document.querySelectorAll('#opTabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.op==='ALL'));
+  el('searchInp').value=h;
+  renderList();
+}
+
+function runP2P(){
+  const f=el('pf').value.trim(),t=el('pt').value.trim();
+  if(!f&&!t){
+    el('pr').innerHTML='<div style="text-align:center;padding:18px;color:var(--sub)">請輸入起點或終點地區</div>';
+    return;
+  }
+  let res=allRoutes.filter(r=>matchPlace(r.orig,f)&&matchPlace(r.dest,t));
+  if(!res.length&&t)res=allRoutes.filter(r=>matchPlace(r.dest,t)&&(!f||matchPlace(r.orig,f)||r.orig.includes(f)||r.dest.includes(f)));
+  if(!res.length&&f)res=allRoutes.filter(r=>matchPlace(r.orig,f));
+  el('pr').innerHTML=res.length?res.slice(0,40).map(r=>`
+    <div class="rcard" style="margin-bottom:8px" onclick="closeMod('uModal');openRoute('${r.id}')">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+        <div class="rnum-box" style="min-width:62px;padding:5px 7px">
+          <div class="rnum" style="font-size:16px">${r.route}</div>
+          <span class="rop ${r.joint?'op-JOINT':'op-'+r.op}">${r.opTxt}</span>
+        </div>
+        <div style="min-width:0;flex:1">
+          <div style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">往 ${r.dest}</div>
+          <div style="font-size:12px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">由 ${r.orig} 開出</div>
+        </div>
+      </div>
+      <span style="color:var(--acc);font-weight:800;font-size:15px">›</span>
+    </div>
+  `).join(''):'<div style="text-align:center;padding:24px;color:var(--sub)">找不到直達路線，請嘗試輸入大區名稱（如：屯門、中環、觀塘）</div>';
+}
+
 function renderList(){
-  const q=el('searchInp').value.trim().toUpperCase();
+  const rawQ=el('searchInp').value.trim();
+  const q=rawQ.toUpperCase();
   el('clrBtn').style.display=q?'block':'none';
+  const hubSet=(activeHub&&XFER_MAP[activeHub])?new Set(XFER_MAP[activeHub]):(XFER_MAP[rawQ]?new Set(XFER_MAP[rawQ]):null);
   const list=allRoutes.filter(r=>{
     if(favOnly&&!favs.includes(r.id))return false;
     if(curOp==='KMB'&&!(r.op==='KMB'||r.op==='LWB'))return false;
     if(curOp==='CTB'&&!(r.op==='CTB'||r.joint))return false;
     if(['NLB','MTR','SUN','PI','DB'].includes(curOp)&&r.op!==curOp)return false;
-    return !q||r.route.toUpperCase().includes(q)||r.dest.includes(q)||r.orig.includes(q);
+    if(hubSet)return hubSet.has(r.route)||r.dest.includes(rawQ)||r.orig.includes(rawQ);
+    return !q||r.route.toUpperCase().includes(q)||r.dest.includes(rawQ)||r.orig.includes(rawQ)||matchPlace(r.dest,rawQ)||matchPlace(r.orig,rawQ);
   });
-  el('countTxt').textContent=`共 ${list.length} 條路線`;
+  el('countTxt').textContent=hubSet?`🔄 ${activeHub||rawQ} · 共 ${list.length} 條路線`:`共 ${list.length} 條路線`;
   el('routeList').innerHTML=list.slice(0,200).map(r=>{
     const f=favs.includes(r.id);
     return `<div class="rcard" onclick="openRoute('${r.id}')"><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1"><div class="rnum-box"><div class="rnum">${r.route}</div><span class="rop ${r.joint?'op-JOINT':'op-'+r.op}">${r.opTxt}</span></div><div style="min-width:0;flex:1"><div style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">往 ${r.dest}</div><div style="font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">由 ${r.orig} 開出</div></div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><button class="fav-btn ${f?'on':''}" onclick="event.stopPropagation();togFav('${r.id}',this)">${f?'★':'☆'}</button><span style="color:var(--sub);font-size:15px;font-weight:800">›</span></div></div>`;
@@ -612,12 +714,29 @@ async function loadNearStop(sid,card){
 el('opTabs').addEventListener('click',e=>{
   const t=e.target.closest('.tab');if(!t)return;const op=t.dataset.op;
   if(op==='XFER'){
-    el('umTitle').textContent='🔄 全港主要轉乘站';el('umSub').textContent='點擊即篩選途經路線';el('umBar').style.display='none';openMod('uModal');
-    el('umBody').innerHTML=['大欖隧道','屯門公路','青嶼幹線','城門隧道','大老山隧道','獅子山隧道','海底隧道','東區海底隧道','西區海底隧道','彩虹轉車站'].map(h=>`<div class="rcard" style="margin-bottom:8px" onclick="closeMod('uModal');el('searchInp').value='${h}';renderList()"><b>🚏 ${h}</b><span style="color:var(--acc);font-weight:800">搜尋 ›</span></div>`).join('');return;
+    el('umTitle').textContent='🔄 全港主要轉乘站';el('umSub').textContent='點擊即篩選途經該轉車站之所有路線';el('umBar').style.display='none';openMod('uModal');
+    el('umBody').innerHTML=Object.keys(XFER_MAP).map(h=>`
+      <div class="rcard" style="margin-bottom:8px" onclick="pickHub('${h}')">
+        <div>
+          <b style="font-size:15px">🚏 ${h}</b>
+          <div style="font-size:11.5px;color:var(--sub);margin-top:2px">涵蓋 ${XFER_MAP[h].length} 個路線編號</div>
+        </div>
+        <span style="color:var(--acc);font-weight:800">查看路線 ›</span>
+      </div>
+    `).join('');
+    return;
   }
   if(op==='P2P'){
-    el('umTitle').textContent='🧭 點對點搜尋';el('umSub').textContent='輸入起訖地區搜尋路線';el('umBar').style.display='none';openMod('uModal');
-    el('umBody').innerHTML=`<div style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px"><input class="sinp" style="padding-left:14px" id="pf" placeholder="起點地區 (例: 屯門 / 荃灣 / 鑽石山)"><input class="sinp" style="padding-left:14px" id="pt" placeholder="終點地區 (例: 中環 / 銅鑼灣 / 觀塘)"><button class="btn sbtn" style="background:var(--acc);color:#fff;border:none" onclick="const f=el('pf').value.trim(),t=el('pt').value.trim(),h=allRoutes.filter(r=>r.orig.includes(f)&&r.dest.includes(t));el('pr').innerHTML=(h.length?h:allRoutes.filter(r=>r.dest.includes(t))).slice(0,25).map(r=>'<div class=\\'rcard\\' style=\\'margin-bottom:8px\\' onclick=\\'closeMod(\"uModal\");openRoute(\"'+r.id+'\")\\'><b>'+r.route+' 往 '+r.dest+'</b><span style=\\'color:var(--sub);font-size:12px\\'>由 '+r.orig+'</span></div>').join('')">🔍 搜尋路線</button></div><div id="pr"></div>`;return;
+    el('umTitle').textContent='🧭 點對點搜尋';el('umSub').textContent='輸入起訖地區搜尋路線（支援大區及屋邨總站）';el('umBar').style.display='none';openMod('uModal');
+    el('umBody').innerHTML=`
+      <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px">
+        <input class="sinp" style="padding-left:14px" id="pf" placeholder="起點地區 (例: 屯門 / 兆康 / 荃灣)" onkeydown="if(event.key==='Enter')runP2P()">
+        <input class="sinp" style="padding-left:14px" id="pt" placeholder="終點地區 (例: 中環 / 銅鑼灣 / 觀塘)" onkeydown="if(event.key==='Enter')runP2P()">
+        <button class="btn sbtn" style="background:var(--acc);color:#fff;border:none;width:100%" onclick="runP2P()">🔍 搜尋路線</button>
+      </div>
+      <div id="pr"></div>
+    `;
+    return;
   }
   curOp=op;favOnly=false;el('favTabBtn').style.borderColor='';
   document.querySelectorAll('#opTabs .tab').forEach(x=>x.classList.toggle('on',x===t));renderList();
@@ -627,7 +746,7 @@ function toggleTheme(){const l=document.body.classList.toggle('light');try{local
 function manualRefresh(){sec=30;curRoute?fetchETA(activeIdx):renderList()}
 
 (function boot(){
-  el('verTxt').innerHTML='<b style="color:var(--ok)">v8.6 ✓</b>';
+  el('verTxt').innerHTML='<b style="color:var(--ok)">v8.7 ✓</b>';
   el('clockTxt').textContent=new Date().toTimeString().slice(0,8);
   try{if(localStorage.getItem('hkbus_light')==='1'){document.body.classList.add('light');el('themeBtn').textContent='🌙 黑'}}catch(e){}
   try{if(localStorage.getItem('hkbus_tos')!=='1')setTimeout(()=>openTerms(true),250)}catch(e){}
@@ -644,4 +763,4 @@ function manualRefresh(){sec=30;curRoute?fetchETA(activeIdx):renderList()}
 })();
 </script>
 </body>
-</html><!-- V86_OK -->
+</html><!-- V87_OK -->
