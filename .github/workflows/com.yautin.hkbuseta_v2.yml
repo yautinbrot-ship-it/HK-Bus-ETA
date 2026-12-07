@@ -20,12 +20,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android SDK 35 and Gradle 8.7
+      - name: Install Android SDK 36 and Gradle 8.7
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           SDKM=$(find "$SDK_ROOT" -name sdkmanager | head -n 1)
           (yes | "$SDKM" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1) || true
-          "$SDKM" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKM" --sdk_root="$SDK_ROOT" "platforms;android-36" "build-tools;36.0.0"
           curl -fsSL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp/
 
@@ -37,7 +37,7 @@ jobs:
           import os, shutil, struct, subprocess, zlib
           ws = os.environ["GITHUB_WORKSPACE"]
           sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
-          ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 25
+          ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 30
           base = "/tmp/native-app"
           os.makedirs(f"{base}/app/src/main/java/com/yautin/hkbuseta_v2", exist_ok=True)
           os.makedirs(f"{base}/app/src/main/assets", exist_ok=True)
@@ -70,11 +70,11 @@ jobs:
               "plugins { id 'com.android.application' }",
               "android {",
               "    namespace 'com.yautin.hkbuseta_v2'",
-              "    compileSdk 35",
+              "    compileSdk 36",
               "    defaultConfig {",
               "        applicationId 'com.yautin.hkbuseta_v2'",
               "        minSdk 24",
-              "        targetSdk 35",
+              "        targetSdk 36",
               f"        versionCode {ver_code}",
               f"        versionName '1.0.{ver_code}'",
               "    }",
