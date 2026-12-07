@@ -39,7 +39,7 @@ jobs:
           sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
           ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 20
           base = "/tmp/native-app"
-          os.makedirs(f"{base}/app/src/main/java/com/yautin/hkbuseta/v2", exist_ok=True)
+          os.makedirs(f"{base}/app/src/main/java/com/yautin/hkbuseta", exist_ok=True)
           os.makedirs(f"{base}/app/src/main/assets", exist_ok=True)
           os.makedirs(f"{base}/app/src/main/res/mipmap-xxhdpi", exist_ok=True)
           def write_lines(path, lines):
@@ -69,10 +69,10 @@ jobs:
           write_lines(f"{base}/app/build.gradle", [
               "plugins { id 'com.android.application' }",
               "android {",
-              "    namespace 'com.yautin.hkbuseta.v2'",
+              "    namespace 'com.yautin.hkbuseta'",
               "    compileSdk 35",
               "    defaultConfig {",
-              "        applicationId 'com.yautin.hkbuseta.v2'",
+              "        applicationId 'com.yautin.hkbuseta'",
               "        minSdk 24",
               "        targetSdk 35",
               f"        versionCode {ver_code}",
@@ -131,8 +131,8 @@ jobs:
               '    </application>',
               '</manifest>'
           ])
-          write_lines(f"{base}/app/src/main/java/com/yautin/hkbuseta/v2/MainActivity.java", [
-              "package com.yautin.hkbuseta.v2;",
+          write_lines(f"{base}/app/src/main/java/com/yautin/hkbuseta/MainActivity.java", [
+              "package com.yautin.hkbuseta;",
               "import android.Manifest;",
               "import android.app.Activity;",
               "import android.content.Intent;",
