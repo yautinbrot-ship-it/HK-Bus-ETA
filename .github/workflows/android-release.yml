@@ -39,7 +39,7 @@ jobs:
           sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
           ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 20
           base = "/tmp/native-app"
-          os.makedirs(f"{base}/app/src/main/java/com/hkbuseta/full", exist_ok=True)
+          os.makedirs(f"{base}/app/src/main/java/com/yautin/hkbuseta", exist_ok=True)
           os.makedirs(f"{base}/app/src/main/assets", exist_ok=True)
           os.makedirs(f"{base}/app/src/main/res/mipmap-xxhdpi", exist_ok=True)
           def write_lines(path, lines):
@@ -69,10 +69,10 @@ jobs:
           write_lines(f"{base}/app/build.gradle", [
               "plugins { id 'com.android.application' }",
               "android {",
-              "    namespace 'com.hkbuseta.full'",
+              "    namespace 'com.yautin.hkbuseta'",
               "    compileSdk 35",
               "    defaultConfig {",
-              "        applicationId 'com.hkbuseta.full'",
+              "        applicationId 'com.yautin.hkbuseta'",
               "        minSdk 24",
               "        targetSdk 35",
               f"        versionCode {ver_code}",
@@ -131,8 +131,8 @@ jobs:
               '    </application>',
               '</manifest>'
           ])
-          write_lines(f"{base}/app/src/main/java/com/hkbuseta/full/MainActivity.java", [
-              "package com.hkbuseta.full;",
+          write_lines(f"{base}/app/src/main/java/com/yautin/hkbuseta/MainActivity.java", [
+              "package com.yautin.hkbuseta;",
               "import android.Manifest;",
               "import android.app.Activity;",
               "import android.content.Intent;",
@@ -326,9 +326,10 @@ jobs:
           else
             keytool -genkeypair -v -keystore /tmp/native-app/release-key.keystore -alias hkbuseta -keyalg RSA -keysize 2048 -validity 10000 -storepass hkbuseta2026 -keypass hkbuseta2026 -dname "CN=HK Bus ETA, OU=App, O=HKBusETA, L=Hong Kong, ST=Hong Kong, C=HK"
           fi
+          mkdir -p /tmp/release-out
+          keytool -exportcert -rfc -keystore /tmp/native-app/release-key.keystore -alias hkbuseta -storepass hkbuseta2026 -file /tmp/release-out/upload_certificate.pem
           cd /tmp/native-app
           /tmp/gradle-8.7/bin/gradle assembleRelease bundleRelease --no-daemon
-          mkdir -p /tmp/release-out
           APK_FILE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           AAB_FILE=$(find app/build/outputs/bundle/release -name "*.aab" | head -n 1)
           cp "$APK_FILE" /tmp/release-out/HK-Bus-ETA-Fullscreen.apk
