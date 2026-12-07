@@ -37,7 +37,7 @@ jobs:
           import os, shutil, struct, subprocess, zlib
           ws = os.environ["GITHUB_WORKSPACE"]
           sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
-          ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 20
+          ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 25
           base = "/tmp/native-app"
           os.makedirs(f"{base}/app/src/main/java/com/yautin/hkbuseta_v2", exist_ok=True)
           os.makedirs(f"{base}/app/src/main/assets", exist_ok=True)
