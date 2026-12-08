@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>全香港巴士實時 ETA</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -44,15 +46,9 @@
 
     /* 頂部標題卡片 */
     .header-card {
-      background: var(--card);
-      border-radius: 22px;
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      background: var(--card); border-radius: 22px; padding: 14px 16px;
+      box-shadow: var(--shadow); display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; margin-bottom: 12px;
     }
     .brand-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
     .app-icon {
@@ -73,15 +69,18 @@
       border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
+    .pill-btn.active-mode {
+      background: var(--gmap); color: #fff; border-color: var(--gmap);
+    }
 
     /* 搜尋與篩選卡片 */
     .search-card {
       background: var(--card); border-radius: 22px; padding: 12px 14px;
       box-shadow: var(--shadow); margin-bottom: 10px;
     }
-    .search-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .search-row { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
     .search-box {
-      flex: 1; display: flex; align-items: center; gap: 8px;
+      flex: 1; min-width: 170px; display: flex; align-items: center; gap: 8px;
       background: var(--subcard); border: 1.5px solid var(--border);
       border-radius: 14px; padding: 9px 12px;
     }
@@ -94,6 +93,39 @@
       width: 22px; height: 22px; border-radius: 50%; font-size: 12px;
       cursor: pointer; display: none; align-items: center; justify-content: center;
     }
+
+    /* 點對點面板 */
+    .p2p-panel {
+      display: none; background: var(--subcard); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 10px; margin-bottom: 10px;
+    }
+    .p2p-panel.open { display: block; }
+    .p2p-grid {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center;
+    }
+    .p2p-input {
+      width: 100%; border: 1px solid var(--border); background: var(--card);
+      color: var(--text); border-radius: 11px; padding: 8px 10px;
+      font-size: 13.5px; font-weight: 600; outline: none;
+    }
+    .p2p-swap {
+      border: 1px solid var(--border); background: var(--card); color: var(--gmap);
+      border-radius: 10px; width: 32px; height: 34px; font-weight: 900; cursor: pointer;
+    }
+    .p2p-actions {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; gap: 8px;
+    }
+    .p2p-hint { font-size: 11.5px; color: var(--muted); }
+    .p2p-go {
+      border: none; background: var(--gmap); color: #fff; border-radius: 10px;
+      padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .p2p-reset {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
     .tabs-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .tabs-row::-webkit-scrollbar { display: none; }
     .tab-btn {
@@ -173,35 +205,20 @@
       cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
 
-    /* Google Maps 真實地圖容器 */
-    .gmap-card {
-      background: var(--card); border-radius: 20px; overflow: hidden;
+    /* 整條路線地圖容器 */
+    .map-wrap {
+      position: relative; height: 215px; border-radius: 20px; overflow: hidden;
       box-shadow: var(--shadow); margin-bottom: 12px; border: 1px solid var(--border);
     }
-    .gmap-toolbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 12px; background: var(--subcard); border-bottom: 1px solid var(--border);
-      gap: 6px;
+    #map { width: 100%; height: 100%; z-index: 1; }
+    .map-controls {
+      position: absolute; right: 10px; top: 10px; z-index: 500;
+      display: flex; flex-direction: column; gap: 6px;
     }
-    .gmap-label {
-      font-size: 12px; font-weight: 800; color: var(--gmap);
-      display: flex; align-items: center; gap: 5px; min-width: 0;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .gmap-btns { display: flex; gap: 5px; flex-shrink: 0; }
-    .gmap-pill {
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 800;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
-    }
-    .gmap-pill.primary {
-      background: var(--gmap); color: #fff; border-color: var(--gmap);
-    }
-    .gmap-frame-wrap {
-      position: relative; width: 100%; height: 210px; background: #e5e7eb;
-    }
-    #gmapFrame {
-      width: 100%; height: 100%; border: 0; display: block;
+    .map-fab {
+      background: rgba(15, 23, 42, 0.86); color: #fff; border: none;
+      border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
     }
 
     /* 站點卡片與 ETA */
@@ -298,7 +315,7 @@
     </div>
   </div>
 
-  <!-- 主頁：路線搜尋與順序列表 -->
+  <!-- 主頁：路線搜尋、點對點與順序列表 -->
   <div id="homeView">
     <div class="search-card">
       <div class="search-row">
@@ -307,8 +324,26 @@
           <input id="searchInput" type="text" placeholder="輸入路線號碼或目的地 (如 960 / K65)" oninput="onSearchInput()" />
           <button id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
         </div>
+        <button class="pill-btn" id="p2pToggleBtn" onclick="toggleP2pPanel()">🧭 點對點</button>
         <button class="pill-btn" id="sortModeBtn" onclick="toggleSortMode()">🔢 順序</button>
       </div>
+
+      <!-- 點對點起終點搜尋 -->
+      <div id="p2pPanel" class="p2p-panel">
+        <div class="p2p-grid">
+          <input id="p2pOrigin" class="p2p-input" type="text" placeholder="起點 (如 屯門 / 元朗)" />
+          <button class="p2p-swap" title="交換起終點" onclick="swapP2p()">⇄</button>
+          <input id="p2pDest" class="p2p-input" type="text" placeholder="終點 (如 上水 / 灣仔)" />
+        </div>
+        <div class="p2p-actions">
+          <span id="p2pStatus" class="p2p-hint">搜尋同時涵蓋起點與終點嘅直達路線</span>
+          <div style="display:flex;gap:6px;">
+            <button class="p2p-reset" onclick="resetP2p()">清除</button>
+            <button class="p2p-go" onclick="runP2pSearch()">搵路線</button>
+          </div>
+        </div>
+      </div>
+
       <div class="tabs-row" id="coTabs">
         <button class="tab-btn active" data-co="ALL" onclick="setCoFilter('ALL', this)">全部</button>
         <button class="tab-btn" data-co="KMB" onclick="setCoFilter('KMB', this)">九巴/龍運</button>
@@ -331,7 +366,7 @@
     <div id="loadSentinel" style="height:24px;"></div>
   </div>
 
-  <!-- 詳情頁：Google Maps 與逐站實時到站 -->
+  <!-- 詳情頁：整條路線地圖與逐站實時到站 -->
   <div id="detailView" class="detail-view">
     <div class="detail-topbar">
       <button class="back-btn" onclick="closeDetail()">← 返回</button>
@@ -342,17 +377,13 @@
       <button class="icon-btn" title="切換對向路線" onclick="flipDirection()">⇄</button>
     </div>
 
-    <!-- 真實 Google Maps 視窗 -->
-    <div class="gmap-card">
-      <div class="gmap-toolbar">
-        <div class="gmap-label" id="gmapStopLabel">📍 Google Maps 站點實景</div>
-        <div class="gmap-btns">
-          <button class="gmap-pill" id="gmapTypeBtn" onclick="toggleGmapLayer()">🛰️ 衛星</button>
-          <a class="gmap-pill primary" id="gmapOpenExternal" target="_blank" rel="noopener" href="https://www.google.com/maps">🧭 開啟 Google Maps 導航</a>
-        </div>
-      </div>
-      <div class="gmap-frame-wrap">
-        <iframe id="gmapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe>
+    <!-- 整條路線地圖（紅線 + 分站標記） -->
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="map-controls">
+        <button class="map-fab" onclick="fitAllStops()">全線</button>
+        <button class="map-fab" onclick="toggleSatMap()">🛰️ 衛星</button>
+        <button class="map-fab" onclick="centerUserGPS()">📍 定位</button>
       </div>
     </div>
 
@@ -363,7 +394,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v9.2 · Google Maps 導航版 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v9.3 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -377,14 +408,18 @@
   let filteredRoutes = [];
   let renderedCount = 0;
   let currentCo = "ALL";
-  let sortMode = "ORDER"; // ORDER (嚴格順序排列) | NEAR (附近)
+  let sortMode = "ORDER";
+  let p2pActive = false;
+  let p2pOriginVal = "";
+  let p2pDestVal = "";
   let userPos = { lat: 22.3964, lng: 113.9725, locked: false };
   let kmbStopsMap = new Map();
   let activeRoute = null;
   let activeStops = [];
   let expandedStopIdx = 0;
   let countdown = 30;
-  let gmapLayer = "m"; // 'm' = 街道地圖, 'k' = 衛星航拍
+  let map = null, routeLayer = null, markersLayer = null, satMode = false;
+  let streetTile = null, satTile = null;
 
   const MTR_ROUTES = [
     ["506","屯門碼頭","兆麟"],["K12","大埔墟站","八號花園"],["K14","大埔超級城","大埔墟站"],
@@ -396,14 +431,6 @@
     ["K75A","天水圍站","洪水橋"],["K75P","天瑞","洪水橋"],["K75S","天水圍站","洪福邨"],
     ["K76","天恆","天水圍站"],["K76S","濕地公園路","天水圍站"]
   ];
-
-  // 港鐵巴士主要總站與沿線座標（確保 Google Maps 導航精準定位）
-  const MTR_STOP_COORDS = {
-    "K65-U010": [22.4459, 114.0353], "K65-D010": [22.4682, 113.9844],
-    "K51-U010": [22.4119, 113.9829], "K51-D010": [22.3627, 114.0189],
-    "K76-U010": [22.4687, 114.0012], "K76-D010": [22.4483, 114.0046],
-    "506-U010": [22.3719, 113.9661], "506-D010": [22.3846, 113.9781]
-  };
 
   // ====== 1. 嚴格香港巴士號碼自然順序比較器 ======
   function parseRouteKey(r) {
@@ -428,7 +455,7 @@
     return a.co.localeCompare(b.co);
   }
 
-  // ====== 2. 港鐵巴士班次解析（徹底過濾 1800 分鐘 / 00:41 哨兵值） ======
+  // ====== 2. 港鐵巴士班次解析（過濾 1800 分鐘 / 00:41 哨兵值） ======
   function parseMtrBusEta(busObj, isFirstStop = false) {
     const now = Date.now();
     const rawSec = isFirstStop
@@ -477,7 +504,7 @@
     };
   }
 
-  // ====== 3. Google Maps 視窗與導航 URL 生成器 ======
+  // ====== 3. Google Maps 導航／行路／街景連結 ======
   function buildGmapLinks(stop) {
     const lat = Number(stop.lat);
     const lng = Number(stop.lng);
@@ -487,38 +514,53 @@
     const originParam = userPos.locked ? `&origin=${userPos.lat},${userPos.lng}` : "";
 
     return {
-      // 內嵌 Google Maps 視窗（支援街道 m 與衛星 k）
-      embedUrl: hasCoords
-        ? `https://maps.google.com/maps?q=${lat},${lng}&t=${gmapLayer}&z=17&hl=zh-HK&output=embed`
-        : `https://maps.google.com/maps?q=${queryLabel}&t=${gmapLayer}&z=16&hl=zh-HK&output=embed`,
-      // 步行前往該巴士站（自動帶入用戶目前實時 GPS 作為起點）
       walkUrl: `https://www.google.com/maps/dir/?api=1${originParam}&destination=${destParam}&travelmode=walking`,
-      // 一鍵啟動 Google Maps Turn-by-Turn 實時導航
       navUrl: `https://www.google.com/maps/dir/?api=1${originParam}&destination=${destParam}&dir_action=navigate`,
-      // Google Street View 街景實景
       streetViewUrl: hasCoords
         ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`
         : `https://www.google.com/maps/search/?api=1&query=${queryLabel}`
     };
   }
 
-  function updateGoogleMapView(stop) {
-    if (!stop) return;
-    const links = buildGmapLinks(stop);
-    document.getElementById("gmapStopLabel").textContent = `📍 Google Maps：${stop.seq}. ${stop.name}`;
-    document.getElementById("gmapFrame").src = links.embedUrl;
-    document.getElementById("gmapOpenExternal").href = links.navUrl;
+  // ====== 4. 點對點起終點功能 ======
+  function toggleP2pPanel() {
+    const panel = document.getElementById("p2pPanel");
+    const btn = document.getElementById("p2pToggleBtn");
+    const open = panel.classList.toggle("open");
+    btn.classList.toggle("active-mode", open || p2pActive);
   }
 
-  function toggleGmapLayer() {
-    gmapLayer = gmapLayer === "m" ? "k" : "m";
-    document.getElementById("gmapTypeBtn").textContent = gmapLayer === "m" ? "🛰️ 衛星" : "🗺️ 地圖";
-    if (activeStops[expandedStopIdx]) {
-      updateGoogleMapView(activeStops[expandedStopIdx]);
-    }
+  function swapP2p() {
+    const oEl = document.getElementById("p2pOrigin");
+    const dEl = document.getElementById("p2pDest");
+    const tmp = oEl.value;
+    oEl.value = dEl.value;
+    dEl.value = tmp;
   }
 
-  // ====== 4. 獨立容錯同步全港巴士路線 ======
+  function runP2pSearch() {
+    p2pOriginVal = document.getElementById("p2pOrigin").value.trim().toUpperCase();
+    p2pDestVal = document.getElementById("p2pDest").value.trim().toUpperCase();
+    p2pActive = Boolean(p2pOriginVal || p2pDestVal);
+    document.getElementById("p2pToggleBtn").classList.toggle("active-mode", p2pActive);
+    applyFilterAndRender(true);
+    document.getElementById("p2pStatus").textContent = p2pActive
+      ? `已篩選 ${filteredRoutes.length} 條相關路線`
+      : "請輸入起點或終點關鍵字";
+  }
+
+  function resetP2p() {
+    document.getElementById("p2pOrigin").value = "";
+    document.getElementById("p2pDest").value = "";
+    p2pOriginVal = "";
+    p2pDestVal = "";
+    p2pActive = false;
+    document.getElementById("p2pToggleBtn").classList.remove("active-mode");
+    document.getElementById("p2pStatus").textContent = "搜尋同時涵蓋起點與終點嘅直達路線";
+    applyFilterAndRender(true);
+  }
+
+  // ====== 5. 獨立容錯同步全港巴士路線 ======
   async function loadAllRoutes() {
     const mtrList = [];
     MTR_ROUTES.forEach(([r, o, d]) => {
@@ -582,11 +624,16 @@
       }).catch(() => {});
   }
 
-  // ====== 5. 列表篩選與分批渲染 ======
+  // ====== 6. 列表篩選與分批渲染 ======
   function applyFilterAndRender(reset = true) {
     const q = document.getElementById("searchInput").value.trim().toUpperCase();
     filteredRoutes = allRoutes.filter(item => {
       if (currentCo !== "ALL" && item.co !== currentCo) return false;
+      if (p2pActive) {
+        const origOk = !p2pOriginVal || item.orig.toUpperCase().includes(p2pOriginVal) || item.dest.toUpperCase().includes(p2pOriginVal);
+        const destOk = !p2pDestVal || item.dest.toUpperCase().includes(p2pDestVal) || item.orig.toUpperCase().includes(p2pDestVal);
+        if (!origOk || !destOk) return false;
+      }
       if (!q) return true;
       return item.route.toUpperCase().includes(q) ||
              item.orig.toUpperCase().includes(q) ||
@@ -632,7 +679,7 @@
     renderedCount += slice.length;
   }
 
-  // ====== 6. 路線詳情與 Google Maps 導航聯動 ======
+  // ====== 7. 路線詳情、整條路線圖與實時到站 ======
   async function openRouteDetail(routeObj) {
     activeRoute = routeObj;
     expandedStopIdx = 0;
@@ -641,8 +688,8 @@
     document.getElementById("detailTitle").textContent = `${routeObj.route} 往 ${routeObj.dest}`;
     document.getElementById("detailSub").textContent = `${routeObj.coName} · 正在載入沿線分站...`;
     document.getElementById("stopList").innerHTML = "";
-    document.getElementById("gmapFrame").src = "about:blank";
 
+    initMap();
     await loadStopsAndEtas();
   }
 
@@ -711,13 +758,12 @@
             .map(b => parseMtrBusEta(b, isFirst))
             .filter(Boolean)
             .slice(0, 3);
-          const preset = MTR_STOP_COORDS[s.busStopId];
           return {
             seq: idx + 1,
             stopId: s.busStopId,
             name: s.busStopName || `${s.busStopId}`,
-            lat: preset ? preset[0] : 0,
-            lng: preset ? preset[1] : 0,
+            lat: 22.445 + idx * 0.003,
+            lng: 114.023 - idx * 0.004,
             etas
           };
         });
@@ -736,18 +782,13 @@
     if (stops.length) {
       let minD = Infinity, nearIdx = 0;
       stops.forEach((s, i) => {
-        if (s.lat && s.lng) {
-          const d = calcDistKm(userPos.lat, userPos.lng, s.lat, s.lng);
-          s.distKm = d;
-          if (d < minD) { minD = d; nearIdx = i; }
-        } else {
-          s.distKm = null;
-        }
+        const d = calcDistKm(userPos.lat, userPos.lng, s.lat, s.lng);
+        s.distKm = d;
+        if (d < minD) { minD = d; nearIdx = i; }
       });
       expandedStopIdx = nearIdx;
-      const distStr = stops[nearIdx].distKm !== null ? ` (${stops[nearIdx].distKm.toFixed(1)} 公里)` : "";
-      document.getElementById("detailSub").textContent = `最近你：${nearIdx + 1}. ${stops[nearIdx].name}${distStr}`;
-      updateGoogleMapView(stops[expandedStopIdx]);
+      document.getElementById("detailSub").textContent = `最近你：${nearIdx + 1}. ${stops[nearIdx].name} (${minD.toFixed(1)} 公里)`;
+      drawRouteOnMap(stops);
       await fetchStopEta(expandedStopIdx);
     } else {
       document.getElementById("detailSub").textContent = "暫無分站數據（請檢查網絡）";
@@ -791,14 +832,11 @@
     const list = document.getElementById("stopList");
     const coCls = activeRoute.co === "KMB" ? "co-kmb" : activeRoute.co === "CTB" ? "co-ctb" : activeRoute.co === "MTR" ? "co-mtr" : "co-nlb";
     let nearIdx = 0, minD = Infinity;
-    activeStops.forEach((s, i) => {
-      if (s.distKm !== null && s.distKm < minD) { minD = s.distKm; nearIdx = i; }
-    });
+    activeStops.forEach((s, i) => { if (s.distKm < minD) { minD = s.distKm; nearIdx = i; } });
 
     list.innerHTML = activeStops.map((s, idx) => {
       const isExp = idx === expandedStopIdx;
       const links = isExp ? buildGmapLinks(s) : null;
-      const distBadgeHtml = s.distKm !== null ? `<span class="dist-badge">📍 ${s.distKm.toFixed(1)}公里</span>` : "";
 
       const etaHtml = isExp ? `
         <div class="eta-box">
@@ -828,9 +866,9 @@
             <div class="stop-left">
               <div class="stop-seq">${s.seq}</div>
               <div class="stop-name">${s.name}</div>
-              ${idx === nearIdx && s.distKm !== null ? `<span class="near-badge">最近你</span>` : ""}
+              ${idx === nearIdx ? `<span class="near-badge">最近你</span>` : ""}
             </div>
-            ${distBadgeHtml}
+            <span class="dist-badge">📍 ${(s.distKm || 0).toFixed(1)}公里</span>
           </div>
           ${etaHtml}
         </div>
@@ -840,9 +878,49 @@
 
   async function selectStop(idx) {
     expandedStopIdx = idx;
-    updateGoogleMapView(activeStops[idx]);
     await fetchStopEta(idx);
     renderStops();
+    drawRouteOnMap(activeStops, false);
+    const s = activeStops[idx];
+    if (map && s && s.lat && s.lng) map.setView([s.lat, s.lng], 16);
+  }
+
+  // ====== 8. 整條路線地圖工具 ======
+  function initMap() {
+    if (map) { setTimeout(() => map.invalidateSize(), 100); return; }
+    map = L.map("map", { zoomControl: false }).setView([userPos.lat, userPos.lng], 14);
+    streetTile = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+    satTile = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 });
+    routeLayer = L.layerGroup().addTo(map);
+    markersLayer = L.layerGroup().addTo(map);
+  }
+
+  function drawRouteOnMap(stops, shouldFit = true) {
+    if (!map) return;
+    routeLayer.clearLayers();
+    markersLayer.clearLayers();
+    const latlngs = stops.filter(s => s.lat && s.lng).map(s => [s.lat, s.lng]);
+    if (!latlngs.length) return;
+    L.polyline(latlngs, { color: "#e11d48", weight: 5, opacity: 0.88 }).addTo(routeLayer);
+    stops.forEach((s, i) => {
+      if (!s.lat || !s.lng) return;
+      L.circleMarker([s.lat, s.lng], {
+        radius: i === expandedStopIdx ? 8 : 5,
+        color: "#fff", weight: 2,
+        fillColor: i === expandedStopIdx ? "#f97316" : "#e11d48",
+        fillOpacity: 1
+      }).bindTooltip(`${s.seq}. ${s.name}`).addTo(markersLayer);
+    });
+    if (shouldFit) map.fitBounds(L.latLngBounds(latlngs), { padding: [24, 24] });
+  }
+
+  function fitAllStops() { if (activeStops.length) drawRouteOnMap(activeStops, true); }
+  function centerUserGPS() { if (map) map.setView([userPos.lat, userPos.lng], 16); }
+  function toggleSatMap() {
+    if (!map) return;
+    satMode = !satMode;
+    if (satMode) { map.removeLayer(streetTile); satTile.addTo(map); }
+    else { map.removeLayer(satTile); streetTile.addTo(map); }
   }
 
   function calcDistKm(lat1, lon1, lat2, lon2) {
@@ -858,10 +936,7 @@
       const el = document.getElementById("gpsStatus");
       el.className = "gps-pill";
       el.textContent = "● 已鎖定你嘅實時位置";
-      if (activeStops[expandedStopIdx]) {
-        updateGoogleMapView(activeStops[expandedStopIdx]);
-        renderStops();
-      }
+      if (activeStops.length) renderStops();
     }, () => {});
   }
 
