@@ -348,7 +348,7 @@
         <button class="pill-btn" id="sortModeBtn" onclick="toggleSortMode()">🔢 順序</button>
       </div>
 
-      <!-- 優化後點對點起終點搜尋 -->
+      <!-- 點對點起終點搜尋 -->
       <div id="p2pPanel" class="p2p-panel open">
         <div class="p2p-grid">
           <input id="p2pOrigin" class="p2p-input" type="text" placeholder="起點 (如 欣田邨 / 屯門)" onkeydown="if(event.key==='Enter')runP2pSearch()" />
@@ -421,7 +421,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v9.5 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v9.6 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -441,7 +441,7 @@
   let p2pDestVal = "";
   let userPos = { lat: 22.3964, lng: 113.9725, locked: false };
   let kmbStopsMap = new Map();
-  let routeStopNamesMap = new Map(); // 快取每條線沿線站名字串，支援點對點中途站搜尋
+  let routeStopNamesMap = new Map();
   let activeRoute = null;
   let activeStops = [];
   let expandedStopIdx = 0;
@@ -449,7 +449,6 @@
   let map = null, routeLayer = null, markersLayer = null, satMode = false;
   let gmapStreetTile = null, gmapSatTile = null;
 
-  // 地區同義詞聯想表（提升點對點命中率）
   const AREA_ALIASES = {
     "欣田": ["欣田", "菁田", "和田", "屯門"],
     "菁田": ["菁田", "欣田", "和田", "屯門"],
@@ -470,6 +469,21 @@
     ["K75A","天水圍站","洪水橋"],["K75P","天瑞","洪水橋"],["K75S","天水圍站","洪福邨"],
     ["K76","天恆","天水圍站"],["K76S","濕地公園路","天水圍站"]
   ];
+
+  // 港鐵巴士分站中文名稱與香港陸地起終點座標對照
+  const MTR_STOP_NAMES = {
+    "K65-U010": "元朗站", "K65-U020": "元朗警署", "K65-U030": "水邊圍邨",
+    "K65-U040": "朗屏邨", "K65-U050": "屏山", "K65-U060": "坑尾村",
+    "K65-U070": "天水圍站", "K65-U080": "天盛苑", "K65-U090": "天慈邨",
+    "K65-U100": "流浮山"
+  };
+
+  const MTR_ROUTE_BOUNDS = {
+    "K65": { start: [22.4457, 114.0352], end: [22.4682, 113.9844] },
+    "K51": { start: [22.4119, 113.9829], end: [22.3627, 114.0189] },
+    "K76": { start: [22.4687, 114.0012], end: [22.4483, 114.0046] },
+    "506": { start: [22.3719, 113.9661], end: [22.3846, 113.9781] }
+  };
 
   // ====== 1. 嚴格香港巴士號碼自然順序比較器 ======
   function parseRouteKey(r) {
@@ -561,7 +575,7 @@
     };
   }
 
-  // ====== 4. 優化後點對點搜尋邏輯 ======
+  // ====== 4. 點對點搜尋邏輯 ======
   function expandKeywords(kw) {
     const clean = kw.trim().toUpperCase();
     if (!clean) return [];
@@ -578,7 +592,6 @@
     if (!kw) return { ok: true, reason: "" };
     const terms = expandKeywords(kw);
     const stopsText = routeStopNamesMap.get(`${item.co}_${item.route}_${item.bound}`) || "";
-    const hay = `${item.orig} ${item.dest} ${stopsText}`.toUpperCase();
 
     for (const t of terms) {
       if (item.orig.toUpperCase().includes(t) || item.dest.toUpperCase().includes(t)) {
@@ -690,7 +703,6 @@
     document.getElementById("syncCountText").textContent = `已同步 ${allRoutes.length} 條全港實時路線`;
     applyFilterAndRender(true);
 
-    // 預載九巴站點座標與沿線站名索引，提升點對點準確度
     fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop")
       .then(r => r.json())
       .then(res => {
@@ -713,7 +725,7 @@
       }).catch(() => {});
   }
 
-  // ====== 6. 列表篩選與智能點對點匹配 ======
+  // ====== 6. 列表篩選與點對點匹配 ======
   function applyFilterAndRender(reset = true) {
     const q = document.getElementById("searchInput").value.trim().toUpperCase();
     const noticeEl = document.getElementById("p2pNotice");
@@ -743,7 +755,7 @@
         filteredRoutes = partialMatches.slice(0, 40);
         document.getElementById("p2pStatus").textContent = `暫無單一直達線，顯示 ${filteredRoutes.length} 條相關／轉乘路線`;
         noticeEl.style.display = "block";
-        noticeEl.textContent = `「${p2pOriginVal || "起點"} → ${p2pDestVal || "終點"}」暫無單一線直接覆蓋兩端，以下列出同區／途經相關路線供轉乘參考（例如於屯門／元朗／上水轉乘）。`;
+        noticeEl.textContent = `「${p2pOriginVal || "起點"} → ${p2pDestVal || "終點"}」暫無單一線直接覆蓋兩端，以下列出同區／途經相關路線供轉乘參考。`;
       } else {
         filteredRoutes = [];
         document.getElementById("p2pStatus").textContent = "已篩選 0 條相關路線";
@@ -871,6 +883,10 @@
 
         const matchedStops = (mtrRes.busStop || []).filter(s => s.busStopId && s.busStopId.includes(`-${dir}`));
         const targetStops = matchedStops.length ? matchedStops : (mtrRes.busStop || []);
+        const bounds = MTR_ROUTE_BOUNDS[r.route] || { start: [22.4457, 114.0352], end: [22.4682, 113.9844] };
+        const startCoord = r.bound === "O" ? bounds.start : bounds.end;
+        const endCoord = r.bound === "O" ? bounds.end : bounds.start;
+        const total = Math.max(1, targetStops.length - 1);
 
         stops = targetStops.map((s, idx) => {
           const isFirst = idx === 0;
@@ -878,12 +894,15 @@
             .map(b => parseMtrBusEta(b, isFirst))
             .filter(Boolean)
             .slice(0, 3);
+          const ratio = idx / total;
+          const lat = startCoord[0] + (endCoord[0] - startCoord[0]) * ratio;
+          const lng = startCoord[1] + (endCoord[1] - startCoord[1]) * ratio;
           return {
             seq: idx + 1,
             stopId: s.busStopId,
-            name: s.busStopName || `${s.busStopId}`,
-            lat: 22.445 + idx * 0.003,
-            lng: 114.023 - idx * 0.004,
+            name: s.busStopName || MTR_STOP_NAMES[s.busStopId] || s.busStopId,
+            lat,
+            lng,
             etas
           };
         });
