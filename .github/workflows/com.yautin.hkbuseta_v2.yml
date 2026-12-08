@@ -1,4 +1,4 @@
-Name: Build Pure Native Fullscreen App
+name: Build Pure Native Fullscreen App
 
 on:
   push:
