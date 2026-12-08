@@ -419,7 +419,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v10.3 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v10.4 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -468,7 +468,23 @@
     ["K76","天恆","天水圍站"],["K76S","濕地公園路","天水圍站"]
   ];
 
+  // 港鐵巴士分站中文名稱對照（涵蓋 506 及 K65 全線）
   const MTR_STOP_NAMES = {
+    "506-U010": "屯門碼頭", "506-U020": "美樂花園", "506-U030": "蝴蝶站",
+    "506-U040": "屯門車廠", "506-U050": "散石灣", "506-U060": "青山村",
+    "506-U070": "青雲站", "506-U080": "鳴琴站", "506-U090": "石排站",
+    "506-U100": "大興體育館", "506-U110": "大興邨興昌樓", "506-U120": "銀圍",
+    "506-U130": "澤豐花園", "506-U140": "屯門醫院", "506-U150": "建生邨",
+    "506-U160": "新墟街市", "506-U170": "屯門站", "506-U180": "屯門市中心",
+    "506-U190": "安定邨", "506-U200": "兆麟苑",
+    "506-D010": "兆麟苑", "506-D020": "安定邨", "506-D030": "屯門市中心",
+    "506-D040": "屯門站", "506-D050": "新墟街市", "506-D060": "建生邨",
+    "506-D070": "屯門醫院", "506-D080": "澤豐花園", "506-D090": "銀圍",
+    "506-D100": "大興邨興昌樓", "506-D110": "大興體育館", "506-D120": "石排站",
+    "506-D130": "鳴琴站", "506-D140": "青雲站", "506-D150": "青山村",
+    "506-D160": "散石灣", "506-D170": "屯門車廠", "506-D180": "蝴蝶站",
+    "506-D190": "美樂花園", "506-D200": "屯門碼頭",
+
     "K65-U010": "元朗站", "K65-U020": "元朗警署", "K65-U030": "水邊圍邨",
     "K65-U040": "朗屏邨", "K65-U050": "屏山", "K65-U060": "坑尾村",
     "K65-U070": "天水圍站", "K65-U080": "天盛苑", "K65-U090": "天慈邨",
@@ -503,9 +519,15 @@
       [22.4687, 114.0012], [22.4590, 114.0025], [22.4483, 114.0046]
     ],
     "506": [
-      [22.3719, 113.9661], [22.3780, 113.9715], [22.3846, 113.9781]
+      [22.3719, 113.9661], [22.3755, 113.9625], [22.3820, 113.9635],
+      [22.3910, 113.9655], [22.4015, 113.9675], [22.4068, 113.9715],
+      [22.3955, 113.9735], [22.3885, 113.9762], [22.3846, 113.9781]
     ]
   };
+
+  // ====== 1. 巴士公司優先分組 + 路線號碼自然順序比較器 ======
+  // 先按九巴/龍運(1) -> 城巴(2) -> 港鐵巴(3) -> 嶼巴(4) 分組，避免同一號碼各間公司撈亂
+  const CO_ORDER = { KMB: 1, CTB: 2, MTR: 3, NLB: 4 };
 
   function parseRouteKey(r) {
     const m = String(r).trim().toUpperCase().match(/^([A-Z]*)(\d+)([A-Z]*)$/);
@@ -519,6 +541,10 @@
   }
 
   function compareHkRoutes(a, b) {
+    const ca = CO_ORDER[a.co] || 9;
+    const cb = CO_ORDER[b.co] || 9;
+    if (ca !== cb) return ca - cb;
+
     const ka = parseRouteKey(a.route);
     const kb = parseRouteKey(b.route);
     if (ka.hasPrefix !== kb.hasPrefix) return ka.hasPrefix - kb.hasPrefix;
@@ -526,7 +552,7 @@
     if (ka.num !== kb.num) return ka.num - kb.num;
     if (ka.suffix !== kb.suffix) return ka.suffix.localeCompare(kb.suffix);
     if (a.bound !== b.bound) return a.bound === "O" ? -1 : 1;
-    return a.co.localeCompare(b.co);
+    return 0;
   }
 
   function parseMtrBusEta(busObj, isFirstStop = false) {
@@ -577,21 +603,30 @@
     };
   }
 
-  function buildGmapLinks(stop) {
+  // ====== 2. 跳出原生 Google Maps App（按返回鍵可正常返到巴士 App） ======
+  function openExternalMap(mode, stop) {
     const lat = Number(stop.lat);
     const lng = Number(stop.lng);
     const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
-    const queryLabel = encodeURIComponent(`${stop.name} 巴士站 香港`);
-    const destParam = hasCoords ? `${lat},${lng}` : queryLabel;
-    const originParam = userPos.locked ? `&origin=${userPos.lat},${userPos.lng}` : "";
+    const label = encodeURIComponent(`${stop.name} 巴士站`);
 
-    return {
-      walkUrl: `https://www.google.com/maps/dir/?api=1${originParam}&destination=${destParam}&travelmode=walking`,
-      navUrl: `https://www.google.com/maps/dir/?api=1${originParam}&destination=${destParam}&dir_action=navigate`,
-      streetViewUrl: hasCoords
-        ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`
-        : `https://www.google.com/maps/search/?api=1&query=${queryLabel}`
-    };
+    // 優先用 Android 原生 geo: / google.navigation: / google.streetview: 協定
+    // MainActivity.java 遇到非 http/https 會自動交畀系統 Google Maps App 開啟，返回鍵會即刻返返嚟本 App
+    let targetUri = "";
+    if (mode === "walk") {
+      targetUri = hasCoords
+        ? `google.navigation:q=${lat},${lng}&mode=w`
+        : `geo:0,0?q=${label}`;
+    } else if (mode === "nav") {
+      targetUri = hasCoords
+        ? `google.navigation:q=${lat},${lng}&mode=d`
+        : `geo:0,0?q=${label}`;
+    } else {
+      targetUri = hasCoords
+        ? `google.streetview:cbll=${lat},${lng}`
+        : `geo:0,0?q=${label}`;
+    }
+    window.location.href = targetUri;
   }
 
   function expandKeywords(kw) {
@@ -918,10 +953,11 @@
           const lat = p1[0] + (p2[0] - p1[0]) * segRatio;
           const lng = p1[1] + (p2[1] - p1[1]) * segRatio;
           const stopCode = String(s.busStopId || "").trim().toUpperCase();
+          const fallbackName = idx === 0 ? r.orig : (idx === targetStops.length - 1 ? r.dest : `${r.route} 第 ${idx + 1} 站`);
           return {
             seq: idx + 1,
             stopId: s.busStopId,
-            name: s.busStopName || MTR_STOP_NAMES[stopCode] || s.busStopId,
+            name: s.busStopName || MTR_STOP_NAMES[stopCode] || fallbackName,
             lat,
             lng,
             etas
@@ -998,7 +1034,6 @@
 
     list.innerHTML = activeStops.map((s, idx) => {
       const isExp = idx === expandedStopIdx;
-      const links = isExp ? buildGmapLinks(s) : null;
 
       const etaHtml = isExp ? `
         <div class="eta-box">
@@ -1015,9 +1050,9 @@
           `).join("") : `<div class="eta-row"><span class="eta-remark">暫無即將開出／到站班次</span></div>`}
           <div class="action-grid">
             <button class="act-btn" onclick="manualRefresh()">⏱️ 刷新</button>
-            <a class="act-btn nav-primary" target="_blank" rel="noopener" href="${links.walkUrl}">🚶 行路導航</a>
-            <a class="act-btn nav-primary" target="_blank" rel="noopener" href="${links.navUrl}">🧭 路線導航</a>
-            <a class="act-btn" target="_blank" rel="noopener" href="${links.streetViewUrl}">🏙️ 街景</a>
+            <button class="act-btn nav-primary" onclick="openExternalMap('walk', activeStops[${idx}])">🚶 行路導航</button>
+            <button class="act-btn nav-primary" onclick="openExternalMap('nav', activeStops[${idx}])">🧭 路線導航</button>
+            <button class="act-btn" onclick="openExternalMap('street', activeStops[${idx}])">🏙️ 街景</button>
           </div>
         </div>
       ` : "";
