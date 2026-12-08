@@ -205,7 +205,7 @@
       cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
 
-    /* 整條路線地圖容器 */
+    /* Google 地圖底圖 + 路線圖容器 */
     .map-wrap {
       position: relative; height: 215px; border-radius: 20px; overflow: hidden;
       box-shadow: var(--shadow); margin-bottom: 12px; border: 1px solid var(--border);
@@ -366,7 +366,7 @@
     <div id="loadSentinel" style="height:24px;"></div>
   </div>
 
-  <!-- 詳情頁：整條路線地圖與逐站實時到站 -->
+  <!-- 詳情頁：Google 地圖底圖路線圖與逐站實時到站 -->
   <div id="detailView" class="detail-view">
     <div class="detail-topbar">
       <button class="back-btn" onclick="closeDetail()">← 返回</button>
@@ -377,7 +377,7 @@
       <button class="icon-btn" title="切換對向路線" onclick="flipDirection()">⇄</button>
     </div>
 
-    <!-- 整條路線地圖（紅線 + 分站標記） -->
+    <!-- Google 地圖底圖 + 整條路線紅線 -->
     <div class="map-wrap">
       <div id="map"></div>
       <div class="map-controls">
@@ -394,7 +394,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v9.3 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v9.4 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -419,7 +419,7 @@
   let expandedStopIdx = 0;
   let countdown = 30;
   let map = null, routeLayer = null, markersLayer = null, satMode = false;
-  let streetTile = null, satTile = null;
+  let gmapStreetTile = null, gmapSatTile = null;
 
   const MTR_ROUTES = [
     ["506","屯門碼頭","兆麟"],["K12","大埔墟站","八號花園"],["K14","大埔超級城","大埔墟站"],
@@ -679,7 +679,7 @@
     renderedCount += slice.length;
   }
 
-  // ====== 7. 路線詳情、整條路線圖與實時到站 ======
+  // ====== 7. 路線詳情、Google 地圖底圖路線圖與實時到站 ======
   async function openRouteDetail(routeObj) {
     activeRoute = routeObj;
     expandedStopIdx = 0;
@@ -885,12 +885,12 @@
     if (map && s && s.lat && s.lng) map.setView([s.lat, s.lng], 16);
   }
 
-  // ====== 8. 整條路線地圖工具 ======
+  // ====== 8. Google 地圖底圖 + 路線紅線工具 ======
   function initMap() {
     if (map) { setTimeout(() => map.invalidateSize(), 100); return; }
     map = L.map("map", { zoomControl: false }).setView([userPos.lat, userPos.lng], 14);
-    streetTile = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
-    satTile = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 });
+    gmapStreetTile = L.tileLayer("https://mt1.google.com/vt/lyrs=m&hl=zh-HK&x={x}&y={y}&z={z}", { maxZoom: 20 }).addTo(map);
+    gmapSatTile = L.tileLayer("https://mt1.google.com/vt/lyrs=y&hl=zh-HK&x={x}&y={y}&z={z}", { maxZoom: 20 });
     routeLayer = L.layerGroup().addTo(map);
     markersLayer = L.layerGroup().addTo(map);
   }
@@ -901,7 +901,7 @@
     markersLayer.clearLayers();
     const latlngs = stops.filter(s => s.lat && s.lng).map(s => [s.lat, s.lng]);
     if (!latlngs.length) return;
-    L.polyline(latlngs, { color: "#e11d48", weight: 5, opacity: 0.88 }).addTo(routeLayer);
+    L.polyline(latlngs, { color: "#e11d48", weight: 5, opacity: 0.9 }).addTo(routeLayer);
     stops.forEach((s, i) => {
       if (!s.lat || !s.lng) return;
       L.circleMarker([s.lat, s.lng], {
@@ -919,8 +919,8 @@
   function toggleSatMap() {
     if (!map) return;
     satMode = !satMode;
-    if (satMode) { map.removeLayer(streetTile); satTile.addTo(map); }
-    else { map.removeLayer(satTile); streetTile.addTo(map); }
+    if (satMode) { map.removeLayer(gmapStreetTile); gmapSatTile.addTo(map); }
+    else { map.removeLayer(gmapSatTile); gmapStreetTile.addTo(map); }
   }
 
   function calcDistKm(lat1, lon1, lat2, lon2) {
