@@ -419,7 +419,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v10.1 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v10.2 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -468,7 +468,6 @@
     ["K76","天恆","天水圍站"],["K76S","濕地公園路","天水圍站"]
   ];
 
-  // 港鐵巴士分站中文名稱對照（涵蓋 K65 全線及常見分站代碼）
   const MTR_STOP_NAMES = {
     "K65-U010": "元朗站",
     "K65-U020": "元朗警署",
@@ -518,19 +517,26 @@
     "K65-D230": "元朗站"
   };
 
-  // 港鐵巴士沿途主要道路拐點（避免直線穿過空地／魚塘）
+  // 加密沿途道路轉彎點，減少跨區直線穿過屋苑／空地
   const MTR_ROUTE_WAYPOINTS = {
     "K65": [
-      [22.4457, 114.0352], // 元朗站
-      [22.4465, 114.0285], // 元朗警署 / 水邊圍
-      [22.4448, 114.0225], // 朗屏 / 屏山
-      [22.4462, 114.0135], // 坑尾村
-      [22.4483, 114.0046], // 天水圍站
-      [22.4555, 114.0038], // 天慈 / 嘉湖
-      [22.4665, 114.0018], // 天恆 / 濕地公園路
-      [22.4635, 113.9945], // 屏廈路 / 廈村
-      [22.4658, 113.9885], // 流浮山道
-      [22.4682, 113.9844]  // 流浮山
+      [22.4457, 114.0352],
+      [22.4472, 114.0315],
+      [22.4465, 114.0275],
+      [22.4452, 114.0235],
+      [22.4446, 114.0190],
+      [22.4458, 114.0140],
+      [22.4475, 114.0090],
+      [22.4483, 114.0046],
+      [22.4525, 114.0042],
+      [22.4565, 114.0036],
+      [22.4615, 114.0027],
+      [22.4665, 114.0018],
+      [22.4675, 113.9978],
+      [22.4642, 113.9942],
+      [22.4652, 113.9895],
+      [22.4670, 113.9865],
+      [22.4682, 113.9844]
     ],
     "K51": [
       [22.4119, 113.9829],
@@ -550,7 +556,6 @@
     ]
   };
 
-  // ====== 1. 香港巴士號碼自然順序比較器 ======
   function parseRouteKey(r) {
     const m = String(r).trim().toUpperCase().match(/^([A-Z]*)(\d+)([A-Z]*)$/);
     if (!m) return { hasPrefix: 1, prefix: r, num: 999999, suffix: "" };
@@ -573,7 +578,6 @@
     return a.co.localeCompare(b.co);
   }
 
-  // ====== 2. 港鐵巴士班次解析（過濾 1800 分鐘 / +6 小時哨兵值） ======
   function parseMtrBusEta(busObj, isFirstStop = false) {
     const now = Date.now();
     const rawSec = isFirstStop
@@ -622,7 +626,6 @@
     };
   }
 
-  // ====== 3. Google Maps 導航／行路／街景連結 ======
   function buildGmapLinks(stop) {
     const lat = Number(stop.lat);
     const lng = Number(stop.lng);
@@ -640,7 +643,6 @@
     };
   }
 
-  // ====== 4. 點對點搜尋邏輯 ======
   function expandKeywords(kw) {
     const clean = kw.trim().toUpperCase();
     if (!clean) return [];
@@ -711,7 +713,6 @@
     applyFilterAndRender(true);
   }
 
-  // ====== 5. 獨立容錯同步全港巴士路線 ======
   async function loadAllRoutes() {
     const mtrList = [];
     MTR_ROUTES.forEach(([r, o, d]) => {
@@ -790,7 +791,6 @@
       }).catch(() => {});
   }
 
-  // ====== 6. 列表篩選與渲染 ======
   function applyFilterAndRender(reset = true) {
     const q = document.getElementById("searchInput").value.trim().toUpperCase();
     const noticeEl = document.getElementById("p2pNotice");
@@ -874,7 +874,6 @@
     renderedCount += slice.length;
   }
 
-  // ====== 7. 路線詳情、地圖與實時到站 ======
   async function openRouteDetail(routeObj) {
     activeRoute = routeObj;
     expandedStopIdx = 0;
@@ -1099,7 +1098,6 @@
     if (map && s && s.lat && s.lng) map.setView([s.lat, s.lng], 16);
   }
 
-  // ====== 8. 地圖工具 ======
   function initMap() {
     if (map) { setTimeout(() => map.invalidateSize(), 100); return; }
     map = L.map("map", { zoomControl: false }).setView([userPos.lat, userPos.lng], 14);
