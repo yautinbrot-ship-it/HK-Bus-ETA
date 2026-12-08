@@ -1,4 +1,4 @@
-name: Build Pure Native Fullscreen App
+Name: Build Pure Native Fullscreen App
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
           import os, shutil, struct, subprocess, zlib
           ws = os.environ["GITHUB_WORKSPACE"]
           sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
-          ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 30
+          ver_code = int(os.environ.get("BUILD_NUMBER", "1")) + 35
           base = "/tmp/native-app"
           os.makedirs(f"{base}/app/src/main/java/com/yautin/hkbuseta_v2", exist_ok=True)
           os.makedirs(f"{base}/app/src/main/assets", exist_ok=True)
