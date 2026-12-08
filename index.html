@@ -112,9 +112,7 @@
       border: 1px solid var(--border); background: var(--card); color: var(--gmap);
       border-radius: 10px; width: 32px; height: 34px; font-weight: 900; cursor: pointer;
     }
-    .p2p-chips {
-      display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px;
-    }
+    .p2p-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
     .p2p-chip {
       border: 1px solid var(--border); background: var(--card); color: var(--text);
       border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
@@ -225,7 +223,7 @@
       cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
 
-    /* Google 地圖底圖 + 路線圖容器 */
+    /* 路線地圖容器 */
     .map-wrap {
       position: relative; height: 215px; border-radius: 20px; overflow: hidden;
       box-shadow: var(--shadow); margin-bottom: 12px; border: 1px solid var(--border);
@@ -393,7 +391,7 @@
     <div id="loadSentinel" style="height:24px;"></div>
   </div>
 
-  <!-- 詳情頁：Google 地圖底圖路線圖與逐站實時到站 -->
+  <!-- 詳情頁：路線地圖與逐站實時到站 -->
   <div id="detailView" class="detail-view">
     <div class="detail-topbar">
       <button class="back-btn" onclick="closeDetail()">← 返回</button>
@@ -404,7 +402,7 @@
       <button class="icon-btn" title="切換對向路線" onclick="flipDirection()">⇄</button>
     </div>
 
-    <!-- Google 地圖底圖 + 整條路線紅線 -->
+    <!-- 路線紅線 + 分站標記 -->
     <div class="map-wrap">
       <div id="map"></div>
       <div class="map-controls">
@@ -421,7 +419,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v9.6 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v10.0 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -470,7 +468,6 @@
     ["K76","天恆","天水圍站"],["K76S","濕地公園路","天水圍站"]
   ];
 
-  // 港鐵巴士分站中文名稱與香港陸地起終點座標對照
   const MTR_STOP_NAMES = {
     "K65-U010": "元朗站", "K65-U020": "元朗警署", "K65-U030": "水邊圍邨",
     "K65-U040": "朗屏邨", "K65-U050": "屏山", "K65-U060": "坑尾村",
@@ -478,14 +475,33 @@
     "K65-U100": "流浮山"
   };
 
-  const MTR_ROUTE_BOUNDS = {
-    "K65": { start: [22.4457, 114.0352], end: [22.4682, 113.9844] },
-    "K51": { start: [22.4119, 113.9829], end: [22.3627, 114.0189] },
-    "K76": { start: [22.4687, 114.0012], end: [22.4483, 114.0046] },
-    "506": { start: [22.3719, 113.9661], end: [22.3846, 113.9781] }
+  const MTR_ROUTE_WAYPOINTS = {
+    "K65": [
+      [22.4457, 114.0352],
+      [22.4448, 114.0225],
+      [22.4483, 114.0046],
+      [22.4565, 113.9945],
+      [22.4682, 113.9844]
+    ],
+    "K51": [
+      [22.4119, 113.9829],
+      [22.3920, 113.9760],
+      [22.3750, 113.9960],
+      [22.3627, 114.0189]
+    ],
+    "K76": [
+      [22.4687, 114.0012],
+      [22.4590, 114.0025],
+      [22.4483, 114.0046]
+    ],
+    "506": [
+      [22.3719, 113.9661],
+      [22.3780, 113.9715],
+      [22.3846, 113.9781]
+    ]
   };
 
-  // ====== 1. 嚴格香港巴士號碼自然順序比較器 ======
+  // ====== 1. 香港巴士號碼自然順序比較器 ======
   function parseRouteKey(r) {
     const m = String(r).trim().toUpperCase().match(/^([A-Z]*)(\d+)([A-Z]*)$/);
     if (!m) return { hasPrefix: 1, prefix: r, num: 999999, suffix: "" };
@@ -508,7 +524,7 @@
     return a.co.localeCompare(b.co);
   }
 
-  // ====== 2. 港鐵巴士班次解析（過濾 1800 分鐘 / 00:41 哨兵值） ======
+  // ====== 2. 港鐵巴士班次解析（過濾 1800 分鐘 / +6 小時哨兵值） ======
   function parseMtrBusEta(busObj, isFirstStop = false) {
     const now = Date.now();
     const rawSec = isFirstStop
@@ -646,7 +662,7 @@
     applyFilterAndRender(true);
   }
 
-  // ====== 5. 獨立容錯同步全港巴士路線與分站索引 ======
+  // ====== 5. 獨立容錯同步全港巴士路線 ======
   async function loadAllRoutes() {
     const mtrList = [];
     MTR_ROUTES.forEach(([r, o, d]) => {
@@ -725,7 +741,7 @@
       }).catch(() => {});
   }
 
-  // ====== 6. 列表篩選與點對點匹配 ======
+  // ====== 6. 列表篩選與渲染 ======
   function applyFilterAndRender(reset = true) {
     const q = document.getElementById("searchInput").value.trim().toUpperCase();
     const noticeEl = document.getElementById("p2pNotice");
@@ -809,7 +825,7 @@
     renderedCount += slice.length;
   }
 
-  // ====== 7. 路線詳情、Google 地圖底圖路線圖與實時到站 ======
+  // ====== 7. 路線詳情、地圖與實時到站 ======
   async function openRouteDetail(routeObj) {
     activeRoute = routeObj;
     expandedStopIdx = 0;
@@ -883,9 +899,12 @@
 
         const matchedStops = (mtrRes.busStop || []).filter(s => s.busStopId && s.busStopId.includes(`-${dir}`));
         const targetStops = matchedStops.length ? matchedStops : (mtrRes.busStop || []);
-        const bounds = MTR_ROUTE_BOUNDS[r.route] || { start: [22.4457, 114.0352], end: [22.4682, 113.9844] };
-        const startCoord = r.bound === "O" ? bounds.start : bounds.end;
-        const endCoord = r.bound === "O" ? bounds.end : bounds.start;
+        const rawPts = MTR_ROUTE_WAYPOINTS[r.route] || [
+          [22.4457, 114.0352],
+          [22.4565, 113.9945],
+          [22.4682, 113.9844]
+        ];
+        const pts = r.bound === "O" ? rawPts : [...rawPts].reverse();
         const total = Math.max(1, targetStops.length - 1);
 
         stops = targetStops.map((s, idx) => {
@@ -894,9 +913,13 @@
             .map(b => parseMtrBusEta(b, isFirst))
             .filter(Boolean)
             .slice(0, 3);
-          const ratio = idx / total;
-          const lat = startCoord[0] + (endCoord[0] - startCoord[0]) * ratio;
-          const lng = startCoord[1] + (endCoord[1] - startCoord[1]) * ratio;
+          const scaled = (idx / total) * (pts.length - 1);
+          const segIdx = Math.min(pts.length - 2, Math.floor(scaled));
+          const segRatio = scaled - segIdx;
+          const p1 = pts[segIdx];
+          const p2 = pts[segIdx + 1];
+          const lat = p1[0] + (p2[0] - p1[0]) * segRatio;
+          const lng = p1[1] + (p2[1] - p1[1]) * segRatio;
           return {
             seq: idx + 1,
             stopId: s.busStopId,
@@ -1026,7 +1049,7 @@
     if (map && s && s.lat && s.lng) map.setView([s.lat, s.lng], 16);
   }
 
-  // ====== 8. Google 地圖底圖 + 路線紅線工具 ======
+  // ====== 8. 地圖工具 ======
   function initMap() {
     if (map) { setTimeout(() => map.invalidateSize(), 100); return; }
     map = L.map("map", { zoomControl: false }).setView([userPos.lat, userPos.lng], 14);
