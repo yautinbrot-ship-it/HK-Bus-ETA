@@ -94,7 +94,7 @@
       cursor: pointer; display: none; align-items: center; justify-content: center;
     }
 
-    /* 點對點面板 */
+    /* 點對點面板（預設收起，撳掣先展開） */
     .p2p-panel {
       display: none; background: var(--subcard); border: 1.5px solid var(--border);
       border-radius: 16px; padding: 10px; margin-bottom: 10px;
@@ -342,25 +342,25 @@
           <input id="searchInput" type="text" placeholder="輸入路線號碼或目的地 (如 960 / K65)" oninput="onSearchInput()" />
           <button id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
         </div>
-        <button class="pill-btn active-mode" id="p2pToggleBtn" onclick="toggleP2pPanel()">🧭 點對點</button>
+        <button class="pill-btn" id="p2pToggleBtn" onclick="toggleP2pPanel()">🧭 點對點</button>
         <button class="pill-btn" id="sortModeBtn" onclick="toggleSortMode()">🔢 順序</button>
       </div>
 
-      <!-- 點對點起終點搜尋 -->
-      <div id="p2pPanel" class="p2p-panel open">
+      <!-- 點對點起終點搜尋（預設隱藏，點擊上方「🧭 點對點」才展開） -->
+      <div id="p2pPanel" class="p2p-panel">
         <div class="p2p-grid">
-          <input id="p2pOrigin" class="p2p-input" type="text" placeholder="起點 (如 欣田邨 / 屯門)" onkeydown="if(event.key==='Enter')runP2pSearch()" />
+          <input id="p2pOrigin" class="p2p-input" type="text" placeholder="起點 (如 元朗廣場 / 欣田邨)" onkeydown="if(event.key==='Enter')runP2pSearch()" />
           <button class="p2p-swap" title="交換起終點" onclick="swapP2p()">⇄</button>
-          <input id="p2pDest" class="p2p-input" type="text" placeholder="終點 (如 天平邨 / 上水)" onkeydown="if(event.key==='Enter')runP2pSearch()" />
+          <input id="p2pDest" class="p2p-input" type="text" placeholder="終點 (如 灣仔碼頭 / 天平邨)" onkeydown="if(event.key==='Enter')runP2pSearch()" />
         </div>
         <div class="p2p-chips">
+          <span class="p2p-chip" onclick="setP2pPreset('元朗廣場','灣仔碼頭')">元朗廣場 → 灣仔碼頭</span>
           <span class="p2p-chip" onclick="setP2pPreset('欣田邨','天平邨')">欣田邨 → 天平邨</span>
           <span class="p2p-chip" onclick="setP2pPreset('屯門','上水')">屯門 → 上水</span>
-          <span class="p2p-chip" onclick="setP2pPreset('元朗','灣仔')">元朗 → 灣仔</span>
-          <span class="p2p-chip" onclick="setP2pPreset('天水圍','流浮山')">天水圍 → 流浮山</span>
+          <span class="p2p-chip" onclick="setP2pPreset('荃灣','尖沙咀')">荃灣 → 尖沙咀</span>
         </div>
         <div class="p2p-actions">
-          <span id="p2pStatus" class="p2p-hint">支援總站、地區聯想及沿線分站配對</span>
+          <span id="p2pStatus" class="p2p-hint">全港適用：支援總站、地區地標及沿線分站</span>
           <div style="display:flex;gap:6px;">
             <button class="p2p-reset" onclick="resetP2p()">清除</button>
             <button class="p2p-go" onclick="runP2pSearch()">搵路線</button>
@@ -419,7 +419,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v10.4 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v10.5 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -447,14 +447,44 @@
   let map = null, routeLayer = null, markersLayer = null, satMode = false;
   let gmapStreetTile = null, gmapSatTile = null;
 
+  // 全港18區與常見商場／地標／屋邨同義聯想庫（確保點對點全港適用）
   const AREA_ALIASES = {
-    "欣田": ["欣田", "菁田", "和田", "屯門"],
-    "菁田": ["菁田", "欣田", "和田", "屯門"],
-    "和田": ["和田", "欣田", "菁田", "屯門"],
-    "屯門": ["屯門", "欣田", "菁田", "和田", "兆康", "良景", "置樂", "蝴蝶"],
-    "天平": ["天平", "上水", "粉嶺", "北區"],
-    "上水": ["上水", "天平", "粉嶺", "北區"],
-    "粉嶺": ["粉嶺", "上水", "天平", "皇后山", "北區"]
+    "元朗": ["元朗", "元朗廣場", "形點", "YOHO", "朗屏", "屏山", "水邊圍", "大棠", "錦上路", "洪水橋"],
+    "元朗廣場": ["元朗廣場", "元朗", "形點", "朗屏", "水邊圍", "擊壤路", "喜利徑", "同樂街"],
+    "形點": ["形點", "元朗", "元朗站", "元朗廣場"],
+    "屯門": ["屯門", "欣田", "菁田", "和田", "兆康", "良景", "置樂", "蝴蝶", "建生", "大興", "友愛", "安定", "屯門市中心", "屯門碼頭", "寶田", "山景", "三聖", "黃金海岸", "大欖"],
+    "欣田": ["欣田", "菁田", "和田", "兆康", "屯門"],
+    "菁田": ["菁田", "欣田", "和田", "兆康", "屯門"],
+    "和田": ["和田", "欣田", "菁田", "兆康", "屯門"],
+    "天水圍": ["天水圍", "天恆", "天逸", "天富", "天瑞", "天耀", "天慈", "天盛", "嘉湖", "濕地公園", "流浮山", "屏山"],
+    "流浮山": ["流浮山", "天水圍", "廈村", "深灣路"],
+    "荃灣": ["荃灣", "如心廣場", "荃灣西", "愉景新城", "綠楊", "福來邨", "梨木樹", "象山", "石圍角", "深井", "青龍頭"],
+    "葵青": ["葵芳", "葵興", "葵涌", "青衣", "長安", "長亨", "長康", "美景", "荔景"],
+    "葵芳": ["葵芳", "葵興", "葵涌", "新都會", "青衣"],
+    "青衣": ["青衣", "長安", "長亨", "長康", "青衣站", "葵芳"],
+    "上水": ["上水", "天平", "彩園", "清河", "粉嶺", "北區", "聯和墟"],
+    "天平": ["天平", "上水", "彩園", "粉嶺", "北區"],
+    "粉嶺": ["粉嶺", "上水", "天平", "聯和墟", "華明", "皇后山", "北區"],
+    "大埔": ["大埔", "大埔墟", "太和", "富善", "廣福", "大埔中心", "運頭塘", "白石角", "科學園"],
+    "沙田": ["沙田", "大圍", "火炭", "禾輋", "瀝源", "沙田市中心", "第一城", "石門", "馬鞍山", "烏溪沙", "耀安", "恆安"],
+    "馬鞍山": ["馬鞍山", "烏溪沙", "耀安", "恆安", "錦英", "沙田"],
+    "將軍澳": ["將軍澳", "寶琳", "坑口", "調景嶺", "尚德", "康城", "日出康城", "清水灣", "西貢"],
+    "西貢": ["西貢", "將軍澳", "坑口", "彩虹"],
+    "觀塘": ["觀塘", "牛頭角", "九龍灣", "藍田", "油塘", "秀茂坪", "順天", "順利", "彩雲", "彩虹", "坪石", "創紀之城", "apm"],
+    "黃大仙": ["黃大仙", "鑽石山", "慈雲山", "樂富", "竹園", "新蒲崗", "啟德", "九龍城"],
+    "九龍城": ["九龍城", "土瓜灣", "紅磡", "黃埔", "何文田", "啟德", "愛民"],
+    "油尖旺": ["旺角", "油麻地", "佐敦", "尖沙咀", "太子", "大角咀", "奧運", "柯士甸", "西九龍", "朗豪坊", "海港城", "尖東"],
+    "旺角": ["旺角", "太子", "油麻地", "大角咀", "奧運", "朗豪坊", "亞皆老街", "彌敦道"],
+    "尖沙咀": ["尖沙咀", "尖東", "佐敦", "柯士甸", "西九龍", "海港城", "天星碼頭", "麼地道"],
+    "深水埗": ["深水埗", "長沙灣", "荔枝角", "美孚", "石硤尾", "南昌", "蘇屋", "海麗"],
+    "灣仔": ["灣仔", "灣仔碼頭", "會展", "會展站", "軒尼詩道", "告士打道", "菲林明道", "杜老誌道", "盧押道", "銅鑼灣", "跑馬地", "天后"],
+    "灣仔碼頭": ["灣仔碼頭", "會展", "會展站", "灣仔", "菲林明道", "告士打道", "杜老誌道", "盧押道"],
+    "銅鑼灣": ["銅鑼灣", "天后", "維園", "崇光", "時代廣場", "灣仔", "跑馬地", "大坑"],
+    "中環": ["中環", "金鐘", "上環", "港澳碼頭", "交易廣場", "中環碼頭", "天星碼頭", "皇后像廣場", "畢打街", "德輔道中", "干諾道中", "西環", "堅尼地城"],
+    "金鐘": ["金鐘", "中環", "灣仔", "太古廣場", "政府總部"],
+    "東區": ["北角", "鰂魚涌", "太古", "西灣河", "筲箕灣", "柴灣", "小西灣", "杏花邨", "炮台山"],
+    "南區": ["香港仔", "鴨脷洲", "海怡半島", "黃竹坑", "海洋公園", "赤柱", "淺水灣", "薄扶林", "華富", "置富"],
+    "大嶼山": ["東涌", "機場", "港珠澳大橋", "梅窩", "大澳", "昂坪", "迪士尼", "愉景灣"]
   };
 
   const MTR_ROUTES = [
@@ -468,7 +498,6 @@
     ["K76","天恆","天水圍站"],["K76S","濕地公園路","天水圍站"]
   ];
 
-  // 港鐵巴士分站中文名稱對照（涵蓋 506 及 K65 全線）
   const MTR_STOP_NAMES = {
     "506-U010": "屯門碼頭", "506-U020": "美樂花園", "506-U030": "蝴蝶站",
     "506-U040": "屯門車廠", "506-U050": "散石灣", "506-U060": "青山村",
@@ -525,8 +554,7 @@
     ]
   };
 
-  // ====== 1. 巴士公司優先分組 + 路線號碼自然順序比較器 ======
-  // 先按九巴/龍運(1) -> 城巴(2) -> 港鐵巴(3) -> 嶼巴(4) 分組，避免同一號碼各間公司撈亂
+  // ====== 1. 路線號碼自然順序 + 同號碼內按公司（九巴 -> 城巴 -> 港鐵巴 -> 嶼巴）成對排列 ======
   const CO_ORDER = { KMB: 1, CTB: 2, MTR: 3, NLB: 4 };
 
   function parseRouteKey(r) {
@@ -541,16 +569,18 @@
   }
 
   function compareHkRoutes(a, b) {
-    const ca = CO_ORDER[a.co] || 9;
-    const cb = CO_ORDER[b.co] || 9;
-    if (ca !== cb) return ca - cb;
-
     const ka = parseRouteKey(a.route);
     const kb = parseRouteKey(b.route);
     if (ka.hasPrefix !== kb.hasPrefix) return ka.hasPrefix - kb.hasPrefix;
     if (ka.prefix !== kb.prefix) return ka.prefix.localeCompare(kb.prefix);
     if (ka.num !== kb.num) return ka.num - kb.num;
     if (ka.suffix !== kb.suffix) return ka.suffix.localeCompare(kb.suffix);
+
+    // 同一號碼（例如 1 號），先排九巴(往返)，再排城巴(往返)，再排港鐵巴、嶼巴
+    const ca = CO_ORDER[a.co] || 9;
+    const cb = CO_ORDER[b.co] || 9;
+    if (ca !== cb) return ca - cb;
+
     if (a.bound !== b.bound) return a.bound === "O" ? -1 : 1;
     return 0;
   }
@@ -603,38 +633,35 @@
     };
   }
 
-  // ====== 2. 跳出原生 Google Maps App（按返回鍵可正常返到巴士 App） ======
   function openExternalMap(mode, stop) {
     const lat = Number(stop.lat);
     const lng = Number(stop.lng);
     const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
     const label = encodeURIComponent(`${stop.name} 巴士站`);
 
-    // 優先用 Android 原生 geo: / google.navigation: / google.streetview: 協定
-    // MainActivity.java 遇到非 http/https 會自動交畀系統 Google Maps App 開啟，返回鍵會即刻返返嚟本 App
     let targetUri = "";
     if (mode === "walk") {
-      targetUri = hasCoords
-        ? `google.navigation:q=${lat},${lng}&mode=w`
-        : `geo:0,0?q=${label}`;
+      targetUri = hasCoords ? `google.navigation:q=${lat},${lng}&mode=w` : `geo:0,0?q=${label}`;
     } else if (mode === "nav") {
-      targetUri = hasCoords
-        ? `google.navigation:q=${lat},${lng}&mode=d`
-        : `geo:0,0?q=${label}`;
+      targetUri = hasCoords ? `google.navigation:q=${lat},${lng}&mode=d` : `geo:0,0?q=${label}`;
     } else {
-      targetUri = hasCoords
-        ? `google.streetview:cbll=${lat},${lng}`
-        : `geo:0,0?q=${label}`;
+      targetUri = hasCoords ? `google.streetview:cbll=${lat},${lng}` : `geo:0,0?q=${label}`;
     }
     window.location.href = targetUri;
   }
 
+  // ====== 2. 全港通用點對點智能聯想匹配 ======
   function expandKeywords(kw) {
     const clean = kw.trim().toUpperCase();
     if (!clean) return [];
     const set = new Set([clean]);
+    // 去掉常見後綴（站、總站、碼頭、廣場、邨、苑）增加命中率
+    const stripped = clean.replace(/(巴士總站|總站|碼頭|廣場|地鐵站|港鐵站|站|邨|苑)$/g, "");
+    if (stripped.length >= 2) set.add(stripped);
+
     Object.keys(AREA_ALIASES).forEach(key => {
-      if (clean.includes(key) || key.includes(clean)) {
+      const kUp = key.toUpperCase();
+      if (clean.includes(kUp) || kUp.includes(clean) || (stripped.length >= 2 && (stripped.includes(kUp) || kUp.includes(stripped)))) {
         AREA_ALIASES[key].forEach(alias => set.add(alias.toUpperCase()));
       }
     });
@@ -642,19 +669,22 @@
   }
 
   function matchRouteByKeywords(item, kw) {
-    if (!kw) return { ok: true, reason: "" };
+    if (!kw) return { ok: true, score: 0, reason: "" };
     const terms = expandKeywords(kw);
-    const stopsText = routeStopNamesMap.get(`${item.co}_${item.route}_${item.bound}`) || "";
+    const origUp = item.orig.toUpperCase();
+    const destUp = item.dest.toUpperCase();
+    const stopsText = (routeStopNamesMap.get(`${item.co}_${item.route}_${item.bound}`) || "").toUpperCase();
 
     for (const t of terms) {
-      if (item.orig.toUpperCase().includes(t) || item.dest.toUpperCase().includes(t)) {
-        return { ok: true, reason: t === kw ? "總站直達" : `經「${t}」總站` };
+      if (origUp.includes(t) || destUp.includes(t)) {
+        const direct = (t === kw);
+        return { ok: true, score: direct ? 3 : 2, reason: direct ? "總站直達" : `同區「${t}」` };
       }
-      if (stopsText && stopsText.toUpperCase().includes(t)) {
-        return { ok: true, reason: `途經「${t}」分站` };
+      if (stopsText && stopsText.includes(t)) {
+        return { ok: true, score: 2, reason: `途經「${t}」` };
       }
     }
-    return { ok: false, reason: "" };
+    return { ok: false, score: 0, reason: "" };
   }
 
   function toggleP2pPanel() {
@@ -695,7 +725,7 @@
     p2pActive = false;
     document.getElementById("p2pToggleBtn").classList.remove("active-mode");
     document.getElementById("p2pNotice").style.display = "none";
-    document.getElementById("p2pStatus").textContent = "支援總站、地區聯想及沿線分站配對";
+    document.getElementById("p2pStatus").textContent = "全港適用：支援總站、地區地標及沿線分站";
     applyFilterAndRender(true);
   }
 
@@ -730,16 +760,17 @@
         return list;
       }),
       fetch("https://rt.data.gov.hk/v2/transport/nlb/route.php?action=list").then(r => r.json()).then(res => {
-        return (res.routes || []).map(x => {
+        const list = [];
+        (res.routes || []).forEach(x => {
           const parts = String(x.routeName_c || "").split(">");
-          return {
+          const orig = (parts[0] || "").trim();
+          const dest = (parts[1] || parts[0] || "").trim();
+          list.push({
             co: "NLB", coName: "嶼巴", route: x.routeNo, bound: "O",
-            nlbId: x.routeId,
-            orig: (parts[0] || "").trim(),
-            dest: (parts[1] || parts[0] || "").trim(),
-            fare: ""
-          };
+            nlbId: x.routeId, orig, dest, fare: ""
+          });
         });
+        return list;
       })
     ];
 
@@ -755,6 +786,7 @@
     document.getElementById("syncCountText").textContent = `已同步 ${allRoutes.length} 條全港實時路線`;
     applyFilterAndRender(true);
 
+    // 背景同步九巴分站索引供點對點使用
     fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop")
       .then(r => r.json())
       .then(res => {
@@ -792,24 +824,31 @@
         const mOrig = matchRouteByKeywords(item, p2pOriginVal);
         const mDest = matchRouteByKeywords(item, p2pDestVal);
         if (mOrig.ok && mDest.ok) {
-          exactMatches.push({ ...item, matchTag: `${mOrig.reason} → ${mDest.reason}` });
+          exactMatches.push({
+            ...item,
+            matchScore: mOrig.score + mDest.score,
+            matchTag: `${mOrig.reason} → ${mDest.reason}`
+          });
         } else if ((p2pOriginVal && mOrig.ok) || (p2pDestVal && mDest.ok)) {
           const hitReason = p2pOriginVal && mOrig.ok ? mOrig.reason : mDest.reason;
-          partialMatches.push({ ...item, matchTag: `相關／轉乘參考（${hitReason}）` });
+          partialMatches.push({
+            ...item,
+            matchTag: `同區／轉乘參考（${hitReason}）`
+          });
         }
       });
 
       if (exactMatches.length > 0) {
-        filteredRoutes = exactMatches;
-        document.getElementById("p2pStatus").textContent = `找到 ${exactMatches.length} 條相關路線`;
+        filteredRoutes = exactMatches.sort((a, b) => (b.matchScore - a.matchScore) || compareHkRoutes(a, b));
+        document.getElementById("p2pStatus").textContent = `找到 ${exactMatches.length} 條直達／同區覆蓋路線`;
       } else if (partialMatches.length > 0) {
-        filteredRoutes = partialMatches.slice(0, 40);
-        document.getElementById("p2pStatus").textContent = `暫無單一直達線，顯示 ${filteredRoutes.length} 條相關／轉乘路線`;
+        filteredRoutes = partialMatches.slice(0, 50);
+        document.getElementById("p2pStatus").textContent = `暫無單一線直達，列出 ${filteredRoutes.length} 條轉乘參考路線`;
         noticeEl.style.display = "block";
-        noticeEl.textContent = `「${p2pOriginVal || "起點"} → ${p2pDestVal || "終點"}」暫無單一線直接覆蓋兩端，以下列出同區／途經相關路線供轉乘參考。`;
+        noticeEl.textContent = `「${p2pOriginVal || "起點"} → ${p2pDestVal || "終點"}」需轉乘，以下列出覆蓋起點或終點嘅相關路線供參考。`;
       } else {
         filteredRoutes = [];
-        document.getElementById("p2pStatus").textContent = "已篩選 0 條相關路線";
+        document.getElementById("p2pStatus").textContent = "未搵到相符地區或路線";
       }
     } else {
       filteredRoutes = baseList.filter(item => {
@@ -818,10 +857,9 @@
                item.orig.toUpperCase().includes(q) ||
                item.dest.toUpperCase().includes(q);
       });
-    }
-
-    if (sortMode === "ORDER") {
-      filteredRoutes.sort(compareHkRoutes);
+      if (sortMode === "ORDER") {
+        filteredRoutes.sort(compareHkRoutes);
+      }
     }
 
     if (reset) {
