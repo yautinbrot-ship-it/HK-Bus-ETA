@@ -45,6 +45,84 @@
     }
     .container { max-width: 520px; margin: 0 auto; }
 
+    /* 首次開啟使用條款及私隱聲明彈窗 */
+    .terms-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .terms-backdrop.show { display: flex; }
+    .terms-modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .terms-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .terms-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .terms-title {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .terms-body {
+      max-height: 52vh;
+      overflow-y: auto;
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 13px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .terms-body p { margin: 0 0 10px; }
+    .terms-body p:last-child { margin-bottom: 0; }
+    .terms-accept-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+    }
+    .terms-accept-btn:active { transform: scale(0.985); }
+
     /* 頂部標題卡片 */
     .header-card {
       background: var(--card); border-radius: 22px; padding: 14px 14px;
@@ -463,9 +541,35 @@
     }
     .ver-text { color: #0284c7; }
     .disclaimer { font-size: 11px; line-height: 1.45; text-align: center; }
+    .terms-link {
+      display: inline-block;
+      margin-top: 6px;
+      color: var(--gmap);
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
+
+<!-- 首次開啟使用條款與私隱聲明彈窗 -->
+<div id="termsBackdrop" class="terms-backdrop">
+  <div class="terms-modal">
+    <div class="terms-header">
+      <div class="terms-icon">📜</div>
+      <div class="terms-title" id="termsTitle">使用條款及私隱聲明</div>
+    </div>
+    <div class="terms-body" id="termsBody">
+      <p>歡迎使用「全香港巴士實時 ETA」。在開始使用本應用程式前，請細閱以下條款：</p>
+      <p>1. <strong>非官方個人開發應用：</strong>本程式並非九巴、龍運、城巴、港鐵巴士、新大嶼山巴士或香港特別行政區政府之官方應用程式。</p>
+      <p>2. <strong>實時數據來源：</strong>所有巴士路線、分站座標及預計到站時間（ETA）均透過香港政府「資料一線通」（DATA.GOV.HK）公開 API 即時讀取，數據受網絡狀況及營運商系統更新影響，僅供出行參考，請預留充足候車時間。</p>
+      <p>3. <strong>定位與私隱保障：</strong>GPS 定位權限僅用於在你的裝置本地計算最近巴士站距離及導航跳轉，本程式絕不會將你的位置或個人資料上傳、記錄或分享至任何第三方伺服器。</p>
+    </div>
+    <button id="termsAcceptBtn" class="terms-accept-btn" onclick="acceptTerms()">同意並繼續使用</button>
+  </div>
+</div>
+
 <div class="container">
   <!-- 頂部標題卡片 -->
   <div class="header-card">
@@ -558,21 +662,55 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v11.2 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v11.3 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
-    <div class="disclaimer" id="disclaimerText">
-      非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
+    <div class="disclaimer">
+      <span id="disclaimerText">非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。</span><br/>
+      <span id="termsLinkText" class="terms-link" onclick="openTermsModal()">📜 使用條款及私隱聲明</span>
     </div>
   </div>
 </div>
 
 <script>
+  // ====== 0. 首次開啟條款控制 ======
+  const TERMS_STORAGE_KEY = "hkbus_eta_terms_accepted_v1";
+
+  function initTermsCheck() {
+    try {
+      if (!localStorage.getItem(TERMS_STORAGE_KEY)) {
+        document.getElementById("termsBackdrop").classList.add("show");
+      }
+    } catch (e) {
+      document.getElementById("termsBackdrop").classList.add("show");
+    }
+  }
+
+  function acceptTerms() {
+    try {
+      localStorage.setItem(TERMS_STORAGE_KEY, "1");
+    } catch (e) {}
+    document.getElementById("termsBackdrop").classList.remove("show");
+  }
+
+  function openTermsModal() {
+    document.getElementById("termsBackdrop").classList.add("show");
+  }
+
   // ====== 1. 多語言字典與雙語／三語站名引擎（繁體 tc / 簡體 sc / 英文 en） ======
   let currentLang = "tc";
 
   const I18N = {
     tc: {
       nextBtn: "简",
+      termsTitle: "使用條款及私隱聲明",
+      termsHtml: `
+        <p>歡迎使用「全香港巴士實時 ETA」。在開始使用本應用程式前，請細閱以下條款：</p>
+        <p>1. <strong>非官方個人開發應用：</strong>本程式並非九巴、龍運、城巴、港鐵巴士、新大嶼山巴士或香港特別行政區政府之官方應用程式。</p>
+        <p>2. <strong>實時數據來源：</strong>所有巴士路線、分站座標及預計到站時間（ETA）均透過香港政府「資料一線通」（DATA.GOV.HK）公開 API 即時讀取，數據受網絡狀況及營運商系統更新影響，僅供出行參考，請預留充足候車時間。</p>
+        <p>3. <strong>定位與私隱保障：</strong>GPS 定位權限僅用於在你的裝置本地計算最近巴士站距離及導航跳轉，本程式絕不會將你的位置或個人資料上傳、記錄或分享至任何第三方伺服器。</p>
+      `,
+      termsAccept: "同意並繼續使用",
+      termsLink: "📜 使用條款及私隱聲明",
       appTitle: "全香港巴士實時 ETA",
       gpsDefault: "● 點擊開啟實時定位",
       gpsLocked: "● 已鎖定你嘅實時位置",
@@ -636,6 +774,15 @@
     },
     sc: {
       nextBtn: "EN",
+      termsTitle: "使用条款及隐私声明",
+      termsHtml: `
+        <p>欢迎使用“全香港巴士实时 ETA”。在开始使用本应用程序前，请细阅以下条款：</p>
+        <p>1. <strong>非官方个人开发应用：</strong>本程序并非九巴、龙运、城巴、港铁巴士、新大屿山巴士或香港特别行政区政府之官方应用程序。</p>
+        <p>2. <strong>实时数据来源：</strong>所有巴士路线、分站坐标及预计到站时间（ETA）均通过香港政府“资料一线通”（DATA.GOV.HK）公开 API 即时读取，数据受网络状况及运营商系统更新影响，仅供参考，请预留充足候车时间。</p>
+        <p>3. <strong>定位与隐私保障：</strong>GPS 定位权限仅用于在你的设备本地计算最近巴士站距离及导航跳转，本程序绝不会将你的位置或个人资料上传、记录或分享至任何第三方服务器。</p>
+      `,
+      termsAccept: "同意并继续使用",
+      termsLink: "📜 使用条款及隐私声明",
       appTitle: "全香港巴士实时 ETA",
       gpsDefault: "● 点击开启实时定位",
       gpsLocked: "● 已锁定你的实时位置",
@@ -699,6 +846,15 @@
     },
     en: {
       nextBtn: "繁",
+      termsTitle: "Terms of Use & Privacy Statement",
+      termsHtml: `
+        <p>Welcome to <strong>HK Bus Live ETA</strong>. Please review the following terms before using this app:</p>
+        <p>1. <strong>Unofficial Personal App:</strong> This is an independent application and is not affiliated with KMB, LWB, Citybus, MTR Bus, NLB, or the HKSAR Government.</p>
+        <p>2. <strong>Open Data Source:</strong> Bus routes, stop locations, and real-time ETAs are retrieved directly from HKSAR DATA.GOV.HK open APIs. Data accuracy depends on operator feeds and network conditions and is for reference only.</p>
+        <p>3. <strong>Location Privacy:</strong> GPS location is processed strictly on your device to calculate nearby bus stops and launch map navigation. Your location or personal data is never uploaded or stored on any server.</p>
+      `,
+      termsAccept: "Agree & Continue",
+      termsLink: "📜 Terms of Use & Privacy",
       appTitle: "HK Bus Live ETA",
       gpsDefault: "● Tap to enable GPS",
       gpsLocked: "● Live GPS locked",
@@ -818,6 +974,10 @@
 
   function applyLangUI() {
     document.getElementById("langBtn").textContent = `🌐 ${tr("nextBtn")}`;
+    document.getElementById("termsTitle").textContent = tr("termsTitle");
+    document.getElementById("termsBody").innerHTML = tr("termsHtml");
+    document.getElementById("termsAcceptBtn").textContent = tr("termsAccept");
+    document.getElementById("termsLinkText").textContent = tr("termsLink");
     document.getElementById("appTitle").textContent = tr("appTitle");
     const gpsEl = document.getElementById("gpsStatus");
     gpsEl.textContent = userPos.locked ? tr("gpsLocked") : tr("gpsDefault");
@@ -874,7 +1034,6 @@
   let kmbStopsMap = new Map();
   let ctbStopsMap = new Map();
   let kmbRouteStopsByStop = new Map();
-  let ctbRouteStopsByStop = new Map();
   let routeStopNamesMap = new Map();
   let activeRoute = null;
   let activeStops = [];
@@ -1092,7 +1251,11 @@
     return String(a.variantNote_tc || "").localeCompare(String(b.variantNote_tc || ""));
   }
 
-  // ====== 2. 合併同一路線號碼＋方向嘅聯營線（如 103 同時有九巴同城巴） ======
+  // ====== 2. 嚴格按「路線號碼＋方向＋起終點吻合」合併聯營線（如 103 合併，但九巴 1 號與城巴 1 號保持獨立） ======
+  function normPlaceKey(str) {
+    return String(str || "").replace(/[（()）\s\-·]/g, "").slice(0, 3);
+  }
+
   function mergeJointRoutes(rawList) {
     const grouped = new Map();
     rawList.forEach(item => {
@@ -1100,7 +1263,11 @@
         grouped.set(`${item.co}_${item.route}_${item.bound}_${item.serviceType || "1"}_${item.nlbId || ""}`, item);
         return;
       }
-      const key = `JOINT_${item.route}_${item.bound}_${item.serviceType || "1"}`;
+      // 城巴 API 的 O/I 方向有時與九巴相反，改以「路線號碼 + 起終點首三字」配對真正的聯營路線（如 103、101、968）
+      const oKey = normPlaceKey(item.orig_tc);
+      const dKey = normPlaceKey(item.dest_tc);
+      const key = `JOINT_${item.route}_${item.serviceType || "1"}_${oKey}_${dKey}`;
+
       if (!grouped.has(key)) {
         grouped.set(key, {
           ...item,
@@ -1115,8 +1282,14 @@
           existing.jointCos.push(item.co);
         }
         existing.isJoint = existing.jointCos.length > 1;
-        if (item.co === "KMB") existing.kmbRouteObj = item;
-        if (item.co === "CTB") existing.ctbRouteObj = item;
+        if (item.co === "KMB") {
+          existing.kmbRouteObj = item;
+          existing.co = "KMB";
+          existing.bound = item.bound;
+        }
+        if (item.co === "CTB") {
+          existing.ctbRouteObj = item;
+        }
       }
     });
     return Array.from(grouped.values());
@@ -1382,7 +1555,6 @@
     document.getElementById("syncCountText").textContent = `${tr("syncedPrefix")} ${allRoutes.length} ${tr("syncedSuffix")}`;
     applyFilterAndRender(true);
 
-    // 同步九巴站點及路線-分站索引
     fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop")
       .then(r => r.json())
       .then(res => {
@@ -1530,7 +1702,7 @@
     renderedCount += slice.length;
   }
 
-  // ====== 3. 附近路線查詢（擴大半徑 + 同時支援附近九巴／城巴／沿線站點） ======
+  // ====== 3. 附近路線查詢 ======
   async function toggleNearbyRoutes(idx, event) {
     if (event) event.stopPropagation();
     if (nearbyPanelStopIdx === idx) {
@@ -1550,10 +1722,8 @@
 
     const originLat = baseStop.lat;
     const originLng = baseStop.lng;
-
     const candidates = [];
 
-    // 1. 同一條路線附近 1.5 公里內其他站
     activeStops.forEach((s, i) => {
       if (i === idx || !s.lat || !s.lng) return;
       const d = calcDistKm(originLat, originLng, s.lat, s.lng);
@@ -1566,13 +1736,11 @@
           name_en: s.name_en,
           lat: s.lat,
           lng: s.lng,
-          distKm: d,
-          isCurrentRouteStop: true
+          distKm: d
         });
       }
     });
 
-    // 2. 九巴全港站點中 1.2 公里內最近站
     kmbStopsMap.forEach((s, stopId) => {
       if (!s.lat || !s.lng) return;
       if (candidates.some(c => c.stopId === stopId)) return;
@@ -1586,8 +1754,7 @@
           name_en: s.name_en || s.name_tc,
           lat: s.lat,
           lng: s.lng,
-          distKm: d,
-          isCurrentRouteStop: false
+          distKm: d
         });
       }
     });
@@ -1615,8 +1782,7 @@
 
           routeItems.push({
             co: "KMB",
-            coCls: "co-kmb",
-            coLabel: coDisplayName("KMB", routeObj ? routeObj.isLwb : false, false),
+            coCls: (routeObj && routeObj.isJoint) ? "co-joint" : "co-kmb",
             route: rt.route,
             bound: rt.bound,
             serviceType: rt.serviceType,
@@ -1625,7 +1791,6 @@
           });
         }
       } else if (st.co === "CTB" && st.stopId) {
-        // 城巴站點直接查該站 ETA 列出附近路線
         try {
           const etaRes = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${st.stopId}`).then(x => x.json());
           const seenRt = new Set();
@@ -1639,8 +1804,7 @@
             );
             routeItems.push({
               co: "CTB",
-              coCls: "co-ctb",
-              coLabel: coDisplayName("CTB", false, false),
+              coCls: (routeObj && routeObj.isJoint) ? "co-joint" : "co-ctb",
               route: row.route,
               bound: row.dir,
               serviceType: "1",
@@ -1651,12 +1815,10 @@
         } catch (e) {}
       }
 
-      // 若該站未有其他路線，亦顯示目前路線作參考
       if (routeItems.length === 0 && activeRoute) {
         routeItems.push({
           co: activeRoute.co,
           coCls: activeRoute.isJoint ? "co-joint" : (activeRoute.co === "KMB" ? "co-kmb" : "co-ctb"),
-          coLabel: coDisplayName(activeRoute.co, activeRoute.isLwb, activeRoute.isJoint),
           route: activeRoute.route,
           bound: activeRoute.bound,
           serviceType: activeRoute.serviceType || "1",
@@ -1752,9 +1914,10 @@
       return;
     }
     const opposite = allRoutes.find(x =>
+      x.co === activeRoute.co &&
       x.route === activeRoute.route &&
       (x.serviceType || "1") === (activeRoute.serviceType || "1") &&
-      x.bound !== activeRoute.bound
+      x.orig_tc !== activeRoute.orig_tc
     );
     if (opposite) openRouteDetail(opposite, false);
   }
@@ -2207,6 +2370,7 @@
     if (entries[0].isIntersecting) renderMoreRoutes();
   }).observe(document.getElementById("loadSentinel"));
 
+  initTermsCheck();
   renderQuickAndPresets();
   requestGPS();
   loadAllRoutes();
