@@ -66,8 +66,8 @@
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .pill-btn {
       border: 1px solid var(--border); background: var(--subcard); color: var(--text);
-      border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+      border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
     }
     .pill-btn.active-mode {
       background: var(--gmap); color: #fff; border-color: var(--gmap);
@@ -78,9 +78,9 @@
       background: var(--card); border-radius: 22px; padding: 12px 14px;
       box-shadow: var(--shadow); margin-bottom: 10px;
     }
-    .search-row { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .search-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
     .search-box {
-      flex: 1; min-width: 170px; display: flex; align-items: center; gap: 8px;
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
       background: var(--subcard); border: 1.5px solid var(--border);
       border-radius: 14px; padding: 9px 12px;
     }
@@ -216,7 +216,7 @@
       font-size: 15px; font-weight: 900; color: var(--accent);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .detail-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .detail-sub { font-size: 12px; color: var(--muted); margin-top: 2px; cursor: pointer; }
     .icon-btn {
       border: 1px solid var(--border); background: var(--subcard); color: #16a34a;
       border-radius: 12px; width: 36px; height: 36px; font-size: 16px; font-weight: 900;
@@ -244,6 +244,7 @@
     .stop-card {
       background: var(--card); border-radius: 20px; padding: 12px 14px;
       box-shadow: var(--shadow); border: 1.5px solid var(--border);
+      scroll-margin-top: 90px;
     }
     .stop-card.expanded { border-color: var(--accent); }
     .stop-header {
@@ -333,17 +334,16 @@
     </div>
   </div>
 
-  <!-- 主頁：路線搜尋、點對點與順序列表 -->
+  <!-- 主頁：路線搜尋、點對點與嚴格順序列表 -->
   <div id="homeView">
     <div class="search-card">
       <div class="search-row">
         <div class="search-box">
           <span>🔍</span>
-          <input id="searchInput" type="text" placeholder="輸入路線號碼或目的地 (如 960 / K65)" oninput="onSearchInput()" />
+          <input id="searchInput" type="text" placeholder="輸入路線號碼或目的地 (如 53 / 960)" oninput="onSearchInput()" />
           <button id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
         </div>
         <button class="pill-btn" id="p2pToggleBtn" onclick="toggleP2pPanel()">🧭 點對點</button>
-        <button class="pill-btn" id="sortModeBtn" onclick="toggleSortMode()">🔢 順序</button>
       </div>
 
       <!-- 點對點起終點搜尋（預設隱藏，點擊上方「🧭 點對點」才展開） -->
@@ -379,10 +379,10 @@
 
     <div class="quick-bar">
       <span style="color:var(--muted);font-weight:700;white-space:nowrap;">⚡ 快選：</span>
+      <span class="quick-chip" onclick="quickSearch('53')">53 荃灣/元朗</span>
       <span class="quick-chip" onclick="quickSearch('960')">960 灣仔會展</span>
       <span class="quick-chip" onclick="quickSearch('K65')">K65 流浮山</span>
       <span class="quick-chip" onclick="quickSearch('67M')">67M 葵芳</span>
-      <span class="quick-chip" onclick="quickSearch('53')">53 荃灣</span>
       <span class="quick-chip" onclick="quickSearch('962X')">962X 銅鑼灣</span>
     </div>
 
@@ -394,8 +394,8 @@
   <!-- 詳情頁：路線地圖與逐站實時到站 -->
   <div id="detailView" class="detail-view">
     <div class="detail-topbar">
-      <button class="back-btn" onclick="closeDetail()">← 返回</button>
-      <div class="detail-head">
+      <button class="back-btn" onclick="handleBackClick()">← 返回</button>
+      <div class="detail-head" onclick="scrollToNearestStop()">
         <div id="detailTitle" class="detail-title">載入中...</div>
         <div id="detailSub" class="detail-sub">正在同步實時班次</div>
       </div>
@@ -408,7 +408,7 @@
       <div class="map-controls">
         <button class="map-fab" onclick="fitAllStops()">全線</button>
         <button class="map-fab" onclick="toggleSatMap()">🛰️ 衛星</button>
-        <button class="map-fab" onclick="centerUserGPS()">📍 定位</button>
+        <button class="map-fab" onclick="scrollToNearestStop()">📍 最近站</button>
       </div>
     </div>
 
@@ -419,7 +419,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v10.5 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v10.6 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -433,7 +433,6 @@
   let filteredRoutes = [];
   let renderedCount = 0;
   let currentCo = "ALL";
-  let sortMode = "ORDER";
   let p2pActive = false;
   let p2pOriginVal = "";
   let p2pDestVal = "";
@@ -443,11 +442,11 @@
   let activeRoute = null;
   let activeStops = [];
   let expandedStopIdx = 0;
+  let nearestStopIdx = 0;
   let countdown = 30;
   let map = null, routeLayer = null, markersLayer = null, satMode = false;
   let gmapStreetTile = null, gmapSatTile = null;
 
-  // 全港18區與常見商場／地標／屋邨同義聯想庫（確保點對點全港適用）
   const AREA_ALIASES = {
     "元朗": ["元朗", "元朗廣場", "形點", "YOHO", "朗屏", "屏山", "水邊圍", "大棠", "錦上路", "洪水橋"],
     "元朗廣場": ["元朗廣場", "元朗", "形點", "朗屏", "水邊圍", "擊壤路", "喜利徑", "同樂街"],
@@ -554,7 +553,7 @@
     ]
   };
 
-  // ====== 1. 路線號碼自然順序 + 同號碼內按公司（九巴 -> 城巴 -> 港鐵巴 -> 嶼巴）成對排列 ======
+  // ====== 1. 路線號碼自然順序 + 同號碼內按公司成對排列 ======
   const CO_ORDER = { KMB: 1, CTB: 2, MTR: 3, NLB: 4 };
 
   function parseRouteKey(r) {
@@ -576,7 +575,6 @@
     if (ka.num !== kb.num) return ka.num - kb.num;
     if (ka.suffix !== kb.suffix) return ka.suffix.localeCompare(kb.suffix);
 
-    // 同一號碼（例如 1 號），先排九巴(往返)，再排城巴(往返)，再排港鐵巴、嶼巴
     const ca = CO_ORDER[a.co] || 9;
     const cb = CO_ORDER[b.co] || 9;
     if (ca !== cb) return ca - cb;
@@ -655,7 +653,6 @@
     const clean = kw.trim().toUpperCase();
     if (!clean) return [];
     const set = new Set([clean]);
-    // 去掉常見後綴（站、總站、碼頭、廣場、邨、苑）增加命中率
     const stripped = clean.replace(/(巴士總站|總站|碼頭|廣場|地鐵站|港鐵站|站|邨|苑)$/g, "");
     if (stripped.length >= 2) set.add(stripped);
 
@@ -786,7 +783,6 @@
     document.getElementById("syncCountText").textContent = `已同步 ${allRoutes.length} 條全港實時路線`;
     applyFilterAndRender(true);
 
-    // 背景同步九巴分站索引供點對點使用
     fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop")
       .then(r => r.json())
       .then(res => {
@@ -857,9 +853,7 @@
                item.orig.toUpperCase().includes(q) ||
                item.dest.toUpperCase().includes(q);
       });
-      if (sortMode === "ORDER") {
-        filteredRoutes.sort(compareHkRoutes);
-      }
+      filteredRoutes.sort(compareHkRoutes);
     }
 
     if (reset) {
@@ -898,23 +892,54 @@
     renderedCount += slice.length;
   }
 
-  async function openRouteDetail(routeObj) {
+  // ====== 3. 路線詳情 + 手機返回鍵支援 + 自動捲動至最近分站 ======
+  async function openRouteDetail(routeObj, pushHistory = true) {
     activeRoute = routeObj;
     expandedStopIdx = 0;
+    nearestStopIdx = 0;
+
+    if (pushHistory) {
+      try {
+        history.pushState({ view: "detail", route: routeObj.route }, "", "#detail");
+      } catch (e) {}
+    }
+
     document.getElementById("homeView").style.display = "none";
     document.getElementById("detailView").style.display = "block";
     document.getElementById("detailTitle").textContent = `${routeObj.route} 往 ${routeObj.dest}`;
     document.getElementById("detailSub").textContent = `${routeObj.coName} · 正在載入沿線分站...`;
     document.getElementById("stopList").innerHTML = "";
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     initMap();
     await loadStopsAndEtas();
   }
 
-  function closeDetail() {
+  function showHomeView() {
     activeRoute = null;
     document.getElementById("detailView").style.display = "none";
     document.getElementById("homeView").style.display = "block";
+  }
+
+  function handleBackClick() {
+    if (window.location.hash === "#detail") {
+      history.back();
+    } else {
+      showHomeView();
+    }
+  }
+
+  window.addEventListener("popstate", () => {
+    if (activeRoute) {
+      showHomeView();
+    }
+  });
+
+  function scrollToNearestStop() {
+    const targetCard = document.getElementById(`stop-card-${nearestStopIdx}`);
+    if (targetCard) {
+      targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   }
 
   function flipDirection() {
@@ -922,7 +947,7 @@
     const opposite = allRoutes.find(x =>
       x.co === activeRoute.co && x.route === activeRoute.route && x.bound !== activeRoute.bound
     );
-    if (opposite) openRouteDetail(opposite);
+    if (opposite) openRouteDetail(opposite, false);
   }
 
   async function loadStopsAndEtas() {
@@ -1022,14 +1047,22 @@
         s.distKm = d;
         if (d < minD) { minD = d; nearIdx = i; }
       });
+      nearestStopIdx = nearIdx;
       expandedStopIdx = nearIdx;
-      document.getElementById("detailSub").textContent = `最近你：${nearIdx + 1}. ${stops[nearIdx].name} (${minD.toFixed(1)} 公里)`;
+      document.getElementById("detailSub").textContent = `最近你：${nearIdx + 1}. ${stops[nearIdx].name} (${minD.toFixed(1)} 公里) · 點擊跳轉`;
       await drawRouteOnMap(stops);
       await fetchStopEta(expandedStopIdx);
     } else {
       document.getElementById("detailSub").textContent = "暫無分站數據（請檢查網絡）";
     }
     renderStops();
+    if (stops.length) {
+      setTimeout(scrollToNearestStop, 120);
+      const nearStop = stops[nearestStopIdx];
+      if (map && nearStop && nearStop.lat && nearStop.lng) {
+        map.setView([nearStop.lat, nearStop.lng], 15);
+      }
+    }
   }
 
   async function fetchStopEta(idx) {
@@ -1067,8 +1100,6 @@
   function renderStops() {
     const list = document.getElementById("stopList");
     const coCls = activeRoute.co === "KMB" ? "co-kmb" : activeRoute.co === "CTB" ? "co-ctb" : activeRoute.co === "MTR" ? "co-mtr" : "co-nlb";
-    let nearIdx = 0, minD = Infinity;
-    activeStops.forEach((s, i) => { if (s.distKm < minD) { minD = s.distKm; nearIdx = i; } });
 
     list.innerHTML = activeStops.map((s, idx) => {
       const isExp = idx === expandedStopIdx;
@@ -1096,12 +1127,12 @@
       ` : "";
 
       return `
-        <div class="stop-card ${isExp ? "expanded" : ""}">
+        <div id="stop-card-${idx}" class="stop-card ${isExp ? "expanded" : ""}">
           <div class="stop-header" onclick="selectStop(${idx})">
             <div class="stop-left">
               <div class="stop-seq">${s.seq}</div>
               <div class="stop-name">${s.name}</div>
-              ${idx === nearIdx ? `<span class="near-badge">最近你</span>` : ""}
+              ${idx === nearestStopIdx ? `<span class="near-badge">最近你</span>` : ""}
             </div>
             <span class="dist-badge">📍 ${(s.distKm || 0).toFixed(1)}公里</span>
           </div>
@@ -1175,7 +1206,6 @@
   }
 
   function fitAllStops() { if (activeStops.length) drawRouteOnMap(activeStops, true); }
-  function centerUserGPS() { if (map) map.setView([userPos.lat, userPos.lng], 16); }
   function toggleSatMap() {
     if (!map) return;
     satMode = !satMode;
@@ -1196,19 +1226,22 @@
       const el = document.getElementById("gpsStatus");
       el.className = "gps-pill";
       el.textContent = "● 已鎖定你嘅實時位置";
-      if (activeStops.length) renderStops();
+      if (activeStops.length) {
+        let minD = Infinity, nearIdx = 0;
+        activeStops.forEach((s, i) => {
+          const d = calcDistKm(userPos.lat, userPos.lng, s.lat, s.lng);
+          s.distKm = d;
+          if (d < minD) { minD = d; nearIdx = i; }
+        });
+        nearestStopIdx = nearIdx;
+        renderStops();
+      }
     }, () => {});
   }
 
   function toggleTheme() {
     const isDark = document.body.classList.toggle("dark");
     document.getElementById("themeBtn").textContent = isDark ? "☀️ 光" : "🌙 黑";
-  }
-
-  function toggleSortMode() {
-    sortMode = sortMode === "ORDER" ? "NEAR" : "ORDER";
-    document.getElementById("sortModeBtn").textContent = sortMode === "ORDER" ? "🔢 順序" : "📍 附近";
-    applyFilterAndRender(true);
   }
 
   function setCoFilter(co, btn) {
