@@ -195,7 +195,7 @@
       font-size: 16px; font-weight: 800; white-space: nowrap;
       overflow: hidden; text-overflow: ellipsis;
     }
-    .route-dest span { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 3px; }
+    .route-dest span { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 4px; }
     .route-orig {
       font-size: 12.5px; color: var(--muted); margin-top: 3px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -357,7 +357,7 @@
 </head>
 <body>
 <div class="container">
-  <!-- 頂部標題卡片（右上角新增「繁 / 简 / EN」切換按鈕） -->
+  <!-- 頂部標題卡片 -->
   <div class="header-card">
     <div class="brand-left">
       <div class="app-icon">🚌</div>
@@ -385,24 +385,19 @@
         <button class="pill-btn" id="p2pToggleBtn" onclick="toggleP2pPanel()">🧭 點對點</button>
       </div>
 
-      <!-- 點對點起終點搜尋（預設隱藏） -->
+      <!-- 點對點起終點搜尋 -->
       <div id="p2pPanel" class="p2p-panel">
         <div class="p2p-grid">
           <input id="p2pOrigin" class="p2p-input" type="text" placeholder="起點 (如 元朗廣場 / 欣田邨)" onkeydown="if(event.key==='Enter')runP2pSearch()" />
           <button class="p2p-swap" title="交換起終點" onclick="swapP2p()">⇄</button>
           <input id="p2pDest" class="p2p-input" type="text" placeholder="終點 (如 灣仔碼頭 / 天平邨)" onkeydown="if(event.key==='Enter')runP2pSearch()" />
         </div>
-        <div class="p2p-chips">
-          <span class="p2p-chip" onclick="setP2pPreset('元朗廣場','灣仔碼頭')">元朗廣場 → 灣仔碼頭</span>
-          <span class="p2p-chip" onclick="setP2pPreset('欣田邨','天平邨')">欣田邨 → 天平邨</span>
-          <span class="p2p-chip" onclick="setP2pPreset('屯門','上水')">屯門 → 上水</span>
-          <span class="p2p-chip" onclick="setP2pPreset('梅窩','大澳')">梅窩 → 大澳</span>
-        </div>
+        <div class="p2p-chips" id="p2pChipsRow"></div>
         <div class="p2p-actions">
           <span id="p2pStatus" class="p2p-hint">全港適用：支援總站、地區地標及沿線分站</span>
           <div style="display:flex;gap:6px;">
-            <button class="p2p-reset" onclick="resetP2p()">清除</button>
-            <button class="p2p-go" onclick="runP2pSearch()">搵路線</button>
+            <button class="p2p-reset" id="p2pResetBtn" onclick="resetP2p()">清除</button>
+            <button class="p2p-go" id="p2pGoBtn" onclick="runP2pSearch()">搵路線</button>
           </div>
         </div>
       </div>
@@ -416,14 +411,7 @@
       </div>
     </div>
 
-    <div class="quick-bar">
-      <span id="quickLabel" style="color:var(--muted);font-weight:700;white-space:nowrap;">⚡ 快選：</span>
-      <span class="quick-chip" onclick="quickSearch('1')">1 號線(九/城/嶼)</span>
-      <span class="quick-chip" onclick="quickSearch('B1')">B1 落馬洲</span>
-      <span class="quick-chip" onclick="quickSearch('1M')">1M 跑馬地</span>
-      <span class="quick-chip" onclick="quickSearch('53')">53 荃灣/元朗</span>
-      <span class="quick-chip" onclick="quickSearch('960')">960 灣仔會展</span>
-    </div>
+    <div class="quick-bar" id="quickBar"></div>
 
     <div id="p2pNotice" class="p2p-notice" style="display:none;"></div>
     <div id="routeList" class="route-list"></div>
@@ -460,7 +448,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v10.9 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v11.0 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer" id="disclaimerText">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -469,7 +457,7 @@
 </div>
 
 <script>
-  // ====== 多語言字典（繁體 tc / 簡體 sc / 英文 en） ======
+  // ====== 1. 多語言字典與雙語／三語站名引擎（繁體 tc / 簡體 sc / 英文 en） ======
   let currentLang = "tc"; // "tc" -> "sc" -> "en"
 
   const I18N = {
@@ -493,6 +481,19 @@
       coMtr: "港鐵巴",
       coNlb: "嶼巴",
       quickLabel: "⚡ 快選：",
+      quickItems: [
+        ["1", "1 號線(九/城/嶼)"],
+        ["B1", "B1 落馬洲"],
+        ["1M", "1M 跑馬地"],
+        ["53", "53 荃灣/元朗"],
+        ["960", "960 灣仔會展"]
+      ],
+      p2pPresets: [
+        ["元朗廣場", "灣仔碼頭", "元朗廣場 → 灣仔碼頭"],
+        ["欣田邨", "天平邨", "欣田邨 → 天平邨"],
+        ["屯門", "上水", "屯門 → 上水"],
+        ["梅窩", "大澳", "梅窩 → 大澳"]
+      ],
       backBtn: "← 返回",
       fabAll: "全線",
       fabSat: "🛰️ 衛星",
@@ -538,6 +539,19 @@
       coMtr: "港铁巴",
       coNlb: "屿巴",
       quickLabel: "⚡ 快选：",
+      quickItems: [
+        ["1", "1 号线(九/城/屿)"],
+        ["B1", "B1 落马洲"],
+        ["1M", "1M 跑马地"],
+        ["53", "53 荃湾/元朗"],
+        ["960", "960 湾仔会展"]
+      ],
+      p2pPresets: [
+        ["元朗广场", "湾仔码头", "元朗广场 → 湾仔码头"],
+        ["欣田邨", "天平邨", "欣田邨 → 天平邨"],
+        ["屯门", "上水", "屯门 → 上水"],
+        ["梅窝", "大澳", "梅窝 → 大澳"]
+      ],
       backBtn: "← 返回",
       fabAll: "全线",
       fabSat: "🛰️ 卫星",
@@ -578,11 +592,24 @@
       p2pReset: "Clear",
       p2pGo: "Search",
       coAll: "All",
-      coKmb: "KMB/LWB",
+      coKmb: "KMB / LWB",
       coCtb: "Citybus",
       coMtr: "MTR Bus",
       coNlb: "NLB",
       quickLabel: "⚡ Quick:",
+      quickItems: [
+        ["1", "Route 1 (KMB/CTB/NLB)"],
+        ["B1", "B1 Lok Ma Chau"],
+        ["1M", "1M Happy Valley"],
+        ["53", "53 Tsuen Wan / Yuen Long"],
+        ["960", "960 Wan Chai"]
+      ],
+      p2pPresets: [
+        ["Yuen Long", "Wan Chai", "Yuen Long → Wan Chai"],
+        ["Yan Tin", "Tin Ping", "Yan Tin → Tin Ping"],
+        ["Tuen Mun", "Sheung Shui", "Tuen Mun → Sheung Shui"],
+        ["Mui Wo", "Tai O", "Mui Wo → Tai O"]
+      ],
       backBtn: "← Back",
       fabAll: "Full",
       fabSat: "🛰️ Sat",
@@ -614,14 +641,44 @@
     return (I18N[currentLang] && I18N[currentLang][key]) || I18N.tc[key] || key;
   }
 
-  function coDisplayName(co, tcName) {
+  function pickLocText(obj, fieldBase) {
+    if (!obj) return "";
+    if (currentLang === "en") return obj[`${fieldBase}_en`] || obj[`${fieldBase}_tc`] || "";
+    if (currentLang === "sc") return obj[`${fieldBase}_sc`] || obj[`${fieldBase}_tc`] || "";
+    return obj[`${fieldBase}_tc`] || obj[`${fieldBase}_en`] || "";
+  }
+
+  function coDisplayName(co, isLwb = false) {
     if (currentLang === "en") {
-      if (co === "KMB") return tcName === "龍運" ? "LWB" : "KMB";
+      if (co === "KMB") return isLwb ? "LWB" : "KMB";
       if (co === "CTB") return "CTB";
       if (co === "MTR") return "MTR Bus";
       if (co === "NLB") return "NLB";
     }
-    return tcName;
+    if (currentLang === "sc") {
+      if (co === "KMB") return isLwb ? "龙运" : "九巴";
+      if (co === "CTB") return "城巴";
+      if (co === "MTR") return "港铁巴";
+      if (co === "NLB") return "屿巴";
+    }
+    if (co === "KMB") return isLwb ? "龍運" : "九巴";
+    if (co === "CTB") return "城巴";
+    if (co === "MTR") return "港鐵巴";
+    if (co === "NLB") return "嶼巴";
+    return co;
+  }
+
+  function renderQuickAndPresets() {
+    const qBar = document.getElementById("quickBar");
+    const chipsHtml = tr("quickItems").map(([code, label]) =>
+      `<span class="quick-chip" onclick="quickSearch('${code}')">${label}</span>`
+    ).join("");
+    qBar.innerHTML = `<span style="color:var(--muted);font-weight:700;white-space:nowrap;">${tr("quickLabel")}</span>${chipsHtml}`;
+
+    const p2pRow = document.getElementById("p2pChipsRow");
+    p2pRow.innerHTML = tr("p2pPresets").map(([o, d, label]) =>
+      `<span class="p2p-chip" onclick="setP2pPreset('${o}','${d}')">${label}</span>`
+    ).join("");
   }
 
   function cycleLang() {
@@ -640,9 +697,9 @@
     document.getElementById("p2pToggleBtn").textContent = tr("p2pBtn");
     document.getElementById("p2pOrigin").placeholder = tr("p2pOrigPlaceholder");
     document.getElementById("p2pDest").placeholder = tr("p2pDestPlaceholder");
-    document.getElementById("p2pReset").textContent = tr("p2pReset");
-    document.getElementById("p2pGo").textContent = tr("p2pGo");
-    document.getElementById("quickLabel").textContent = tr("quickLabel");
+    document.getElementById("p2pResetBtn").textContent = tr("p2pReset");
+    document.getElementById("p2pGoBtn").textContent = tr("p2pGo");
+    if (!p2pActive) document.getElementById("p2pStatus").textContent = tr("p2pHint");
     document.getElementById("backBtnText").textContent = tr("backBtn");
     document.getElementById("fabAllBtn").textContent = tr("fabAll");
     document.getElementById("fabSatBtn").textContent = tr("fabSat");
@@ -650,10 +707,12 @@
     document.getElementById("disclaimerText").textContent = tr("disclaimer");
 
     const tabMap = { ALL: "coAll", KMB: "coKmb", CTB: "coCtb", MTR: "coMtr", NLB: "coNlb" };
-    document.querySelectorAll(".tab-btn").forEach(btn => {
+    document.querySelectorAll("#coTabs .tab-btn").forEach(btn => {
       const k = tabMap[btn.dataset.co];
       if (k) btn.textContent = tr(k);
     });
+
+    renderQuickAndPresets();
 
     if (allRoutes.length > 0) {
       document.getElementById("syncCountText").textContent = `${tr("syncedPrefix")} ${allRoutes.length} ${tr("syncedSuffix")}`;
@@ -663,10 +722,13 @@
 
     applyFilterAndRender(true);
     if (activeRoute && activeStops.length > 0) {
-      document.getElementById("detailTitle").textContent = `${activeRoute.route} ${tr("toPrefix")} ${activeRoute.dest}`;
+      const destLabel = pickLocText(activeRoute, "dest");
+      document.getElementById("detailTitle").textContent = `${activeRoute.route} ${tr("toPrefix")} ${destLabel}`;
       const nearStop = activeStops[nearestStopIdx];
-      document.getElementById("detailSub").textContent = `${tr("nearestLabel")}：${nearestStopIdx + 1}. ${nearStop.name} (${(nearStop.distKm || 0).toFixed(1)} ${tr("kmUnit")})`;
+      const nearName = pickLocText(nearStop, "name");
+      document.getElementById("detailSub").textContent = `${tr("nearestLabel")}：${nearestStopIdx + 1}. ${nearName} (${(nearStop.distKm || 0).toFixed(1)} ${tr("kmUnit")})`;
       renderStops();
+      drawRouteOnMap(activeStops, false);
     }
   }
 
@@ -690,87 +752,155 @@
   let gmapStreetTile = null, gmapSatTile = null;
 
   const AREA_ALIASES = {
-    "元朗": ["元朗", "元朗廣場", "形點", "YOHO", "朗屏", "屏山", "水邊圍", "大棠", "錦上路", "洪水橋", "山水樓"],
-    "元朗廣場": ["元朗廣場", "元朗", "形點", "朗屏", "水邊圍", "擊壤路", "喜利徑", "同樂街"],
-    "形點": ["形點", "元朗", "元朗站", "元朗廣場"],
-    "屯門": ["屯門", "欣田", "菁田", "和田", "兆康", "良景", "置樂", "蝴蝶", "建生", "大興", "友愛", "安定", "屯門市中心", "屯門碼頭", "寶田", "山景", "三聖", "黃金海岸", "大欖"],
-    "欣田": ["欣田", "菁田", "和田", "兆康", "屯門"],
-    "菁田": ["菁田", "欣田", "和田", "兆康", "屯門"],
-    "和田": ["和田", "欣田", "菁田", "兆康", "屯門"],
-    "天水圍": ["天水圍", "天恆", "天逸", "天富", "天瑞", "天耀", "天慈", "天盛", "嘉湖", "濕地公園", "流浮山", "屏山"],
-    "流浮山": ["流浮山", "天水圍", "廈村", "深灣路"],
-    "荃灣": ["荃灣", "如心廣場", "荃灣西", "愉景新城", "綠楊", "福來邨", "梨木樹", "象山", "石圍角", "深井", "青龍頭"],
-    "葵青": ["葵芳", "葵興", "葵涌", "青衣", "長安", "長亨", "長康", "美景", "荔景"],
-    "葵芳": ["葵芳", "葵興", "葵涌", "新都會", "青衣"],
-    "青衣": ["青衣", "長安", "長亨", "長康", "青衣站", "葵芳"],
-    "上水": ["上水", "天平", "彩園", "清河", "粉嶺", "北區", "聯和墟"],
-    "天平": ["天平", "上水", "彩園", "粉嶺", "北區"],
-    "粉嶺": ["粉嶺", "上水", "天平", "聯和墟", "華明", "皇后山", "北區"],
-    "大埔": ["大埔", "大埔墟", "太和", "富善", "廣福", "大埔中心", "運頭塘", "白石角", "科學園"],
-    "沙田": ["沙田", "大圍", "火炭", "禾輋", "瀝源", "沙田市中心", "第一城", "石門", "馬鞍山", "烏溪沙", "耀安", "恆安"],
-    "馬鞍山": ["馬鞍山", "烏溪沙", "耀安", "恆安", "錦英", "沙田"],
-    "將軍澳": ["將軍澳", "寶琳", "坑口", "調景嶺", "尚德", "康城", "日出康城", "清水灣", "西貢"],
-    "西貢": ["西貢", "將軍澳", "坑口", "彩虹"],
-    "觀塘": ["觀塘", "牛頭角", "九龍灣", "藍田", "油塘", "秀茂坪", "順天", "順利", "彩雲", "彩虹", "坪石", "創紀之城", "apm"],
-    "黃大仙": ["黃大仙", "鑽石山", "慈雲山", "樂富", "竹園", "新蒲崗", "啟德", "九龍城"],
-    "九龍城": ["九龍城", "土瓜灣", "紅磡", "黃埔", "何文田", "啟德", "愛民"],
-    "油尖旺": ["旺角", "油麻地", "佐敦", "尖沙咀", "太子", "大角咀", "奧運", "柯士甸", "西九龍", "朗豪坊", "海港城", "尖東"],
-    "旺角": ["旺角", "太子", "油麻地", "大角咀", "奧運", "朗豪坊", "亞皆老街", "彌敦道"],
-    "尖沙咀": ["尖沙咀", "尖東", "佐敦", "柯士甸", "西九龍", "海港城", "天星碼頭", "麼地道"],
-    "深水埗": ["深水埗", "長沙灣", "荔枝角", "美孚", "石硤尾", "南昌", "蘇屋", "海麗"],
-    "灣仔": ["灣仔", "灣仔碼頭", "會展", "會展站", "軒尼詩道", "告士打道", "菲林明道", "杜老誌道", "盧押道", "銅鑼灣", "跑馬地", "天后"],
-    "灣仔碼頭": ["灣仔碼頭", "會展", "會展站", "灣仔", "菲林明道", "告士打道", "杜老誌道", "盧押道"],
-    "銅鑼灣": ["銅鑼灣", "天后", "維園", "崇光", "時代廣場", "灣仔", "跑馬地", "大坑"],
-    "中環": ["中環", "金鐘", "上環", "港澳碼頭", "交易廣場", "中環碼頭", "天星碼頭", "皇后像廣場", "畢打街", "德輔道中", "干諾道中", "西環", "堅尼地城"],
-    "金鐘": ["金鐘", "中環", "灣仔", "太古廣場", "政府總部"],
-    "東區": ["北角", "鰂魚涌", "太古", "西灣河", "筲箕灣", "柴灣", "小西灣", "杏花邨", "炮台山"],
-    "南區": ["香港仔", "鴨脷洲", "海怡半島", "黃竹坑", "海洋公園", "赤柱", "淺水灣", "薄扶林", "華富", "置富"],
-    "大嶼山": ["東涌", "機場", "港珠澳大橋", "梅窩", "梅窩舊墟", "大澳", "昂坪", "迪士尼", "愉景灣", "沙咀", "沙咀懲教所"]
+    "元朗": ["元朗", "元朗廣場", "形點", "YOHO", "YUEN LONG", "朗屏", "屏山", "水邊圍", "大棠", "錦上路", "洪水橋", "山水樓"],
+    "YUEN LONG": ["YUEN LONG", "元朗", "元朗廣場", "形點", "LONG PING", "PING SHAN"],
+    "元朗廣場": ["元朗廣場", "元朗", "形點", "YUEN LONG", "朗屏", "水邊圍"],
+    "屯門": ["屯門", "TUEN MUN", "欣田", "菁田", "和田", "兆康", "良景", "置樂", "蝴蝶", "建生", "大興", "友愛", "安定", "屯門市中心", "屯門碼頭", "寶田", "山景", "三聖", "黃金海岸", "大欖"],
+    "TUEN MUN": ["TUEN MUN", "屯門", "YAN TIN", "SIU HONG", "LEUNG KING", "BUTTERFLY", "KIN SANG", "TAI HING"],
+    "欣田": ["欣田", "YAN TIN", "菁田", "和田", "兆康", "屯門", "TUEN MUN"],
+    "YAN TIN": ["YAN TIN", "欣田", "CHING TIN", "WO TIN", "SIU HONG", "TUEN MUN"],
+    "天水圍": ["天水圍", "TIN SHUI WAI", "天恆", "天逸", "天富", "天瑞", "天耀", "天慈", "天盛", "嘉湖", "濕地公園", "流浮山", "屏山"],
+    "流浮山": ["流浮山", "LAU FAU SHAN", "天水圍", "廈村", "深灣路"],
+    "荃灣": ["荃灣", "TSUEN WAN", "如心廣場", "荃灣西", "愉景新城", "綠楊", "福來邨", "梨木樹", "象山", "石圍角", "深井", "青龍頭"],
+    "葵芳": ["葵芳", "KWAI FONG", "葵興", "葵涌", "新都會", "青衣"],
+    "青衣": ["青衣", "TSING YI", "長安", "長亨", "長康", "青衣站", "葵芳"],
+    "上水": ["上水", "SHEUNG SHUI", "天平", "TIN PING", "彩園", "清河", "粉嶺", "北區", "聯和墟"],
+    "SHEUNG SHUI": ["SHEUNG SHUI", "上水", "TIN PING", "天平", "FANLING"],
+    "天平": ["天平", "TIN PING", "上水", "SHEUNG SHUI", "彩園", "粉嶺", "北區"],
+    "TIN PING": ["TIN PING", "天平", "SHEUNG SHUI", "上水", "FANLING"],
+    "粉嶺": ["粉嶺", "FANLING", "上水", "天平", "聯和墟", "華明", "皇后山", "北區"],
+    "大埔": ["大埔", "TAI PO", "大埔墟", "太和", "富善", "廣福", "大埔中心", "運頭塘", "白石角", "科學園"],
+    "沙田": ["沙田", "SHA TIN", "大圍", "火炭", "禾輋", "瀝源", "沙田市中心", "第一城", "石門", "馬鞍山", "烏溪沙", "耀安", "恆安"],
+    "將軍澳": ["將軍澳", "TSEUNG KWAN O", "寶琳", "坑口", "調景嶺", "尚德", "康城", "日出康城", "清水灣", "西貢"],
+    "觀塘": ["觀塘", "KWUN TONG", "牛頭角", "九龍灣", "藍田", "油塘", "秀茂坪", "順天", "順利", "彩雲", "彩虹", "坪石", "apm"],
+    "旺角": ["旺角", "MONG KOK", "太子", "油麻地", "大角咀", "奧運", "朗豪坊", "亞皆老街", "彌敦道"],
+    "尖沙咀": ["尖沙咀", "TSIM SHA TSUI", "尖東", "佐敦", "柯士甸", "西九龍", "海港城", "天星碼頭", "麼地道"],
+    "灣仔": ["灣仔", "WAN CHAI", "灣仔碼頭", "會展", "EXHIBITION", "軒尼詩道", "告士打道", "菲林明道", "銅鑼灣", "跑馬地", "天后"],
+    "WAN CHAI": ["WAN CHAI", "灣仔", "灣仔碼頭", "EXHIBITION", "CAUSEWAY BAY"],
+    "灣仔碼頭": ["灣仔碼頭", "WAN CHAI", "會展", "會展站", "灣仔", "菲林明道", "告士打道"],
+    "銅鑼灣": ["銅鑼灣", "CAUSEWAY BAY", "天后", "維園", "崇光", "時代廣場", "灣仔", "跑馬地", "大坑"],
+    "中環": ["中環", "CENTRAL", "金鐘", "ADMIRALTY", "上環", "港澳碼頭", "交易廣場", "中環碼頭", "西環", "堅尼地城"],
+    "大嶼山": ["東涌", "TUNG CHUNG", "機場", "AIRPORT", "梅窩", "MUI WO", "梅窩舊墟", "大澳", "TAI O", "昂坪", "迪士尼", "愉景灣", "沙咀", "沙咀懲教所"],
+    "MUI WO": ["MUI WO", "梅窩", "TAI O", "大澳", "TUNG CHUNG"],
+    "TAI O": ["TAI O", "大澳", "MUI WO", "梅窩"]
   };
 
+  // 港鐵巴士三語路線表 [route, orig_tc, dest_tc, orig_sc, dest_sc, orig_en, dest_en]
   const MTR_ROUTES = [
-    ["506","屯門碼頭","兆麟"],["K12","大埔墟站","八號花園"],["K14","大埔超級城","大埔墟站"],
-    ["K17","大埔墟站","富善"],["K18","大埔墟站","廣福"],["K51","富泰","大欖"],
-    ["K51A","富泰","掃管笏"],["K52","悅湖山莊","龍鼓灘"],["K52A","屯門站","曾咀"],
-    ["K53","屯門站","掃管笏"],["K54","和田邨","屯門市中心"],["K58","富泰","青山灣"],
-    ["K65","元朗站","流浮山"],["K65A","天水圍站","流浮山"],["K66","朗屏","大棠"],
-    ["K68","元朗工業邨","元朗公園"],["K73","天恆","元朗西"],["K74","天水圍市中心","凹頭"],
-    ["K75A","天水圍站","洪水橋"],["K75P","天瑞","洪水橋"],["K75S","天水圍站","洪福邨"],
-    ["K76","天恆","天水圍站"],["K76S","濕地公園路","天水圍站"]
+    ["506","屯門碼頭","兆麟","屯门码头","兆麟","Tuen Mun Ferry Pier","Siu Lun"],
+    ["K12","大埔墟站","八號花園","大埔墟站","八号花园","Tai Po Market Station","Eightland Gardens"],
+    ["K14","大埔超級城","大埔墟站","大埔超级城","大埔墟站","Tai Po Mega Mall","Tai Po Market Station"],
+    ["K17","大埔墟站","富善","大埔墟站","富善","Tai Po Market Station","Fu Shin"],
+    ["K18","大埔墟站","廣福","大埔墟站","广福","Tai Po Market Station","Kwong Fuk"],
+    ["K51","富泰","大欖","富泰","大榄","Fu Tai","Tai Lam"],
+    ["K51A","富泰","掃管笏","富泰","扫管笏","Fu Tai","So Kwun Wat"],
+    ["K52","悅湖山莊","龍鼓灘","悦湖山庄","龙鼓滩","Yuet Wu Villa","Lung Kwu Tan"],
+    ["K52A","屯門站","曾咀","屯门站","曾咀","Tuen Mun Station","Tsang Tsui"],
+    ["K53","屯門站","掃管笏","屯门站","扫管笏","Tuen Mun Station","So Kwun Wat"],
+    ["K54","和田邨","屯門市中心","和田邨","屯门市中心","Wo Tin Estate","Tuen Mun Town Centre"],
+    ["K58","富泰","青山灣","富泰","青山湾","Fu Tai","Castle Peak Bay"],
+    ["K65","元朗站","流浮山","元朗站","流浮山","Yuen Long Station","Lau Fau Shan"],
+    ["K65A","天水圍站","流浮山","天水围站","流浮山","Tin Shui Wai Station","Lau Fau Shan"],
+    ["K66","朗屏","大棠","朗屏","大棠","Long Ping","Tai Tong"],
+    ["K68","元朗工業邨","元朗公園","元朗工业邨","元朗公园","Yuen Long Industrial Estate","Yuen Long Park"],
+    ["K73","天恆","元朗西","天恒","元朗西","Tin Heng","Yuen Long West"],
+    ["K74","天水圍市中心","凹頭","天水围市中心","凹头","Tin Shui Wai Town Centre","Au Tau"],
+    ["K75A","天水圍站","洪水橋","天水围站","洪水桥","Tin Shui Wai Station","Hung Shui Kiu"],
+    ["K75P","天瑞","洪水橋","天瑞","洪水桥","Tin Shui","Hung Shui Kiu"],
+    ["K75S","天水圍站","洪福邨","天水围站","洪福邨","Tin Shui Wai Station","Hung Fuk Estate"],
+    ["K76","天恆","天水圍站","天恒","天水围站","Tin Heng","Tin Shui Wai Station"],
+    ["K76S","濕地公園路","天水圍站","湿地公园路","天水围站","Wetland Park Road","Tin Shui Wai Station"]
   ];
 
+  // 港鐵巴士分站三語對照 [tc, sc, en]
   const MTR_STOP_NAMES = {
-    "506-U010": "屯門碼頭", "506-U020": "美樂花園", "506-U030": "蝴蝶站",
-    "506-U040": "屯門車廠", "506-U050": "散石灣", "506-U060": "青山村",
-    "506-U070": "青雲站", "506-U080": "鳴琴站", "506-U090": "石排站",
-    "506-U100": "大興體育館", "506-U110": "大興邨興昌樓", "506-U120": "銀圍",
-    "506-U130": "澤豐花園", "506-U140": "屯門醫院", "506-U150": "建生邨",
-    "506-U160": "新墟街市", "506-U170": "屯門站", "506-U180": "屯門市中心",
-    "506-U190": "安定邨", "506-U200": "兆麟苑",
-    "506-D010": "兆麟苑", "506-D020": "安定邨", "506-D030": "屯門市中心",
-    "506-D040": "屯門站", "506-D050": "新墟街市", "506-D060": "建生邨",
-    "506-D070": "屯門醫院", "506-D080": "澤豐花園", "506-D090": "銀圍",
-    "506-D100": "大興邨興昌樓", "506-D110": "大興體育館", "506-D120": "石排站",
-    "506-D130": "鳴琴站", "506-D140": "青雲站", "506-D150": "青山村",
-    "506-D160": "散石灣", "506-D170": "屯門車廠", "506-D180": "蝴蝶站",
-    "506-D190": "美樂花園", "506-D200": "屯門碼頭",
+    "506-U010": ["屯門碼頭", "屯门码头", "Tuen Mun Ferry Pier"],
+    "506-U020": ["美樂花園", "美乐花园", "Melody Garden"],
+    "506-U030": ["蝴蝶站", "蝴蝶站", "Butterfly Station"],
+    "506-U040": ["屯門車廠", "屯门车厂", "Tuen Mun Depot"],
+    "506-U050": ["散石灣", "散石湾", "San Shek Wan"],
+    "506-U060": ["青山村", "青山村", "Tsing Shan Tsuen"],
+    "506-U070": ["青雲站", "青云站", "Tsing Wun Station"],
+    "506-U080": ["鳴琴站", "鸣琴站", "Ming Kum Station"],
+    "506-U090": ["石排站", "石排站", "Shek Pai Station"],
+    "506-U100": ["大興體育館", "大兴体育馆", "Tai Hing Sports Centre"],
+    "506-U110": ["大興邨興昌樓", "大兴邨兴昌楼", "Hing Cheung House, Tai Hing Estate"],
+    "506-U120": ["銀圍", "银围", "Ngan Wai"],
+    "506-U130": ["澤豐花園", "泽丰花园", "Affluence Garden"],
+    "506-U140": ["屯門醫院", "屯门医院", "Tuen Mun Hospital"],
+    "506-U150": ["建生邨", "建生邨", "Kin Sang Estate"],
+    "506-U160": ["新墟街市", "新墟街市", "San Hui Market"],
+    "506-U170": ["屯門站", "屯门站", "Tuen Mun Station"],
+    "506-U180": ["屯門市中心", "屯门市中心", "Tuen Mun Town Centre"],
+    "506-U190": ["安定邨", "安定邨", "On Ting Estate"],
+    "506-U200": ["兆麟苑", "兆麟苑", "Siu Lun Court"],
+    "506-D010": ["兆麟苑", "兆麟苑", "Siu Lun Court"],
+    "506-D020": ["安定邨", "安定邨", "On Ting Estate"],
+    "506-D030": ["屯門市中心", "屯门市中心", "Tuen Mun Town Centre"],
+    "506-D040": ["屯門站", "屯门站", "Tuen Mun Station"],
+    "506-D050": ["新墟街市", "新墟街市", "San Hui Market"],
+    "506-D060": ["建生邨", "建生邨", "Kin Sang Estate"],
+    "506-D070": ["屯門醫院", "屯门医院", "Tuen Mun Hospital"],
+    "506-D080": ["澤豐花園", "泽丰花园", "Affluence Garden"],
+    "506-D090": ["銀圍", "银围", "Ngan Wai"],
+    "506-D100": ["大興邨興昌樓", "大兴邨兴昌楼", "Hing Cheung House, Tai Hing Estate"],
+    "506-D110": ["大興體育館", "大兴体育馆", "Tai Hing Sports Centre"],
+    "506-D120": ["石排站", "石排站", "Shek Pai Station"],
+    "506-D130": ["鳴琴站", "鸣琴站", "Ming Kum Station"],
+    "506-D140": ["青雲站", "青云站", "Tsing Wun Station"],
+    "506-D150": ["青山村", "青山村", "Tsing Shan Tsuen"],
+    "506-D160": ["散石灣", "散石湾", "San Shek Wan"],
+    "506-D170": ["屯門車廠", "屯门车厂", "Tuen Mun Depot"],
+    "506-D180": ["蝴蝶站", "蝴蝶站", "Butterfly Station"],
+    "506-D190": ["美樂花園", "美乐花园", "Melody Garden"],
+    "506-D200": ["屯門碼頭", "屯门码头", "Tuen Mun Ferry Pier"],
 
-    "K65-U010": "元朗站", "K65-U020": "元朗警署", "K65-U030": "水邊圍邨",
-    "K65-U040": "朗屏邨", "K65-U050": "屏山", "K65-U060": "坑尾村",
-    "K65-U070": "天水圍站", "K65-U080": "天盛苑", "K65-U090": "天慈邨",
-    "K65-U100": "嘉湖山莊賞湖居", "K65-U110": "天水圍公園", "K65-U120": "天富苑",
-    "K65-U130": "天恆邨", "K65-U140": "天逸邨", "K65-U150": "濕地公園路",
-    "K65-U160": "沙江圍", "K65-U170": "廈村市", "K65-U180": "新慶村",
-    "K65-U190": "田廈路", "K65-U200": "流浮山道", "K65-U210": "深灣路",
-    "K65-U220": "流浮山警崗", "K65-U230": "流浮山",
-    "K65-D010": "流浮山", "K65-D020": "流浮山警崗", "K65-D030": "深灣路",
-    "K65-D040": "流浮山道", "K65-D050": "田廈路", "K65-D060": "新慶村",
-    "K65-D070": "廈村市", "K65-D080": "沙江圍", "K65-D090": "濕地公園路",
-    "K65-D100": "天逸邨", "K65-D110": "天恆邨", "K65-D120": "天富苑",
-    "K65-D130": "天水圍公園", "K65-D140": "嘉湖山莊賞湖居", "K65-D150": "天慈邨",
-    "K65-D160": "天盛苑", "K65-D170": "天水圍站", "K65-D180": "坑尾村",
-    "K65-D190": "屏山", "K65-D200": "朗屏邨", "K65-D210": "水邊圍邨",
-    "K65-D220": "元朗警署", "K65-D230": "元朗站"
+    "K65-U010": ["元朗站", "元朗站", "Yuen Long Station"],
+    "K65-U020": ["元朗警署", "元朗警署", "Yuen Long Police Station"],
+    "K65-U030": ["水邊圍邨", "水边围邨", "Shui Pin Wai Estate"],
+    "K65-U040": ["朗屏邨", "朗屏邨", "Long Ping Estate"],
+    "K65-U050": ["屏山", "屏山", "Ping Shan"],
+    "K65-U060": ["坑尾村", "坑尾村", "Hang Mei Tsuen"],
+    "K65-U070": ["天水圍站", "天水围站", "Tin Shui Wai Station"],
+    "K65-U080": ["天盛苑", "天盛苑", "Tin Shing Court"],
+    "K65-U090": ["天慈邨", "天慈邨", "Tin Tsz Estate"],
+    "K65-U100": ["嘉湖山莊賞湖居", "嘉湖山庄赏湖居", "Sherwood Court, Kingswood Villas"],
+    "K65-U110": ["天水圍公園", "天水围公园", "Tin Shui Wai Park"],
+    "K65-U120": ["天富苑", "天富苑", "Tin Fu Court"],
+    "K65-U130": ["天恆邨", "天恒邨", "Tin Heng Estate"],
+    "K65-U140": ["天逸邨", "天逸邨", "Tin Yat Estate"],
+    "K65-U150": ["濕地公園路", "湿地公园路", "Wetland Park Road"],
+    "K65-U160": ["沙江圍", "沙江围", "Sha Kong Wai"],
+    "K65-U170": ["廈村市", "厦村市", "Ha Tsuen Market"],
+    "K65-U180": ["新慶村", "新庆村", "San Hing Tsuen"],
+    "K65-U190": ["田廈路", "田厦路", "Tin Ha Road"],
+    "K65-U200": ["流浮山道", "流浮山道", "Lau Fau Shan Road"],
+    "K65-U210": ["深灣路", "深湾路", "Deep Bay Road"],
+    "K65-U220": ["流浮山警崗", "流浮山警岗", "Lau Fau Shan Police Post"],
+    "K65-U230": ["流浮山", "流浮山", "Lau Fau Shan"],
+    "K65-D010": ["流浮山", "流浮山", "Lau Fau Shan"],
+    "K65-D020": ["流浮山警崗", "流浮山警岗", "Lau Fau Shan Police Post"],
+    "K65-D030": ["深灣路", "深湾路", "Deep Bay Road"],
+    "K65-D040": ["流浮山道", "流浮山道", "Lau Fau Shan Road"],
+    "K65-D050": ["田廈路", "田厦路", "Tin Ha Road"],
+    "K65-D060": ["新慶村", "新庆村", "San Hing Tsuen"],
+    "K65-D070": ["廈村市", "厦村市", "Ha Tsuen Market"],
+    "K65-D080": ["沙江圍", "沙江围", "Sha Kong Wai"],
+    "K65-D090": ["濕地公園路", "湿地公园路", "Wetland Park Road"],
+    "K65-D100": ["天逸邨", "天逸邨", "Tin Yat Estate"],
+    "K65-D110": ["天恆邨", "天恒邨", "Tin Heng Estate"],
+    "K65-D120": ["天富苑", "天富苑", "Tin Fu Court"],
+    "K65-D130": ["天水圍公園", "天水围公园", "Tin Shui Wai Park"],
+    "K65-D140": ["嘉湖山莊賞湖居", "嘉湖山庄赏湖居", "Sherwood Court, Kingswood Villas"],
+    "K65-D150": ["天慈邨", "天慈邨", "Tin Tsz Estate"],
+    "K65-D160": ["天盛苑", "天盛苑", "Tin Shing Court"],
+    "K65-D170": ["天水圍站", "天水围站", "Tin Shui Wai Station"],
+    "K65-D180": ["坑尾村", "坑尾村", "Hang Mei Tsuen"],
+    "K65-D190": ["屏山", "屏山", "Ping Shan"],
+    "K65-D200": ["朗屏邨", "朗屏邨", "Long Ping Estate"],
+    "K65-D210": ["水邊圍邨", "水边围邨", "Shui Pin Wai Estate"],
+    "K65-D220": ["元朗警署", "元朗警署", "Yuen Long Police Station"],
+    "K65-D230": ["元朗站", "元朗站", "Yuen Long Station"]
   };
 
   const MTR_ROUTE_WAYPOINTS = {
@@ -825,7 +955,7 @@
     if (sa !== sb) return sa - sb;
 
     if (a.bound !== b.bound) return a.bound === "O" ? -1 : 1;
-    return String(a.variantNote || "").localeCompare(String(b.variantNote || ""));
+    return String(a.variantNote_tc || "").localeCompare(String(b.variantNote_tc || ""));
   }
 
   function parseMtrBusEta(busObj, isFirstStop = false) {
@@ -855,11 +985,13 @@
       clock: `${hh}:${mm}`,
       mins,
       minsText: mins === 0 ? tr("imminent") : `${mins} ${tr("minsSuffix")}`,
-      remark: busObj.isScheduled === "1" ? tr("scheduledEta") : tr("realtimeEta")
+      remark_tc: busObj.isScheduled === "1" ? "預定班次" : "實時班次",
+      remark_sc: busObj.isScheduled === "1" ? "预定班次" : "实时班次",
+      remark_en: busObj.isScheduled === "1" ? "Scheduled" : "Real-time"
     };
   }
 
-  function parseIsoEta(isoStr, remark = "") {
+  function parseIsoEta(isoStr, rmkObj = {}) {
     if (!isoStr) return null;
     const t = Date.parse(isoStr);
     if (!Number.isFinite(t)) return null;
@@ -872,7 +1004,9 @@
       clock: `${hh}:${mm}`,
       mins,
       minsText: mins === 0 ? tr("imminent") : `${mins} ${tr("minsSuffix")}`,
-      remark: remark || tr("realtimeEta")
+      remark_tc: rmkObj.tc || "實時班次",
+      remark_sc: rmkObj.sc || rmkObj.tc || "实时班次",
+      remark_en: rmkObj.en || "Real-time"
     };
   }
 
@@ -880,7 +1014,7 @@
     const lat = Number(stop.lat);
     const lng = Number(stop.lng);
     const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
-    const label = encodeURIComponent(`${stop.name} 巴士站`);
+    const label = encodeURIComponent(`${pickLocText(stop, "name")} Bus Stop`);
 
     let targetUri = "";
     if (mode === "walk") {
@@ -897,7 +1031,7 @@
     const clean = kw.trim().toUpperCase();
     if (!clean) return [];
     const set = new Set([clean]);
-    const stripped = clean.replace(/(巴士總站|總站|碼頭|廣場|地鐵站|港鐵站|站|邨|苑)$/g, "");
+    const stripped = clean.replace(/(巴士總站|總站|碼頭|廣場|地鐵站|港鐵站|站|邨|苑|STATION|PIER|PLAZA|ESTATE)$/g, "").trim();
     if (stripped.length >= 2) set.add(stripped);
 
     Object.keys(AREA_ALIASES).forEach(key => {
@@ -912,15 +1046,16 @@
   function matchRouteByKeywords(item, kw) {
     if (!kw) return { ok: true, score: 0, reason: "" };
     const terms = expandKeywords(kw);
-    const origUp = item.orig.toUpperCase();
-    const destUp = item.dest.toUpperCase();
-    const noteUp = (item.variantNote || "").toUpperCase();
+    const allTexts = [
+      item.orig_tc, item.dest_tc, item.orig_sc, item.dest_sc, item.orig_en, item.dest_en,
+      item.variantNote_tc, item.variantNote_en
+    ].filter(Boolean).join(" ").toUpperCase();
     const stopsText = (routeStopNamesMap.get(`${item.co}_${item.route}_${item.bound}_${item.nlbId || item.serviceType || "1"}`) || "").toUpperCase();
 
     for (const t of terms) {
-      if (origUp.includes(t) || destUp.includes(t) || noteUp.includes(t)) {
+      if (allTexts.includes(t)) {
         const direct = (t === kw);
-        return { ok: true, score: direct ? 3 : 2, reason: direct ? "直達" : t };
+        return { ok: true, score: direct ? 3 : 2, reason: direct ? "Direct" : t };
       }
       if (stopsText && stopsText.includes(t)) {
         return { ok: true, score: 2, reason: t };
@@ -971,63 +1106,103 @@
     applyFilterAndRender(true);
   }
 
+  // ====== 2. 同步全港三語路線資料（繁體 / 簡體 / English） ======
   async function loadAllRoutes() {
     const mtrList = [];
-    MTR_ROUTES.forEach(([r, o, d]) => {
-      mtrList.push({ co: "MTR", coName: "港鐵巴", route: r, bound: "O", serviceType: "1", isSpecial: false, orig: o, dest: d, fare: "$4.9" });
-      mtrList.push({ co: "MTR", coName: "港鐵巴", route: r, bound: "I", serviceType: "1", isSpecial: false, orig: d, dest: o, fare: "$4.9" });
+    MTR_ROUTES.forEach(([r, otc, dtc, osc, dsc, oen, den]) => {
+      mtrList.push({
+        co: "MTR", isLwb: false, route: r, bound: "O", serviceType: "1", isSpecial: false,
+        orig_tc: otc, dest_tc: dtc, orig_sc: osc, dest_sc: dsc, orig_en: oen, dest_en: den, fare: "$4.9"
+      });
+      mtrList.push({
+        co: "MTR", isLwb: false, route: r, bound: "I", serviceType: "1", isSpecial: false,
+        orig_tc: dtc, dest_tc: otc, orig_sc: dsc, dest_sc: osc, orig_en: den, dest_en: oen, fare: "$4.9"
+      });
     });
 
     allRoutes = [...mtrList].sort(compareHkRoutes);
     applyFilterAndRender(true);
 
     const tasks = [
+      // 九巴／龍運（直接抓取 orig_tc / orig_sc / orig_en 同 dest_tc / dest_sc / dest_en）
       fetch("https://data.etabus.gov.hk/v1/transport/kmb/route/").then(r => r.json()).then(res => {
         return (res.data || []).map(x => {
           const isSpecial = String(x.service_type) !== "1";
+          const isLwb = /^(A|E|NA|R|S|X33|X36|X40|X43|X47)/.test(x.route);
           return {
             co: "KMB",
-            coName: /^(A|E|NA|R|S|X33|X36|X40|X43|X47)/.test(x.route) ? "龍運" : "九巴",
+            isLwb,
             route: x.route,
             bound: x.bound,
             serviceType: String(x.service_type),
             isSpecial,
-            variantNote: isSpecial ? `由${x.orig_tc}開出` : "",
-            orig: x.orig_tc,
-            dest: x.dest_tc,
+            variantNote_tc: isSpecial ? `由${x.orig_tc}開出` : "",
+            variantNote_sc: isSpecial ? `由${x.orig_sc || x.orig_tc}开出` : "",
+            variantNote_en: isSpecial ? `From ${x.orig_en || x.orig_tc}` : "",
+            orig_tc: x.orig_tc,
+            dest_tc: x.dest_tc,
+            orig_sc: x.orig_sc || x.orig_tc,
+            dest_sc: x.dest_sc || x.dest_tc,
+            orig_en: x.orig_en || x.orig_tc,
+            dest_en: x.dest_en || x.dest_tc,
             fare: ""
           };
         });
       }),
+      // 城巴（直接抓取 orig_tc / orig_sc / orig_en 同 dest_tc / dest_sc / dest_en）
       fetch("https://rt.data.gov.hk/v2/transport/citybus/route/ctb").then(r => r.json()).then(res => {
         const list = [];
         (res.data || []).forEach(x => {
-          list.push({ co: "CTB", coName: "城巴", route: x.route, bound: "O", serviceType: "1", isSpecial: false, orig: x.orig_tc, dest: x.dest_tc, fare: "" });
-          list.push({ co: "CTB", coName: "城巴", route: x.route, bound: "I", serviceType: "1", isSpecial: false, orig: x.dest_tc, dest: x.orig_tc, fare: "" });
+          list.push({
+            co: "CTB", isLwb: false, route: x.route, bound: "O", serviceType: "1", isSpecial: false,
+            orig_tc: x.orig_tc, dest_tc: x.dest_tc,
+            orig_sc: x.orig_sc || x.orig_tc, dest_sc: x.dest_sc || x.dest_tc,
+            orig_en: x.orig_en || x.orig_tc, dest_en: x.dest_en || x.dest_tc,
+            fare: ""
+          });
+          list.push({
+            co: "CTB", isLwb: false, route: x.route, bound: "I", serviceType: "1", isSpecial: false,
+            orig_tc: x.dest_tc, dest_tc: x.orig_tc,
+            orig_sc: x.dest_sc || x.dest_tc, dest_sc: x.orig_sc || x.orig_tc,
+            orig_en: x.dest_en || x.dest_tc, dest_en: x.orig_en || x.orig_tc,
+            fare: ""
+          });
         });
         return list;
       }),
+      // 嶼巴（直接抓取 routeName_c / routeName_s / routeName_e）
       fetch("https://rt.data.gov.hk/v2/transport/nlb/route.php?action=list").then(r => r.json()).then(res => {
         const list = [];
         (res.routes || []).forEach(x => {
-          const rawName = String(x.routeName_c || "").trim();
-          const bracketMatches = [...rawName.matchAll(/[（(]([^）)]+)[）)]/g)].map(m => m[1].trim());
-          const variantNote = bracketMatches.join("、");
-          const cleanTitle = rawName.replace(/[（(][^）)]+[）)]/g, "").trim();
-          const parts = cleanTitle.split(">");
-          const orig = (parts[0] || "").trim();
-          const dest = (parts[1] || parts[0] || "").trim();
-          const isSpecial = Boolean(variantNote) || Number(x.specialRoute) === 1 || Number(x.overnightRoute) === 1;
+          const rawC = String(x.routeName_c || "").trim();
+          const rawS = String(x.routeName_s || rawC).trim();
+          const rawE = String(x.routeName_e || rawC).trim();
+
+          const notesC = [...rawC.matchAll(/[（(]([^）)]+)[）)]/g)].map(m => m[1].trim()).join("、");
+          const notesS = [...rawS.matchAll(/[（(]([^）)]+)[）)]/g)].map(m => m[1].trim()).join("、");
+          const notesE = [...rawE.matchAll(/[（(]([^）)]+)[）)]/g)].map(m => m[1].trim()).join(", ");
+
+          const cleanC = rawC.replace(/[（(][^）)]+[）)]/g, "").trim().split(">");
+          const cleanS = rawS.replace(/[（(][^）)]+[）)]/g, "").trim().split(">");
+          const cleanE = rawE.replace(/[（(][^）)]+[）)]/g, "").trim().split(">");
+
+          const isSpecial = Boolean(notesC) || Number(x.specialRoute) === 1 || Number(x.overnightRoute) === 1;
           list.push({
             co: "NLB",
-            coName: "嶼巴",
+            isLwb: false,
             route: x.routeNo,
             bound: "O",
             nlbId: String(x.routeId),
             isSpecial,
-            variantNote: variantNote || (Number(x.specialRoute) === 1 ? "特別班次" : (Number(x.overnightRoute) === 1 ? "通宵班次" : "")),
-            orig,
-            dest,
+            variantNote_tc: notesC || (Number(x.specialRoute) === 1 ? "特別班次" : ""),
+            variantNote_sc: notesS || (Number(x.specialRoute) === 1 ? "特别班次" : ""),
+            variantNote_en: notesE || (Number(x.specialRoute) === 1 ? "Special Departure" : ""),
+            orig_tc: (cleanC[0] || "").trim(),
+            dest_tc: (cleanC[1] || cleanC[0] || "").trim(),
+            orig_sc: (cleanS[0] || "").trim(),
+            dest_sc: (cleanS[1] || cleanS[0] || "").trim(),
+            orig_en: (cleanE[0] || "").trim(),
+            dest_en: (cleanE[1] || cleanE[0] || "").trim(),
             fare: ""
           });
         });
@@ -1060,9 +1235,9 @@
         (res.data || []).forEach(row => {
           const key = `KMB_${row.route}_${row.bound}_${row.service_type}`;
           const st = kmbStopsMap.get(row.stop);
-          const name = st ? st.name_tc : "";
+          const names = st ? `${st.name_tc} ${st.name_sc || ""} ${st.name_en || ""}` : "";
           if (!grouped.has(key)) grouped.set(key, []);
-          if (name) grouped.get(key).push(name);
+          if (names) grouped.get(key).push(names);
         });
         grouped.forEach((arr, key) => routeStopNamesMap.set(key, arr.join(" ")));
         if (p2pActive) applyFilterAndRender(true);
@@ -1113,11 +1288,11 @@
     } else {
       filteredRoutes = baseList.filter(item => {
         if (!q) return true;
-        return item.route.toUpperCase() === q ||
-               item.route.toUpperCase().includes(q) ||
-               item.orig.toUpperCase().includes(q) ||
-               item.dest.toUpperCase().includes(q) ||
-               (item.variantNote && item.variantNote.toUpperCase().includes(q));
+        const searchable = [
+          item.route, item.orig_tc, item.dest_tc, item.orig_sc, item.dest_sc,
+          item.orig_en, item.dest_en, item.variantNote_tc, item.variantNote_en
+        ].filter(Boolean).join(" ").toUpperCase();
+        return searchable.includes(q);
       });
       filteredRoutes.sort((a, b) => {
         if (q) {
@@ -1146,17 +1321,21 @@
       const card = document.createElement("div");
       card.className = "route-card";
       const coCls = r.co === "KMB" ? "co-kmb" : r.co === "CTB" ? "co-ctb" : r.co === "MTR" ? "co-mtr" : "co-nlb";
-      const coLabel = coDisplayName(r.co, r.coName);
+      const coLabel = coDisplayName(r.co, r.isLwb);
+      const origName = pickLocText(r, "orig");
+      const destName = pickLocText(r, "dest");
+      const varNote = pickLocText(r, "variantNote");
       const fromTail = tr("fromSuffix") ? ` ${tr("fromSuffix")}` : "";
+
       card.innerHTML = `
         <div class="route-badge-col">
           <div class="route-badge ${coCls}">${r.route}</div>
           ${r.isSpecial ? `<span class="special-pill-mini">${tr("specialBadge")}</span>` : ""}
         </div>
         <div class="route-info">
-          <div class="route-dest"><span>${tr("toPrefix")}</span>${r.dest}</div>
-          <div class="route-orig">${tr("fromPrefix")} ${r.orig}${fromTail}</div>
-          ${r.variantNote ? `<div class="route-subnote">${r.variantNote}</div>` : ""}
+          <div class="route-dest"><span>${tr("toPrefix")}</span>${destName}</div>
+          <div class="route-orig">${tr("fromPrefix")} ${origName}${fromTail}</div>
+          ${varNote ? `<div class="route-subnote">${varNote}</div>` : ""}
           ${r.matchTag ? `<span class="match-tag">${r.matchTag}</span>` : ""}
         </div>
         <div class="route-meta">
@@ -1184,8 +1363,8 @@
 
     document.getElementById("homeView").style.display = "none";
     document.getElementById("detailView").style.display = "block";
-    document.getElementById("detailTitle").textContent = `${routeObj.route} ${tr("toPrefix")} ${routeObj.dest}`;
-    document.getElementById("detailSub").textContent = `${coDisplayName(routeObj.co, routeObj.coName)} · ...`;
+    document.getElementById("detailTitle").textContent = `${routeObj.route} ${tr("toPrefix")} ${pickLocText(routeObj, "dest")}`;
+    document.getElementById("detailSub").textContent = `${coDisplayName(routeObj.co, routeObj.isLwb)} · ...`;
     document.getElementById("stopList").innerHTML = "";
     window.scrollTo({ top: 0, behavior: "instant" });
 
@@ -1224,8 +1403,8 @@
     if (!activeRoute) return;
     if (activeRoute.co === "NLB") {
       const variants = allRoutes.filter(x => x.co === "NLB" && x.route === activeRoute.route);
-      const rev = variants.find(x => x.nlbId !== activeRoute.nlbId && x.orig === activeRoute.dest && x.isSpecial === activeRoute.isSpecial) ||
-                  variants.find(x => x.nlbId !== activeRoute.nlbId && x.orig === activeRoute.dest) ||
+      const rev = variants.find(x => x.nlbId !== activeRoute.nlbId && x.orig_tc === activeRoute.dest_tc && x.isSpecial === activeRoute.isSpecial) ||
+                  variants.find(x => x.nlbId !== activeRoute.nlbId && x.orig_tc === activeRoute.dest_tc) ||
                   variants.find(x => x.nlbId !== activeRoute.nlbId);
       if (rev) openRouteDetail(rev, false);
       return;
@@ -1239,6 +1418,7 @@
     if (opposite) openRouteDetail(opposite, false);
   }
 
+  // ====== 3. 載入三語沿線分站（name_tc / name_sc / name_en） ======
   async function loadStopsAndEtas() {
     if (!activeRoute) return;
     const r = activeRoute;
@@ -1254,12 +1434,18 @@
           let info = kmbStopsMap.get(item.stop);
           if (!info) {
             const sRes = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${item.stop}`).then(x => x.json()).catch(() => ({}));
-            info = sRes.data || { name_tc: `${idx + 1}`, lat: 22.3964, long: 113.9725 };
+            info = sRes.data || { name_tc: `分站 ${idx + 1}`, name_en: `Stop ${idx + 1}`, lat: 22.3964, long: 113.9725 };
             kmbStopsMap.set(item.stop, info);
           }
           return {
-            seq: idx + 1, stopId: item.stop, name: info.name_tc,
-            lat: Number(info.lat), lng: Number(info.long), etas: []
+            seq: idx + 1,
+            stopId: item.stop,
+            name_tc: info.name_tc,
+            name_sc: info.name_sc || info.name_tc,
+            name_en: info.name_en || info.name_tc,
+            lat: Number(info.lat),
+            lng: Number(info.long),
+            etas: []
           };
         }));
       } else if (r.co === "CTB") {
@@ -1268,14 +1454,20 @@
         const list = res.data || [];
         stops = await Promise.all(list.map(async (item, idx) => {
           const sRes = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/stop/${item.stop}`).then(x => x.json()).catch(() => ({}));
-          const info = sRes.data || { name_tc: `${idx + 1}`, lat: 22.28, long: 114.17 };
+          const info = sRes.data || { name_tc: `分站 ${idx + 1}`, name_en: `Stop ${idx + 1}`, lat: 22.28, long: 114.17 };
           return {
-            seq: idx + 1, stopId: item.stop, name: info.name_tc,
-            lat: Number(info.lat), lng: Number(info.long), etas: []
+            seq: idx + 1,
+            stopId: item.stop,
+            name_tc: info.name_tc,
+            name_sc: info.name_sc || info.name_tc,
+            name_en: info.name_en || info.name_tc,
+            lat: Number(info.lat),
+            lng: Number(info.long),
+            etas: []
           };
         }));
-        if (stops.length >= 2 && stops[0].name === stops[stops.length - 1].name) {
-          document.getElementById("detailTitle").textContent = `${r.route} ${tr("toPrefix")} ${r.dest} ${tr("circSuffix")}`;
+        if (stops.length >= 2 && stops[0].name_tc === stops[stops.length - 1].name_tc) {
+          document.getElementById("detailTitle").textContent = `${r.route} ${tr("toPrefix")} ${pickLocText(r, "dest")} ${tr("circSuffix")}`;
         }
       } else if (r.co === "MTR") {
         const dir = r.bound === "O" ? "U" : "D";
@@ -1307,11 +1499,15 @@
           const lat = p1[0] + (p2[0] - p1[0]) * segRatio;
           const lng = p1[1] + (p2[1] - p1[1]) * segRatio;
           const stopCode = String(s.busStopId || "").trim().toUpperCase();
-          const fallbackName = idx === 0 ? r.orig : (idx === targetStops.length - 1 ? r.dest : `${r.route} #${idx + 1}`);
+          const trNames = MTR_STOP_NAMES[stopCode];
+          const fallbackTc = idx === 0 ? r.orig_tc : (idx === targetStops.length - 1 ? r.dest_tc : `${r.route} 第 ${idx + 1} 站`);
+          const fallbackEn = idx === 0 ? r.orig_en : (idx === targetStops.length - 1 ? r.dest_en : `${r.route} Stop ${idx + 1}`);
           return {
             seq: idx + 1,
             stopId: s.busStopId,
-            name: s.busStopName || MTR_STOP_NAMES[stopCode] || fallbackName,
+            name_tc: s.busStopName || (trNames ? trNames[0] : fallbackTc),
+            name_sc: s.busStopName || (trNames ? trNames[1] : fallbackTc),
+            name_en: (trNames ? trNames[2] : fallbackEn),
             lat,
             lng,
             etas
@@ -1320,8 +1516,14 @@
       } else if (r.co === "NLB" && r.nlbId) {
         const res = await fetch(`https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId=${r.nlbId}`).then(x => x.json());
         stops = (res.stops || []).map((s, idx) => ({
-          seq: idx + 1, stopId: s.stopId, name: s.stopName_c,
-          lat: Number(s.latitude), lng: Number(s.longitude), etas: []
+          seq: idx + 1,
+          stopId: s.stopId,
+          name_tc: s.stopName_c,
+          name_sc: s.stopName_s || s.stopName_c,
+          name_en: s.stopName_e || s.stopName_c,
+          lat: Number(s.latitude),
+          lng: Number(s.longitude),
+          etas: []
         }));
       }
     } catch (e) {
@@ -1338,7 +1540,8 @@
       });
       nearestStopIdx = nearIdx;
       expandedStopIdx = nearIdx;
-      document.getElementById("detailSub").textContent = `${tr("nearestLabel")}：${nearIdx + 1}. ${stops[nearIdx].name} (${minD.toFixed(1)} ${tr("kmUnit")})`;
+      const nearName = pickLocText(stops[nearIdx], "name");
+      document.getElementById("detailSub").textContent = `${tr("nearestLabel")}：${nearIdx + 1}. ${nearName} (${minD.toFixed(1)} ${tr("kmUnit")})`;
       await drawRouteOnMap(stops, false);
       await fetchStopEta(expandedStopIdx);
     } else {
@@ -1363,7 +1566,7 @@
         const dir = r.bound;
         stop.etas = (res.data || [])
           .filter(x => x.dir === dir && x.eta)
-          .map(x => parseIsoEta(x.eta, x.rmk_tc))
+          .map(x => parseIsoEta(x.eta, { tc: x.rmk_tc, sc: x.rmk_sc, en: x.rmk_en }))
           .filter(Boolean)
           .slice(0, 3);
       } else if (r.co === "CTB") {
@@ -1371,13 +1574,13 @@
         const dir = r.bound;
         stop.etas = (res.data || [])
           .filter(x => x.dir === dir && x.eta)
-          .map(x => parseIsoEta(x.eta, x.rmk_tc))
+          .map(x => parseIsoEta(x.eta, { tc: x.rmk_tc, sc: x.rmk_sc, en: x.rmk_en }))
           .filter(Boolean)
           .slice(0, 3);
       } else if (r.co === "NLB" && r.nlbId) {
         const res = await fetch(`https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId=${r.nlbId}&stopId=${stop.stopId}&language=zh`).then(x => x.json());
         stop.etas = (res.estimatedArrivals || [])
-          .map(x => parseIsoEta(x.estimatedArrivalTime, x.routeVariantName))
+          .map(x => parseIsoEta(x.estimatedArrivalTime, { tc: x.routeVariantName, sc: x.routeVariantName, en: "Real-time" }))
           .filter(Boolean)
           .slice(0, 3);
       }
@@ -1387,24 +1590,29 @@
   function renderStops() {
     const list = document.getElementById("stopList");
     const coCls = activeRoute.co === "KMB" ? "co-kmb" : activeRoute.co === "CTB" ? "co-ctb" : activeRoute.co === "MTR" ? "co-mtr" : "co-nlb";
-    const coLabel = coDisplayName(activeRoute.co, activeRoute.coName);
+    const coLabel = coDisplayName(activeRoute.co, activeRoute.isLwb);
 
     list.innerHTML = activeStops.map((s, idx) => {
       const isExp = idx === expandedStopIdx;
+      const stopLabel = pickLocText(s, "name");
 
       const etaHtml = isExp ? `
         <div class="eta-box">
-          ${s.etas && s.etas.length ? s.etas.map((e, k) => `
-            <div class="eta-row">
-              <div class="eta-time-group">
-                <span class="eta-rank">${k + 1}</span>
-                <span class="eta-clock">${e.clock}</span>
-                <span class="eta-co ${coCls}">${coLabel}</span>
-                <span class="eta-remark">${e.remark}</span>
+          ${s.etas && s.etas.length ? s.etas.map((e, k) => {
+            const minsLabel = e.mins === 0 ? tr("imminent") : `${e.mins} ${tr("minsSuffix")}`;
+            const rmkLabel = pickLocText(e, "remark");
+            return `
+              <div class="eta-row">
+                <div class="eta-time-group">
+                  <span class="eta-rank">${k + 1}</span>
+                  <span class="eta-clock">${e.clock}</span>
+                  <span class="eta-co ${coCls}">${coLabel}</span>
+                  <span class="eta-remark">${rmkLabel}</span>
+                </div>
+                <div class="eta-mins">${minsLabel}</div>
               </div>
-              <div class="eta-mins">${e.minsText}</div>
-            </div>
-          `).join("") : `<div class="eta-row"><span class="eta-remark">${tr("noEta")}</span></div>`}
+            `;
+          }).join("") : `<div class="eta-row"><span class="eta-remark">${tr("noEta")}</span></div>`}
           <div class="action-grid">
             <button class="act-btn" onclick="manualRefresh()">${tr("btnRefresh")}</button>
             <button class="act-btn nav-primary" onclick="openExternalMap('walk', activeStops[${idx}])">${tr("btnWalk")}</button>
@@ -1419,7 +1627,7 @@
           <div class="stop-header" onclick="selectStop(${idx})">
             <div class="stop-left">
               <div class="stop-seq">${s.seq}</div>
-              <div class="stop-name">${s.name}</div>
+              <div class="stop-name">${stopLabel}</div>
               ${idx === nearestStopIdx ? `<span class="near-badge">${tr("nearestLabel")}</span>` : ""}
             </div>
             <span class="dist-badge">📍 ${(s.distKm || 0).toFixed(1)} ${tr("kmUnit")}</span>
@@ -1498,6 +1706,7 @@
 
     validStops.forEach((s, i) => {
       const isSelected = (i === expandedStopIdx);
+      const stopLabel = pickLocText(s, "name");
       const marker = L.circleMarker([s.lat, s.lng], {
         radius: isSelected ? 9 : 5,
         color: "#ffffff",
@@ -1506,14 +1715,14 @@
         fillOpacity: 1
       });
       if (isSelected) {
-        marker.bindTooltip(`${s.seq}. ${s.name}`, {
+        marker.bindTooltip(`${s.seq}. ${stopLabel}`, {
           permanent: true,
           direction: "top",
           offset: [0, -8],
           className: "stop-pin-label"
         });
       } else {
-        marker.bindTooltip(`${s.seq}. ${s.name}`);
+        marker.bindTooltip(`${s.seq}. ${stopLabel}`);
       }
       marker.on("click", () => selectStop(i));
       marker.addTo(markersLayer);
@@ -1566,7 +1775,7 @@
 
   function setCoFilter(co, btn) {
     currentCo = co;
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("#coTabs .tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     applyFilterAndRender(true);
   }
@@ -1605,6 +1814,7 @@
     if (entries[0].isIntersecting) renderMoreRoutes();
   }).observe(document.getElementById("loadSentinel"));
 
+  renderQuickAndPresets();
   requestGPS();
   loadAllRoutes();
 </script>
