@@ -19,6 +19,7 @@
       --ctb: #ca8a04;
       --mtr: #0284c7;
       --nlb: #059669;
+      --joint: #7c3aed;
       --gmap: #2563eb;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
@@ -181,6 +182,7 @@
     .co-ctb { background: var(--ctb); }
     .co-mtr { background: var(--mtr); }
     .co-nlb { background: var(--nlb); }
+    .co-joint { background: linear-gradient(135deg, #e11d48 0%, #ca8a04 100%); }
 
     .special-pill-mini {
       font-size: 10px; font-weight: 800; color: #b45309; background: #fef3c7;
@@ -331,7 +333,7 @@
       padding: 3px 8px; border-radius: 999px; flex-shrink: 0;
     }
 
-    /* 附近路線面板（顯示：咩站、距離、咩路線、咩時間） */
+    /* 附近路線面板 */
     .nearby-panel {
       margin-top: 10px;
       background: var(--subcard);
@@ -481,13 +483,13 @@
     </div>
   </div>
 
-  <!-- 主頁：路線搜尋、點對點與常規＋特別班次列表 -->
+  <!-- 主頁：路線搜尋、點對點與聯營／常規＋特別班次列表 -->
   <div id="homeView">
     <div class="search-card">
       <div class="search-row">
         <div class="search-box">
           <span>🔍</span>
-          <input id="searchInput" type="text" placeholder="輸入路線號碼或目的地 (如 1 / B1 / 1M)" oninput="onSearchInput()" />
+          <input id="searchInput" type="text" placeholder="輸入路線號碼或目的地 (如 103 / 1 / B1)" oninput="onSearchInput()" />
           <button id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
         </div>
         <button class="pill-btn" id="p2pToggleBtn" onclick="toggleP2pPanel()">🧭 點對點</button>
@@ -556,7 +558,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v11.1 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v11.2 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer" id="disclaimerText">
       非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。
@@ -576,7 +578,7 @@
       gpsLocked: "● 已鎖定你嘅實時位置",
       themeDark: "🌙 黑",
       themeLight: "☀️ 光",
-      searchPlaceholder: "輸入路線號碼或目的地 (如 1 / B1 / 1M)",
+      searchPlaceholder: "輸入路線號碼或目的地 (如 103 / 1 / B1)",
       p2pBtn: "🧭 點對點",
       p2pOrigPlaceholder: "起點 (如 元朗廣場 / 欣田邨)",
       p2pDestPlaceholder: "終點 (如 灣仔碼頭 / 天平邨)",
@@ -590,9 +592,9 @@
       coNlb: "嶼巴",
       quickLabel: "⚡ 快選：",
       quickItems: [
-        ["1", "1 號線(九/城/嶼)"],
+        ["103", "103 聯營線"],
+        ["1", "1 號線"],
         ["B1", "B1 落馬洲"],
-        ["1M", "1M 跑馬地"],
         ["53", "53 荃灣/元朗"],
         ["960", "960 灣仔會展"]
       ],
@@ -609,7 +611,8 @@
       nearbyBtn: "📍 附近路線",
       nearbyTitle: "附近巴士站、路線與到站時間",
       nearbyLoading: "正在搜尋附近巴士站與實時班次...",
-      nearbyEmpty: "附近暫無其他巴士站或實時班次",
+      nearbyEmpty: "附近暫無其他巴士站",
+      noLiveEta: "暫無實時班次",
       specialBadge: "特別班次",
       toPrefix: "往",
       fromPrefix: "由",
@@ -638,7 +641,7 @@
       gpsLocked: "● 已锁定你的实时位置",
       themeDark: "🌙 黑",
       themeLight: "☀️ 光",
-      searchPlaceholder: "输入路线号码或目的地 (如 1 / B1 / 1M)",
+      searchPlaceholder: "输入路线号码或目的地 (如 103 / 1 / B1)",
       p2pBtn: "🧭 点对点",
       p2pOrigPlaceholder: "起点 (如 元朗广场 / 欣田邨)",
       p2pDestPlaceholder: "终点 (如 湾仔码头 / 天平邨)",
@@ -652,9 +655,9 @@
       coNlb: "屿巴",
       quickLabel: "⚡ 快选：",
       quickItems: [
-        ["1", "1 号线(九/城/屿)"],
+        ["103", "103 联营线"],
+        ["1", "1 号线"],
         ["B1", "B1 落马洲"],
-        ["1M", "1M 跑马地"],
         ["53", "53 荃湾/元朗"],
         ["960", "960 湾仔会展"]
       ],
@@ -671,7 +674,8 @@
       nearbyBtn: "📍 附近路线",
       nearbyTitle: "附近巴士站、路线与到站时间",
       nearbyLoading: "正在搜索附近巴士站与实时班次...",
-      nearbyEmpty: "附近暂无其他巴士站或实时班次",
+      nearbyEmpty: "附近暂无其他巴士站",
+      noLiveEta: "暂无实时班次",
       specialBadge: "特别班次",
       toPrefix: "往",
       fromPrefix: "由",
@@ -700,7 +704,7 @@
       gpsLocked: "● Live GPS locked",
       themeDark: "🌙 Dark",
       themeLight: "☀️ Light",
-      searchPlaceholder: "Route or destination (e.g. 1 / B1 / 1M)",
+      searchPlaceholder: "Route or destination (e.g. 103 / 1 / B1)",
       p2pBtn: "🧭 P2P",
       p2pOrigPlaceholder: "Origin (e.g. Yuen Long / Tuen Mun)",
       p2pDestPlaceholder: "Destination (e.g. Wan Chai / Sheung Shui)",
@@ -714,9 +718,9 @@
       coNlb: "NLB",
       quickLabel: "⚡ Quick:",
       quickItems: [
-        ["1", "Route 1 (KMB/CTB/NLB)"],
+        ["103", "103 Joint"],
+        ["1", "Route 1"],
         ["B1", "B1 Lok Ma Chau"],
-        ["1M", "1M Happy Valley"],
         ["53", "53 Tsuen Wan / Yuen Long"],
         ["960", "960 Wan Chai"]
       ],
@@ -733,7 +737,8 @@
       nearbyBtn: "📍 Nearby Routes",
       nearbyTitle: "Nearby Stops, Routes & ETA",
       nearbyLoading: "Loading nearby stops & ETAs...",
-      nearbyEmpty: "No nearby stops or ETAs found",
+      nearbyEmpty: "No nearby stops found",
+      noLiveEta: "No live ETA",
       specialBadge: "Special",
       toPrefix: "To",
       fromPrefix: "From",
@@ -768,7 +773,12 @@
     return obj[`${fieldBase}_tc`] || obj[`${fieldBase}_en`] || "";
   }
 
-  function coDisplayName(co, isLwb = false) {
+  function coDisplayName(co, isLwb = false, isJoint = false) {
+    if (isJoint) {
+      if (currentLang === "en") return "KMB / CTB";
+      if (currentLang === "sc") return "九巴/城巴";
+      return "九巴/城巴";
+    }
     if (currentLang === "en") {
       if (co === "KMB") return isLwb ? "LWB" : "KMB";
       if (co === "CTB") return "CTB";
@@ -1082,6 +1092,36 @@
     return String(a.variantNote_tc || "").localeCompare(String(b.variantNote_tc || ""));
   }
 
+  // ====== 2. 合併同一路線號碼＋方向嘅聯營線（如 103 同時有九巴同城巴） ======
+  function mergeJointRoutes(rawList) {
+    const grouped = new Map();
+    rawList.forEach(item => {
+      if (item.co !== "KMB" && item.co !== "CTB") {
+        grouped.set(`${item.co}_${item.route}_${item.bound}_${item.serviceType || "1"}_${item.nlbId || ""}`, item);
+        return;
+      }
+      const key = `JOINT_${item.route}_${item.bound}_${item.serviceType || "1"}`;
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          ...item,
+          isJoint: false,
+          jointCos: [item.co],
+          kmbRouteObj: item.co === "KMB" ? item : null,
+          ctbRouteObj: item.co === "CTB" ? item : null
+        });
+      } else {
+        const existing = grouped.get(key);
+        if (!existing.jointCos.includes(item.co)) {
+          existing.jointCos.push(item.co);
+        }
+        existing.isJoint = existing.jointCos.length > 1;
+        if (item.co === "KMB") existing.kmbRouteObj = item;
+        if (item.co === "CTB") existing.ctbRouteObj = item;
+      }
+    });
+    return Array.from(grouped.values());
+  }
+
   function parseMtrBusEta(busObj, isFirstStop = false) {
     const now = Date.now();
     const rawSec = isFirstStop
@@ -1243,7 +1283,7 @@
       });
     });
 
-    allRoutes = [...mtrList].sort(compareHkRoutes);
+    allRoutes = mergeJointRoutes(mtrList).sort(compareHkRoutes);
     applyFilterAndRender(true);
 
     const tasks = [
@@ -1338,11 +1378,11 @@
       }
     });
 
-    allRoutes = merged.sort(compareHkRoutes);
+    allRoutes = mergeJointRoutes(merged).sort(compareHkRoutes);
     document.getElementById("syncCountText").textContent = `${tr("syncedPrefix")} ${allRoutes.length} ${tr("syncedSuffix")}`;
     applyFilterAndRender(true);
 
-    // 同步九巴站點及路線-分站索引（供附近路線查詢）
+    // 同步九巴站點及路線-分站索引
     fetch("https://data.etabus.gov.hk/v1/transport/kmb/stop")
       .then(r => r.json())
       .then(res => {
@@ -1385,7 +1425,11 @@
     const noticeEl = document.getElementById("p2pNotice");
     noticeEl.style.display = "none";
 
-    let baseList = allRoutes.filter(item => currentCo === "ALL" || item.co === currentCo);
+    let baseList = allRoutes.filter(item => {
+      if (currentCo === "ALL") return true;
+      if (item.jointCos && item.jointCos.includes(currentCo)) return true;
+      return item.co === currentCo;
+    });
 
     if (p2pActive) {
       const exactMatches = [];
@@ -1456,8 +1500,8 @@
     slice.forEach(r => {
       const card = document.createElement("div");
       card.className = "route-card";
-      const coCls = r.co === "KMB" ? "co-kmb" : r.co === "CTB" ? "co-ctb" : r.co === "MTR" ? "co-mtr" : "co-nlb";
-      const coLabel = coDisplayName(r.co, r.isLwb);
+      const coCls = r.isJoint ? "co-joint" : (r.co === "KMB" ? "co-kmb" : r.co === "CTB" ? "co-ctb" : r.co === "MTR" ? "co-mtr" : "co-nlb");
+      const coLabel = coDisplayName(r.co, r.isLwb, r.isJoint);
       const origName = pickLocText(r, "orig");
       const destName = pickLocText(r, "dest");
       const varNote = pickLocText(r, "variantNote");
@@ -1486,7 +1530,7 @@
     renderedCount += slice.length;
   }
 
-  // ====== 2. 附近路線查詢（顯示附近站名、車站距離、路線號碼／終點同實時到站時間） ======
+  // ====== 3. 附近路線查詢（擴大半徑 + 同時支援附近九巴／城巴／沿線站點） ======
   async function toggleNearbyRoutes(idx, event) {
     if (event) event.stopPropagation();
     if (nearbyPanelStopIdx === idx) {
@@ -1504,15 +1548,16 @@
     nearbyPanelData = [];
     renderStops();
 
-    const originLat = userPos.locked ? userPos.lat : baseStop.lat;
-    const originLng = userPos.locked ? userPos.lng : baseStop.lng;
+    const originLat = baseStop.lat;
+    const originLng = baseStop.lng;
 
-    // 先從已載入之九巴站點及目前路線分站中找出 0.8 公里內最近幾個站
     const candidates = [];
+
+    // 1. 同一條路線附近 1.5 公里內其他站
     activeStops.forEach((s, i) => {
       if (i === idx || !s.lat || !s.lng) return;
       const d = calcDistKm(originLat, originLng, s.lat, s.lng);
-      if (d <= 0.8) {
+      if (d <= 1.5) {
         candidates.push({
           stopId: s.stopId,
           co: activeRoute.co,
@@ -1521,16 +1566,18 @@
           name_en: s.name_en,
           lat: s.lat,
           lng: s.lng,
-          distKm: d
+          distKm: d,
+          isCurrentRouteStop: true
         });
       }
     });
 
+    // 2. 九巴全港站點中 1.2 公里內最近站
     kmbStopsMap.forEach((s, stopId) => {
       if (!s.lat || !s.lng) return;
       if (candidates.some(c => c.stopId === stopId)) return;
       const d = calcDistKm(originLat, originLng, s.lat, s.lng);
-      if (d <= 0.6) {
+      if (d <= 1.2) {
         candidates.push({
           stopId,
           co: "KMB",
@@ -1539,7 +1586,8 @@
           name_en: s.name_en || s.name_tc,
           lat: s.lat,
           lng: s.lng,
-          distKm: d
+          distKm: d,
+          isCurrentRouteStop: false
         });
       }
     });
@@ -1550,11 +1598,13 @@
     const results = [];
     for (const st of topStops) {
       const routeItems = [];
+
       if (st.co === "KMB") {
         const linked = (kmbRouteStopsByStop.get(st.stopId) || []).slice(0, 6);
         for (const rt of linked) {
           const routeObj = allRoutes.find(x =>
-            x.co === "KMB" && x.route === rt.route && x.bound === rt.bound && (x.serviceType || "1") === rt.serviceType
+            (x.co === "KMB" || (x.jointCos && x.jointCos.includes("KMB"))) &&
+            x.route === rt.route && x.bound === rt.bound && (x.serviceType || "1") === rt.serviceType
           );
           let nextEta = null;
           try {
@@ -1566,21 +1616,59 @@
           routeItems.push({
             co: "KMB",
             coCls: "co-kmb",
-            coLabel: coDisplayName("KMB", routeObj ? routeObj.isLwb : false),
+            coLabel: coDisplayName("KMB", routeObj ? routeObj.isLwb : false, false),
             route: rt.route,
+            bound: rt.bound,
+            serviceType: rt.serviceType,
             dest: routeObj ? pickLocText(routeObj, "dest") : "",
-            eta: nextEta,
-            routeObj
+            eta: nextEta
           });
         }
+      } else if (st.co === "CTB" && st.stopId) {
+        // 城巴站點直接查該站 ETA 列出附近路線
+        try {
+          const etaRes = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${st.stopId}`).then(x => x.json());
+          const seenRt = new Set();
+          (etaRes.data || []).forEach(row => {
+            if (!row.route || seenRt.has(`${row.route}_${row.dir}`)) return;
+            seenRt.add(`${row.route}_${row.dir}`);
+            if (seenRt.size > 6) return;
+            const routeObj = allRoutes.find(x =>
+              (x.co === "CTB" || (x.jointCos && x.jointCos.includes("CTB"))) &&
+              x.route === row.route && x.bound === row.dir
+            );
+            routeItems.push({
+              co: "CTB",
+              coCls: "co-ctb",
+              coLabel: coDisplayName("CTB", false, false),
+              route: row.route,
+              bound: row.dir,
+              serviceType: "1",
+              dest: routeObj ? pickLocText(routeObj, "dest") : (row.dest_tc || ""),
+              eta: row.eta ? parseIsoEta(row.eta, {}) : null
+            });
+          });
+        } catch (e) {}
       }
 
-      if (routeItems.length > 0) {
-        results.push({
-          stop: st,
-          routes: routeItems
+      // 若該站未有其他路線，亦顯示目前路線作參考
+      if (routeItems.length === 0 && activeRoute) {
+        routeItems.push({
+          co: activeRoute.co,
+          coCls: activeRoute.isJoint ? "co-joint" : (activeRoute.co === "KMB" ? "co-kmb" : "co-ctb"),
+          coLabel: coDisplayName(activeRoute.co, activeRoute.isLwb, activeRoute.isJoint),
+          route: activeRoute.route,
+          bound: activeRoute.bound,
+          serviceType: activeRoute.serviceType || "1",
+          dest: pickLocText(activeRoute, "dest"),
+          eta: null
         });
       }
+
+      results.push({
+        stop: st,
+        routes: routeItems
+      });
     }
 
     nearbyPanelData = results;
@@ -1590,8 +1678,12 @@
 
   function openRouteFromNearby(co, routeNo, bound, serviceType) {
     const found = allRoutes.find(x =>
-      x.co === co && x.route === routeNo && x.bound === bound && (x.serviceType || "1") === String(serviceType || "1")
-    ) || allRoutes.find(x => x.co === co && x.route === routeNo);
+      (x.co === co || (x.jointCos && x.jointCos.includes(co))) &&
+      x.route === routeNo && x.bound === bound && (x.serviceType || "1") === String(serviceType || "1")
+    ) || allRoutes.find(x =>
+      (x.co === co || (x.jointCos && x.jointCos.includes(co))) &&
+      x.route === routeNo
+    );
     if (found) {
       nearbyPanelStopIdx = -1;
       openRouteDetail(found);
@@ -1614,7 +1706,7 @@
     document.getElementById("homeView").style.display = "none";
     document.getElementById("detailView").style.display = "block";
     document.getElementById("detailTitle").textContent = `${routeObj.route} ${tr("toPrefix")} ${pickLocText(routeObj, "dest")}`;
-    document.getElementById("detailSub").textContent = `${coDisplayName(routeObj.co, routeObj.isLwb)} · ...`;
+    document.getElementById("detailSub").textContent = `${coDisplayName(routeObj.co, routeObj.isLwb, routeObj.isJoint)} · ...`;
     document.getElementById("stopList").innerHTML = "";
     window.scrollTo({ top: 0, behavior: "instant" });
 
@@ -1660,7 +1752,6 @@
       return;
     }
     const opposite = allRoutes.find(x =>
-      x.co === activeRoute.co &&
       x.route === activeRoute.route &&
       (x.serviceType || "1") === (activeRoute.serviceType || "1") &&
       x.bound !== activeRoute.bound
@@ -1674,10 +1765,12 @@
     let stops = [];
 
     try {
-      if (r.co === "KMB") {
+      const targetCo = (r.isJoint && r.kmbRouteObj) ? "KMB" : r.co;
+      const targetSvc = (r.isJoint && r.kmbRouteObj) ? (r.kmbRouteObj.serviceType || "1") : (r.serviceType || "1");
+
+      if (targetCo === "KMB") {
         const dir = r.bound === "O" ? "outbound" : "inbound";
-        const svc = r.serviceType || "1";
-        const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${r.route}/${dir}/${svc}`).then(x => x.json());
+        const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${r.route}/${dir}/${targetSvc}`).then(x => x.json());
         const list = res.data || [];
         stops = await Promise.all(list.map(async (item, idx) => {
           let info = kmbStopsMap.get(item.stop);
@@ -1697,7 +1790,7 @@
             etas: []
           };
         }));
-      } else if (r.co === "CTB") {
+      } else if (targetCo === "CTB") {
         const dir = r.bound === "O" ? "outbound" : "inbound";
         const res = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/ctb/${r.route}/${dir}`).then(x => x.json());
         const list = res.data || [];
@@ -1718,7 +1811,7 @@
         if (stops.length >= 2 && stops[0].name_tc === stops[stops.length - 1].name_tc) {
           document.getElementById("detailTitle").textContent = `${r.route} ${tr("toPrefix")} ${pickLocText(r, "dest")} ${tr("circSuffix")}`;
         }
-      } else if (r.co === "MTR") {
+      } else if (targetCo === "MTR") {
         const dir = r.bound === "O" ? "U" : "D";
         const mtrRes = await fetch("https://rt.data.gov.hk/v1/transport/mtr/bus/getSchedule", {
           method: "POST",
@@ -1762,7 +1855,7 @@
             etas
           };
         });
-      } else if (r.co === "NLB" && r.nlbId) {
+      } else if (targetCo === "NLB" && r.nlbId) {
         const res = await fetch(`https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId=${r.nlbId}`).then(x => x.json());
         stops = (res.stops || []).map((s, idx) => ({
           seq: idx + 1,
@@ -1809,8 +1902,9 @@
     if (!r || !stop || r.co === "MTR") return;
 
     try {
-      if (r.co === "KMB") {
-        const svc = r.serviceType || "1";
+      const targetCo = (r.isJoint && r.kmbRouteObj) ? "KMB" : r.co;
+      if (targetCo === "KMB") {
+        const svc = (r.isJoint && r.kmbRouteObj) ? (r.kmbRouteObj.serviceType || "1") : (r.serviceType || "1");
         const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${stop.stopId}/${r.route}/${svc}`).then(x => x.json());
         const dir = r.bound;
         stop.etas = (res.data || [])
@@ -1818,7 +1912,7 @@
           .map(x => parseIsoEta(x.eta, { tc: x.rmk_tc, sc: x.rmk_sc, en: x.rmk_en }))
           .filter(Boolean)
           .slice(0, 3);
-      } else if (r.co === "CTB") {
+      } else if (targetCo === "CTB") {
         const res = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${stop.stopId}/${r.route}`).then(x => x.json());
         const dir = r.bound;
         stop.etas = (res.data || [])
@@ -1826,7 +1920,7 @@
           .map(x => parseIsoEta(x.eta, { tc: x.rmk_tc, sc: x.rmk_sc, en: x.rmk_en }))
           .filter(Boolean)
           .slice(0, 3);
-      } else if (r.co === "NLB" && r.nlbId) {
+      } else if (targetCo === "NLB" && r.nlbId) {
         const res = await fetch(`https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId=${r.nlbId}&stopId=${stop.stopId}&language=zh`).then(x => x.json());
         stop.etas = (res.estimatedArrivals || [])
           .map(x => parseIsoEta(x.estimatedArrivalTime, { tc: x.routeVariantName, sc: x.routeVariantName, en: "Real-time" }))
@@ -1838,8 +1932,8 @@
 
   function renderStops() {
     const list = document.getElementById("stopList");
-    const coCls = activeRoute.co === "KMB" ? "co-kmb" : activeRoute.co === "CTB" ? "co-ctb" : activeRoute.co === "MTR" ? "co-mtr" : "co-nlb";
-    const coLabel = coDisplayName(activeRoute.co, activeRoute.isLwb);
+    const coCls = activeRoute.isJoint ? "co-joint" : (activeRoute.co === "KMB" ? "co-kmb" : activeRoute.co === "CTB" ? "co-ctb" : activeRoute.co === "MTR" ? "co-mtr" : "co-nlb");
+    const coLabel = coDisplayName(activeRoute.co, activeRoute.isLwb, activeRoute.isJoint);
 
     list.innerHTML = activeStops.map((s, idx) => {
       const isExp = idx === expandedStopIdx;
@@ -1858,7 +1952,7 @@
               ? `${Math.round(grp.stop.distKm * 1000)}m`
               : `${grp.stop.distKm.toFixed(1)} ${tr("kmUnit")}`;
             const rtLines = grp.routes.map(rt => {
-              const minsStr = rt.eta ? (rt.eta.mins === 0 ? tr("imminent") : `${rt.eta.mins} ${tr("minsSuffix")}`) : "--";
+              const minsStr = rt.eta ? (rt.eta.mins === 0 ? tr("imminent") : `${rt.eta.mins} ${tr("minsSuffix")}`) : tr("noLiveEta");
               const clockStr = rt.eta ? rt.eta.clock : "";
               return `
                 <div class="nearby-route-line" onclick="openRouteFromNearby('${rt.co}','${rt.route}','${rt.bound}','${rt.serviceType}')">
@@ -1866,7 +1960,7 @@
                     <span class="nearby-rt-chip ${rt.coCls}">${rt.route}</span>
                     <span class="nearby-rt-dest">${tr("toPrefix")} ${rt.dest || ""}</span>
                   </div>
-                  <div class="nearby-rt-eta">${minsStr}<span class="nearby-rt-clock">${clockStr}</span></div>
+                  <div class="nearby-rt-eta">${minsStr}${clockStr ? `<span class="nearby-rt-clock">${clockStr}</span>` : ""}</div>
                 </div>
               `;
             }).join("");
