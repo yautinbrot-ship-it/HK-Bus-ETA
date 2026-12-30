@@ -474,6 +474,73 @@
       font-size: 14px; font-weight: 600; outline: none; margin-bottom: 8px;
     }
 
+    /* 自訂路線鍵盤 */
+    .kbd-panel {
+      display: none; margin-top: 2px; background: var(--subcard);
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 8px;
+    }
+    .kbd-panel.show { display: block; }
+    .kbd-row { display: flex; gap: 5px; margin-bottom: 5px; }
+    .kbd-row:last-child { margin-bottom: 0; }
+    .kbd-key {
+      flex: 1; border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 9px; padding: 10px 0; font-size: 15px; font-weight: 800;
+      cursor: pointer; text-align: center; user-select: none; -webkit-user-select: none;
+    }
+    .kbd-key:active { background: var(--accent); color: #fff; }
+    .kbd-key.fn { background: var(--subcard); font-size: 12.5px; color: var(--accent); }
+
+    /* 車程頁資訊 */
+    .journey-bar {
+      background: var(--card); border-radius: 14px; padding: 9px 12px;
+      box-shadow: var(--shadow); font-size: 12.5px; font-weight: 700;
+      margin-bottom: 9px; display: none; line-height: 1.55;
+    }
+    .journey-bar.show { display: block; }
+    .stop-journey { font-size: 12px; color: var(--gmap); font-weight: 700; margin-top: 5px; }
+
+    /* 到站提示橫額 */
+    .reminder-banner {
+      position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      z-index: 9900; background: #b45309; color: #fff; border-radius: 16px;
+      padding: 13px 15px; font-size: 14.5px; font-weight: 800; line-height: 1.5;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35); display: none;
+    }
+    .reminder-banner.show { display: block; }
+    .reminder-banner button {
+      float: right; border: none; background: rgba(255,255,255,0.25); color: #fff;
+      border-radius: 9px; padding: 4px 10px; font-weight: 900; cursor: pointer;
+    }
+    .remind-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+    .remind-chip {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .remind-chip.on { background: #b45309; color: #fff; border-color: #b45309; }
+
+    /* 附近車站 */
+    .near-stop-card {
+      background: var(--subcard); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .near-stop-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+    .near-stop-name { font-size: 14px; font-weight: 800; }
+    .near-eta-line { font-size: 12px; margin-top: 6px; line-height: 1.7; }
+    .near-eta-line b { color: var(--accent); }
+
+    /* 點對點建議清單 */
+    .p2p-suggest {
+      display: none; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; margin: -4px 0 8px; max-height: 180px; overflow-y: auto;
+    }
+    .p2p-suggest.show { display: block; }
+    .p2p-suggest div { padding: 9px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .p2p-suggest div:last-child { border-bottom: none; }
+    .p2p-result-card {
+      background: var(--subcard); border: 1px solid var(--border); border-radius: 13px;
+      padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-size: 13px; line-height: 1.6;
+    }
+
     .footer-card {
       margin-top: 14px; background: var(--card); border-radius: 18px;
       padding: 11px 14px; box-shadow: var(--shadow); font-size: 12px; color: var(--muted);
@@ -512,6 +579,25 @@
       <button class="pill-btn" onclick="document.getElementById('infoModal').classList.remove('show')">✕</button>
     </div>
     <div id="infoModalBody" class="terms-body"></div>
+  </div>
+</div>
+
+<!-- 到站提示橫額 -->
+<div id="reminderBanner" class="reminder-banner">
+  <button onclick="document.getElementById('reminderBanner').classList.remove('show')">✕</button>
+  <span id="reminderBannerText"></span>
+</div>
+
+<!-- 全畫面附近車站頁 -->
+<div id="nearbyFullscreen" class="fav-fullscreen">
+  <div class="fav-fs-inner">
+    <div class="fav-fs-top">
+      <strong style="font-size:16px;" id="nearbyFsTitle">🚏 附近車站</strong>
+      <button class="back-btn" onclick="closeNearby()">✕ 關閉</button>
+    </div>
+    <div class="fav-fs-scroll">
+      <div id="nearbyList"></div>
+    </div>
   </div>
 </div>
 
@@ -569,7 +655,8 @@
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button class="pill-btn" id="trafficToolBtn" onclick="openInfoModal('traffic')">🚦 路況</button>
           <button class="pill-btn" id="tollToolBtn" onclick="openInfoModal('toll')">💰 隧道收費</button>
-          <button class="pill-btn" id="weatherToolBtn" onclick="openInfoModal('weather')">🌤️ 四城天氣</button>
+          <button class="pill-btn" id="weatherToolBtn" onclick="openInfoModal('weather')">🌤️ 天氣預報</button>
+          <button class="pill-btn" id="nearbyToolBtn" onclick="openNearby()">🚏 附近車站</button>
         </div>
         <span id="miniWeatherPill" style="font-size:11.5px;font-weight:800;color:var(--accent);">HK --°C</span>
       </div>
@@ -589,8 +676,21 @@
     <div class="search-card">
       <div class="search-box">
         <span>🔍</span>
-        <input id="searchInput" type="text" placeholder="輸入路線號碼或目的地 (如 103 / 1 / B1)" oninput="onSearchInput()" />
+        <input id="searchInput" type="text" readonly inputmode="none" autocomplete="off" placeholder="輸入路線號碼或目的地 (如 103 / 1 / B1)" onclick="openKbd()" onfocus="openKbd()" />
         <button id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
+      </div>
+
+      <div id="kbdPanel" class="kbd-panel">
+        <div class="kbd-row" id="kbdLetters1"></div>
+        <div class="kbd-row" id="kbdLetters2"></div>
+        <div class="kbd-row" id="kbdDigits1"></div>
+        <div class="kbd-row" id="kbdDigits2"></div>
+        <div class="kbd-row">
+          <button class="kbd-key fn" style="flex:1.4;" onclick="kbdReset()">RESET</button>
+          <button class="kbd-key" onclick="kbdPress('0')">0</button>
+          <button class="kbd-key fn" onclick="kbdBack()">⌫</button>
+          <button class="kbd-key fn" style="flex:1.4;" onclick="closeKbd()">收起 ▾</button>
+        </div>
       </div>
 
       <div class="tabs-row" id="coTabs">
@@ -630,6 +730,7 @@
         </div>
       </div>
     </div>
+    <div id="journeyBar" class="journey-bar"></div>
     <div id="stopList" class="stop-list"></div>
   </div>
 
@@ -637,7 +738,7 @@
   <div class="footer-card">
     <div class="footer-top">
       <span id="syncCountText">正在同步全港實時路線...</span>
-      <span class="ver-text">v12.1 ✓ · <span id="clockText">--:--:--</span></span>
+      <span class="ver-text">v13.0 ✓ · <span id="clockText">--:--:--</span></span>
     </div>
     <div class="disclaimer">
       <span id="disclaimerText">非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。</span><br/>
@@ -675,15 +776,15 @@
       weatherTop: "🌤 天氣",
       trafficTool: "🚦 路況",
       tollTool: "💰 隧道收費",
-      weatherTool: "🌤️ 四城天氣",
-      trafficTitle: "主要幹線路況及預計通行時間",
+      weatherTool: "🌤️ 天氣預報",
+      trafficTitle: "實時路況",
       tollTitle: "隧道分時段收費",
       tollNote: "按現時時間自動調整之私家車參考收費。",
-      weatherTitle: "四大城市天氣（香港・深圳・珠海・澳門）",
-      weatherLoading: "正在讀取香港、深圳、珠海、澳門天氣...",
+      weatherTitle: "香港天氣預報（香港天文台）",
+      weatherLoading: "正在讀取香港天文台天氣資料...",
       weatherErr: "未能取得天氣資料，請稍後再試。",
-      weatherNote: "數據源自 Open-Meteo，與天文台各區測站可能略有 ~1–2°C 誤差。",
-      p2pModalTitle: "點對點路線（Google Maps）",
+      weatherNote: "數據源自香港天文台開放數據 API。",
+      p2pModalTitle: "點對點路線搜尋",
       p2pOrigPh: "輸入起點（留空＝目前位置）",
       p2pDestPh: "輸入目的地（如 灣仔碼頭 / 屯門市中心）",
       p2pGoBtn: "前往 Google Maps 查詢公共交通",
@@ -706,6 +807,19 @@
       btnRefresh: "⏱️ 刷新", btnWalk: "🚶 行路導航", btnNav: "🧭 路線導航", btnStreet: "🏙️ 街景",
       syncing: "正在同步全港實時路線...", syncedPrefix: "已同步", syncedSuffix: "條全港實時路線",
       disclaimer: "非官方個人開發應用，數據源自香港政府「資料一線通」，預計到站時間僅供參考。",
+      nearbyBtn: "🚏 附近車站", nearbyTitle: "🚏 附近車站",
+      journeyFull: "全程官方行車時間約", journeyUnit: "分鐘", journeySrc: "（運輸署資料）",
+      journeyNote: "逐站時間為估算，僅供參考", segLabel: "車程", etaAtLabel: "預計",
+      remindLabel: "🔔 到站提示", remindUnit: "分鐘", remindArriving: "即將到達",
+      remindSetOk: "已設定", remindCancel: "取消提示",
+      p2pSearchBtn: "🔍 搜尋直達路線", p2pFromHere: "📍 目前位置",
+      p2pOrigPh2: "輸入起點站名（如 屯門市中心）", p2pDestPh2: "輸入目的地站名（如 灣仔碼頭）",
+      p2pNoResult: "找不到直達路線，可試下用 Google Maps 轉乘搜尋。",
+      boardAt: "上車", alightAt: "落車", stopsUnit: "個站", estLabel: "約",
+      jtiTitle: "主要幹道實時行車時間", trafficNewsTitle: "特別交通消息",
+      trafficLoading: "正在讀取運輸署實時路況...", trafficErr: "未能取得路況資料，請稍後再試。",
+      favNextBus: "下一班", favNearestStop: "最近站",
+      wxNow: "現時天氣", wx9day: "九天天氣預報", wxWarn: "天氣警告", wxHum: "濕度", wxRain: "雨量",
       roads: [
         ["三號幹線", "部分擠塞", "jam-yellow", "24 分鐘"],
         ["屯門公路", "車多緩慢", "jam-orange", "35 分鐘"],
@@ -729,15 +843,15 @@
       gpsLocked: "● 已锁定位置",
       themeDark: "🌙 黑", themeLight: "☀️ 光",
       favTop: "⭐ 收藏", p2pTop: "🧭 点对点", weatherTop: "🌤 天气",
-      trafficTool: "🚦 路况", tollTool: "💰 隧道收费", weatherTool: "🌤️ 四城天气",
-      trafficTitle: "主要干线路况及预计通行时间",
+      trafficTool: "🚦 路况", tollTool: "💰 隧道收费", weatherTool: "🌤️ 天气预报",
+      trafficTitle: "实时路况",
       tollTitle: "隧道分时段收费",
       tollNote: "按现时时间自动调整之私家车参考收费。",
-      weatherTitle: "四大城市天气（香港・深圳・珠海・澳门）",
-      weatherLoading: "正在读取香港、深圳、珠海、澳门天气...",
+      weatherTitle: "香港天气预报（香港天文台）",
+      weatherLoading: "正在读取香港天文台天气资料...",
       weatherErr: "未能取得天气资料，请稍后再试。",
-      weatherNote: "数据源自 Open-Meteo，与天文台各区测站可能略有 ~1–2°C 误差。",
-      p2pModalTitle: "点对点路线（Google Maps）",
+      weatherNote: "数据源自香港天文台开放数据 API。",
+      p2pModalTitle: "点对点路线搜寻",
       p2pOrigPh: "输入起点（留空＝当前位置）",
       p2pDestPh: "输入目的地（如 湾仔码头 / 屯门市中心）",
       p2pGoBtn: "前往 Google Maps 查询公共交通",
@@ -758,6 +872,19 @@
       btnRefresh: "⏱️ 刷新", btnWalk: "🚶 步行导航", btnNav: "🧭 路线导航", btnStreet: "🏙️ 街景",
       syncing: "正在同步全港实时路线...", syncedPrefix: "已同步", syncedSuffix: "条全港实时路线",
       disclaimer: "非官方个人开发应用，数据源自香港政府“资料一线通”，预计到站时间仅供参考。",
+      nearbyBtn: "🚏 附近车站", nearbyTitle: "🚏 附近车站",
+      journeyFull: "全程官方行车时间约", journeyUnit: "分钟", journeySrc: "（运输署资料）",
+      journeyNote: "逐站时间为估算，仅供参考", segLabel: "车程", etaAtLabel: "预计",
+      remindLabel: "🔔 到站提示", remindUnit: "分钟", remindArriving: "即将到达",
+      remindSetOk: "已设定", remindCancel: "取消提示",
+      p2pSearchBtn: "🔍 搜寻直达路线", p2pFromHere: "📍 目前位置",
+      p2pOrigPh2: "输入起点站名（如 屯门市中心）", p2pDestPh2: "输入目的地站名（如 湾仔码头）",
+      p2pNoResult: "找不到直达路线，可试下用 Google Maps 转乘搜寻。",
+      boardAt: "上车", alightAt: "落车", stopsUnit: "个站", estLabel: "约",
+      jtiTitle: "主要干道实时行车时间", trafficNewsTitle: "特别交通消息",
+      trafficLoading: "正在读取运输署实时路况...", trafficErr: "未能取得路况资料，请稍后再试。",
+      favNextBus: "下一班", favNearestStop: "最近站",
+      wxNow: "现时天气", wx9day: "九天天气预报", wxWarn: "天气警告", wxHum: "湿度", wxRain: "雨量",
       roads: [
         ["三号干线", "部分挤塞", "jam-yellow", "24 分钟"],
         ["屯门公路", "车多缓慢", "jam-orange", "35 分钟"],
@@ -781,15 +908,15 @@
       gpsLocked: "● GPS locked",
       themeDark: "🌙 Dark", themeLight: "☀️ Light",
       favTop: "⭐ Fav", p2pTop: "🧭 P2P", weatherTop: "🌤 Wth",
-      trafficTool: "🚦 Traffic", tollTool: "💰 Tolls", weatherTool: "🌤️ Weather",
-      trafficTitle: "Major Highways & Estimated Travel Time",
+      trafficTool: "🚦 Traffic", tollTool: "💰 Tolls", weatherTool: "🌤️ Forecast",
+      trafficTitle: "Live Traffic",
       tollTitle: "Time-of-day Tunnel Tolls",
       tollNote: "Reference private car tolls adjusted automatically by current time.",
-      weatherTitle: "4-City Weather (HK・SZ・ZH・MO)",
-      weatherLoading: "Loading Hong Kong, Shenzhen, Zhuhai, Macao weather...",
+      weatherTitle: "HK Weather Forecast (HKO)",
+      weatherLoading: "Loading HKO weather data...",
       weatherErr: "Unable to load weather right now.",
-      weatherNote: "Data from Open-Meteo; may differ slightly (~1–2°C) from HKO stations.",
-      p2pModalTitle: "Point-to-Point (Google Maps)",
+      weatherNote: "Data from Hong Kong Observatory Open Data API.",
+      p2pModalTitle: "Point-to-Point Route Search",
       p2pOrigPh: "Origin (blank = current location)",
       p2pDestPh: "Destination (e.g. Wan Chai Ferry Pier)",
       p2pGoBtn: "Open Transit Route in Google Maps",
@@ -810,6 +937,19 @@
       btnRefresh: "⏱️ Refresh", btnWalk: "🚶 Walk", btnNav: "🧭 Nav", btnStreet: "🏙️ Street",
       syncing: "Syncing HK bus routes...", syncedPrefix: "Synced", syncedSuffix: "HK routes",
       disclaimer: "Unofficial personal app using HKSAR DATA.GOV.HK open data; ETAs are for reference only.",
+      nearbyBtn: "🚏 Nearby Stops", nearbyTitle: "🚏 Nearby Stops",
+      journeyFull: "Official full journey time ~", journeyUnit: "min", journeySrc: "(Transport Dept)",
+      journeyNote: "Per-stop times are estimates, for reference only", segLabel: "Ride", etaAtLabel: "ETA",
+      remindLabel: "🔔 Arrival Alert", remindUnit: "min", remindArriving: "Arriving",
+      remindSetOk: "Alert set", remindCancel: "Cancel alert",
+      p2pSearchBtn: "🔍 Search Direct Routes", p2pFromHere: "📍 Current Location",
+      p2pOrigPh2: "Origin stop (e.g. Tuen Mun Town Centre)", p2pDestPh2: "Destination stop (e.g. Wan Chai Ferry Pier)",
+      p2pNoResult: "No direct route found. Try Google Maps for interchange routes.",
+      boardAt: "Board", alightAt: "Alight", stopsUnit: "stops", estLabel: "~",
+      jtiTitle: "Major Roads Live Journey Time", trafficNewsTitle: "Special Traffic News",
+      trafficLoading: "Loading live traffic from Transport Dept...", trafficErr: "Unable to load traffic data.",
+      favNextBus: "Next", favNearestStop: "Nearest stop",
+      wxNow: "Current Weather", wx9day: "9-Day Forecast", wxWarn: "Warnings", wxHum: "Humidity", wxRain: "Rainfall",
       roads: [
         ["Route 3", "Partly Congested", "jam-yellow", "24 min"],
         ["Tuen Mun Road", "Slow Traffic", "jam-orange", "35 min"],
@@ -999,6 +1139,9 @@
       </div>`).join("") : `<div class="fav-empty">${tr("noFavStops")}</div>`;
   }
 
+  const _origRenderFavPanel = renderFavPanel;
+  renderFavPanel = function() { _origRenderFavPanel(); refreshFavEtas(); };
+
   // ====== 路況 / 隧道收費 / 四城天氣 / 點對點直跳 Google Maps ======
   function getTunnelTollAmount(key) {
     const mins = new Date().getHours() * 60 + new Date().getMinutes();
@@ -1011,8 +1154,10 @@
   }
 
   function launchGoogleMapsP2P() {
-    const orig = document.getElementById("gmP2pOrigin").value.trim();
-    const dest = document.getElementById("gmP2pDest").value.trim();
+    const origEl = document.getElementById("p2pOrigin");
+    const destEl = document.getElementById("p2pDest");
+    const orig = origEl ? origEl.value.trim() : "";
+    const dest = destEl ? destEl.value.trim() : "";
     if (!dest) return;
     const origParam = orig ? encodeURIComponent(orig) : (userPos.locked ? `${userPos.lat},${userPos.lng}` : "");
     const url = origParam
@@ -1032,18 +1177,23 @@
       icon.textContent = "🧭";
       title.textContent = tr("p2pModalTitle");
       body.innerHTML = `
-        <input id="gmP2pOrigin" class="p2p-input" placeholder="${tr("p2pOrigPh")}" />
-        <input id="gmP2pDest" class="p2p-input" placeholder="${tr("p2pDestPh")}" onkeydown="if(event.key==='Enter')launchGoogleMapsP2P()" />
-        <button class="terms-accept-btn" onclick="launchGoogleMapsP2P()">${tr("p2pGoBtn")}</button>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input id="p2pOrigin" class="p2p-input" style="margin-bottom:0;flex:1;" placeholder="${tr("p2pOrigPh2")}" oninput="p2pSuggest('o')" />
+          <button class="pill-btn" onclick="p2pUseHere()">${tr("p2pFromHere")}</button>
+        </div>
+        <div id="p2pSugO" class="p2p-suggest"></div>
+        <input id="p2pDest" class="p2p-input" placeholder="${tr("p2pDestPh2")}" oninput="p2pSuggest('d')" />
+        <div id="p2pSugD" class="p2p-suggest"></div>
+        <button class="terms-accept-btn" onclick="runP2P()">${tr("p2pSearchBtn")}</button>
+        <div id="p2pResults" style="margin-top:10px;"></div>
+        <button class="pill-btn" style="width:100%;margin-top:4px;" onclick="launchGoogleMapsP2P()">${tr("p2pGoBtn")}</button>
       `;
+      p2pSelOrigin = null; p2pSelDest = null;
     } else if (kind === "traffic") {
       icon.textContent = "🚦";
       title.textContent = tr("trafficTitle");
-      body.innerHTML = tr("roads").map(([name, state, cls, mins]) => `
-        <div class="info-row-item">
-          <div style="font-weight:900;font-size:13.5px;">${name} <span class="road-pill ${cls}">${state}</span></div>
-          <div style="font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;">${mins}</div>
-        </div>`).join("");
+      body.innerHTML = `<p>${tr("trafficLoading")}</p>`;
+      loadTrafficInto(body);
     } else if (kind === "toll") {
       icon.textContent = "💰";
       title.textContent = `${tr("tollTitle")} (${new Date().toTimeString().slice(0, 5)})`;
@@ -1059,29 +1209,7 @@
       icon.textContent = "🌤️";
       title.textContent = tr("weatherTitle");
       body.innerHTML = `<p>${tr("weatherLoading")}</p>`;
-      const cities = [
-        { name: currentLang === "en" ? "Hong Kong" : "香港", lat: 22.3193, lon: 114.1694 },
-        { name: currentLang === "en" ? "Shenzhen" : "深圳", lat: 22.5431, lon: 114.0579 },
-        { name: currentLang === "en" ? "Zhuhai" : "珠海", lat: 22.2707, lon: 113.5767 },
-        { name: currentLang === "en" ? "Macao" : (currentLang === "sc" ? "澳门" : "澳門"), lat: 22.1987, lon: 113.5439 }
-      ];
-      try {
-        const list = await Promise.all(cities.map(async c => {
-          const d = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m&timezone=Asia%2FHong_Kong`).then(r => r.json());
-          return { name: c.name, temp: d.current?.temperature_2m, hum: d.current?.relative_humidity_2m };
-        }));
-        body.innerHTML = list.map(it => `
-          <div class="info-row-item">
-            <strong style="font-size:15px;">${it.name}</strong>
-            <div style="text-align:right;font-weight:900;color:var(--accent);">
-              ${it.temp != null ? `${Math.round(it.temp)}°C` : "--"}
-              <span style="font-size:11.5px;color:var(--muted);margin-left:6px;">${it.hum != null ? `${it.hum}%` : ""}</span>
-            </div>
-          </div>`).join("") + `<p style="font-size:11px;color:var(--muted);margin-top:8px;">${tr("weatherNote")}</p>`;
-        if (list[0]?.temp != null) {
-          document.getElementById("miniWeatherPill").textContent = `HK ${Math.round(list[0].temp)}°C`;
-        }
-      } catch { body.innerHTML = `<p>${tr("weatherErr")}</p>`; }
+      loadWeatherInto(body);
     }
   }
 
@@ -1091,6 +1219,8 @@
   let userPos = { lat: 22.3708, lng: 114.1136, locked: false, acc: 0 };
   let gpsWatchId = null;
   let kmbStopsMap = new Map(), ctbStopsMap = new Map(), kmbRouteStopsByStop = new Map();
+  let kmbRouteSeqTotal = new Map(); // "route|bound|serviceType" -> 最大 seq
+  let jointCtbStops = []; // 聯營線: 城巴嗰邊嘅站表 (同頁暫存)
   let activeRoute = null, activeStops = [], expandedStopIdx = 0, nearestStopIdx = 0;
   let countdown = 30;
   let map = null, routeLayer = null, markersLayer = null, userLayer = null, satMode = false;
@@ -1137,7 +1267,55 @@
   }
 
   function normPlaceKey(str) {
-    return String(str || "").replace(/\(.*?\)|（.*?）|巴士總站|總站|碼頭|站|轉車站|公共運輸交匯處/g, "").replace(/[\s\-·]/g, "").slice(0, 4);
+    return String(str || "").replace(/\(.*?\)|（.*?）|巴士總站|總站|碼頭|站|邨|苑|轉車站|公共運輸交匯處/g, "").replace(/[\s\-·]/g, "").slice(0, 4);
+  }
+
+  // ====== 運輸署官方車費/行車時間表 (fares.json, build 階段由 JSON_BUS.json 抽出) ======
+  let FARES = {};
+  function fareNormName(s) {
+    return String(s || "").replace(/\s+/g, "").replace(/(巴士總站|總站)$/, "");
+  }
+  function fareNormNameAlt(s) { // 多試一個版本: 去括號內容
+    return fareNormName(String(s || "").replace(/\(.*?\)|（.*?）/g, ""));
+  }
+  function tdCodesForRoute(r) {
+    if (!r) return [];
+    if (r.isJoint) return ["KMB+CTB", "KMB", "CTB", "LWB+CTB"];
+    if (r.co === "KMB") return r.isLwb ? ["LWB", "LWB+CTB", "KMB"] : ["KMB", "KMB+CTB"];
+    if (r.co === "CTB") return ["CTB", "KMB+CTB", "LWB+CTB"];
+    if (r.co === "MTR") return ["LRTFeeder"];
+    if (r.co === "NLB") return ["NLB"];
+    if (r.co === "DB") return ["DB"];
+    if (r.co === "NR") return ["PI"];
+    return [r.co];
+  }
+  function lookupFare(r) {
+    if (!r || !Object.keys(FARES).length) return null;
+    const codes = tdCodesForRoute(r);
+    const pairs = [
+      [fareNormName(r.orig_tc), fareNormName(r.dest_tc)],
+      [fareNormNameAlt(r.orig_tc), fareNormNameAlt(r.dest_tc)]
+    ];
+    for (const code of codes) {
+      for (const [o, d] of pairs) {
+        const v = FARES[`${code}|${r.route}|${o}|${d}`] || FARES[`${code}|${r.route}|${d}|${o}`];
+        if (v) return { fare: v[0], jt: v[1] };
+      }
+    }
+    return null;
+  }
+  function applyFaresToRoutes() {
+    if (!Object.keys(FARES).length) return;
+    allRoutes.forEach(r => {
+      const hit = lookupFare(r);
+      if (hit && hit.fare != null) r.fare = `$${Number(hit.fare).toFixed(1)}`;
+      if (hit && hit.jt != null) r.journeyTime = hit.jt;
+    });
+  }
+  function loadFares() {
+    fetch("fares.json").then(r => r.ok ? r.json() : null).then(d => {
+      if (d && typeof d === "object") { FARES = d; applyFaresToRoutes(); applyFilterAndRender(true); }
+    }).catch(() => {});
   }
 
   function mergeJointRoutes(rawList) {
@@ -1161,7 +1339,7 @@
     return Array.from(grouped.values());
   }
 
-  function parseIsoEta(isoStr, rmkObj = {}) {
+  function parseIsoEta(isoStr, rmkObj = {}, co = "") {
     if (!isoStr) return null;
     const t = Date.parse(isoStr);
     if (!Number.isFinite(t)) return null;
@@ -1169,6 +1347,8 @@
     const mins = Math.floor(diffSec / 60);
     const d = new Date(t);
     return {
+      ts: t,
+      co,
       clock: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
       mins,
       remark_tc: rmkObj.tc || "實時班次",
@@ -1180,8 +1360,8 @@
   async function loadAllRoutes() {
     const mtrList = [];
     MTR_ROUTES.forEach(([r, otc, dtc, osc, dsc, oen, den]) => {
-      mtrList.push({ co: "MTR", route: r, bound: "O", serviceType: "1", orig_tc: otc, dest_tc: dtc, orig_sc: osc, dest_sc: dsc, orig_en: oen, dest_en: den, fare: "$4.9" });
-      mtrList.push({ co: "MTR", route: r, bound: "I", serviceType: "1", orig_tc: dtc, dest_tc: otc, orig_sc: dsc, dest_sc: osc, orig_en: den, dest_en: oen, fare: "$4.9" });
+      mtrList.push({ co: "MTR", route: r, bound: "O", serviceType: "1", orig_tc: otc, dest_tc: dtc, orig_sc: osc, dest_sc: dsc, orig_en: oen, dest_en: den, fare: "" });
+      mtrList.push({ co: "MTR", route: r, bound: "I", serviceType: "1", orig_tc: dtc, dest_tc: otc, orig_sc: dsc, dest_sc: osc, orig_en: den, dest_en: oen, fare: "" });
     });
 
     allRoutes = mergeJointRoutes([...mtrList, ...SPECIAL_RESIDENT_ROUTES]).sort(compareHkRoutes);
@@ -1226,17 +1406,16 @@
       applyFilterAndRender(true);
     }).catch(() => {});
 
-    fetch("https://rt.data.gov.hk/v2/transport/citybus/stop").then(r => r.json()).then(res => {
-      (res.data || []).forEach(s => ctbStopsMap.set(s.stop, { ...s, lat: Number(s.lat), lng: Number(s.long) }));
-    }).catch(() => {});
-
     fetch("https://data.etabus.gov.hk/v1/transport/kmb/route-stop").then(r => r.json()).then(res => {
       (res.data || []).forEach(row => {
         if (!kmbRouteStopsByStop.has(row.stop)) kmbRouteStopsByStop.set(row.stop, []);
         const arr = kmbRouteStopsByStop.get(row.stop);
         if (!arr.some(x => x.route === row.route && x.bound === row.bound)) {
-          arr.push({ co: "KMB", route: row.route, bound: row.bound, serviceType: String(row.service_type || "1"), stopId: row.stop });
+          arr.push({ co: "KMB", route: row.route, bound: row.bound, serviceType: String(row.service_type || "1"), stopId: row.stop, seq: Number(row.seq || 0) });
         }
+        const tk = `${row.route}|${row.bound}|${String(row.service_type || "1")}`;
+        const sq = Number(row.seq || 0);
+        if (sq > (kmbRouteSeqTotal.get(tk) || 0)) kmbRouteSeqTotal.set(tk, sq);
       });
       updateHomeNearestBox();
       applyFilterAndRender(true);
@@ -1392,6 +1571,7 @@
   }
 
   async function openRouteDetail(routeObj) {
+    closeKbd();
     activeRoute = routeObj;
     document.getElementById("homeView").style.display = "none";
     document.getElementById("detailView").style.display = "block";
@@ -1415,6 +1595,7 @@
   async function loadStopsAndEtas() {
     if (!activeRoute) return;
     const r = activeRoute; let stops = [];
+    jointCtbStops = [];
     try {
       const targetCo = (r.isJoint && r.kmbRouteObj) ? "KMB" : r.co;
       const dir = r.bound === "O" ? "outbound" : "inbound";
@@ -1427,13 +1608,31 @@
       } else if (targetCo === "CTB") {
         const res = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/ctb/${r.route}/${dir}`).then(x => x.json());
         stops = await Promise.all((res.data || []).map(async (item, i) => {
-          const info = ctbStopsMap.get(item.stop) || { name_tc: `站 ${i+1}`, name_en: `Stop ${i+1}`, lat: 22.28, lng: 114.17 };
+          const info = await fetchCtbStopInfo(item.stop);
           return { seq: i + 1, stopId: item.stop, name_tc: info.name_tc, name_sc: info.name_sc || info.name_tc, name_en: info.name_en || info.name_tc, lat: Number(info.lat), lng: Number(info.lng), etas: [] };
         }));
       }
+      if (r.isJoint && r.ctbRouteObj) {
+        try {
+          const cDir = r.ctbRouteObj.bound === "O" ? "outbound" : "inbound";
+          const cres = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/ctb/${r.ctbRouteObj.route}/${cDir}`).then(x => x.json());
+          jointCtbStops = await Promise.all((cres.data || []).map(async item => {
+            const info = await fetchCtbStopInfo(item.stop);
+            return { seq: Number(item.seq || 0), stopId: item.stop, lat: Number(info.lat), lng: Number(info.lng) };
+          }));
+        } catch {}
+      }
     } catch {}
     activeStops = stops;
+    const fareHit = lookupFare(r);
+    const jtTotal = fareHit && fareHit.jt ? Number(fareHit.jt) : (r.journeyTime ? Number(r.journeyTime) : null);
     if (stops.length) {
+      const cum = [0];
+      for (let i = 1; i < stops.length; i++) cum.push(cum[i - 1] + calcDistKm(stops[i - 1].lat, stops[i - 1].lng, stops[i].lat, stops[i].lng));
+      const totalDist = cum[cum.length - 1];
+      stops.forEach((s, i) => {
+        s.cumMins = jtTotal ? (totalDist > 0 ? jtTotal * (cum[i] / totalDist) : jtTotal * (i / Math.max(1, stops.length - 1))) : null;
+      });
       let minD = Infinity, ni = 0;
       stops.forEach((s, i) => { s.distKm = calcDistKm(userPos.lat, userPos.lng, s.lat, s.lng); if (s.distKm < minD) { minD = s.distKm; ni = i; } });
       nearestStopIdx = ni; expandedStopIdx = ni;
@@ -1441,22 +1640,83 @@
       await drawRouteOnMap(stops, false);
       focusStopOnMap(nearestStopIdx);
     }
+    const jb = document.getElementById("journeyBar");
+    if (jtTotal) {
+      jb.innerHTML = `🕐 ${tr("journeyFull")} ${jtTotal} ${tr("journeyUnit")}${tr("journeySrc")} · ${tr("journeyNote")}`;
+      jb.classList.add("show");
+    } else { jb.classList.remove("show"); jb.innerHTML = ""; }
+    const fareStr = fareHit && fareHit.fare != null ? `$${Number(fareHit.fare).toFixed(1)}` : (r.fare || "");
+    document.getElementById("detailSub").textContent = `${coDisplayName(r.co, r.isLwb, r.isJoint)}${fareStr ? ` · ${fareStr}` : ""}`;
     renderStops();
   }
 
+  async function fetchCtbStopInfo(stopId) {
+    if (ctbStopsMap.has(stopId)) return ctbStopsMap.get(stopId);
+    try {
+      const res = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/stop/${stopId}`).then(x => x.json());
+      const d = res.data || {};
+      const info = { name_tc: d.name_tc || "站", name_sc: d.name_sc || d.name_tc || "站", name_en: d.name_en || d.name_tc || "Stop", lat: Number(d.lat), lng: Number(d.long) };
+      ctbStopsMap.set(stopId, info);
+      return info;
+    } catch { return { name_tc: "站", name_sc: "站", name_en: "Stop", lat: NaN, lng: NaN }; }
+  }
+  function findCtbStopFor(stop) {
+    if (!jointCtbStops.length) return null;
+    const bySeq = jointCtbStops.find(x => x.seq === stop.seq);
+    if (bySeq) return bySeq;
+    let best = null, bd = 0.4;
+    jointCtbStops.forEach(x => {
+      if (Number.isFinite(x.lat) && Number.isFinite(stop.lat)) {
+        const d = calcDistKm(stop.lat, stop.lng, x.lat, x.lng);
+        if (d < bd) { bd = d; best = x; }
+      }
+    });
+    return best;
+  }
+  async function fetchKmbEta(stopId, route, serviceType, bound) {
+    const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${stopId}/${route}/${serviceType || "1"}`).then(x => x.json());
+    return (res.data || []).filter(x => x.dir === bound && x.eta)
+      .map(x => parseIsoEta(x.eta, { tc: x.rmk_tc, sc: x.rmk_sc, en: x.rmk_en }, "KMB")).filter(Boolean);
+  }
+  async function fetchCtbEta(stopId, route, bound) {
+    const res = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${stopId}/${route}`).then(x => x.json());
+    const rows = [], notes = [];
+    (res.data || []).filter(x => x.dir === bound).forEach(x => {
+      if (x.eta) {
+        const p = parseIsoEta(x.eta, { tc: x.rmk_tc, sc: x.rmk_sc, en: x.rmk_en }, "CTB");
+        if (p) rows.push(p);
+      } else if (x.rmk_tc) notes.push(currentLang === "en" ? (x.rmk_en || x.rmk_tc) : (currentLang === "sc" ? (x.rmk_sc || x.rmk_tc) : x.rmk_tc));
+    });
+    return { rows, notes };
+  }
   async function fetchStopEta(idx) {
     const r = activeRoute, stop = activeStops[idx];
     if (!r || !stop) return;
+    const rows = [];
+    stop.ctbNote = "";
     try {
-      const targetCo = (r.isJoint && r.kmbRouteObj) ? "KMB" : r.co;
-      if (targetCo === "KMB") {
-        const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${stop.stopId}/${r.route}/${r.serviceType || "1"}`).then(x => x.json());
-        stop.etas = (res.data || []).filter(x => x.dir === r.bound && x.eta).map(x => parseIsoEta(x.eta, { tc: x.rmk_tc, sc: x.rmk_sc, en: x.rmk_en })).filter(Boolean).slice(0, 3);
-      } else if (targetCo === "CTB") {
-        const res = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${stop.stopId}/${r.route}`).then(x => x.json());
-        stop.etas = (res.data || []).filter(x => x.dir === r.bound && x.eta).map(x => parseIsoEta(x.eta, { tc: x.rmk_tc, sc: x.rmk_sc, en: x.rmk_en })).filter(Boolean).slice(0, 3);
+      const hasKmbSide = r.co === "KMB" || (r.isJoint && r.kmbRouteObj);
+      const hasCtbSide = r.co === "CTB" || (r.isJoint && r.ctbRouteObj);
+      if (hasKmbSide) {
+        const kmbObj = (r.isJoint && r.kmbRouteObj) ? r.kmbRouteObj : r;
+        rows.push(...await fetchKmbEta(stop.stopId, kmbObj.route, kmbObj.serviceType, kmbObj.bound));
+      }
+      if (hasCtbSide) {
+        const ctbObj = (r.isJoint && r.ctbRouteObj) ? r.ctbRouteObj : r;
+        let ctbStopId = stop.stopId;
+        if (r.isJoint && r.kmbRouteObj) {
+          const m = findCtbStopFor(stop);
+          ctbStopId = m ? m.stopId : null;
+        }
+        if (ctbStopId) {
+          const c = await fetchCtbEta(ctbStopId, ctbObj.route, ctbObj.bound);
+          rows.push(...c.rows);
+          if (!c.rows.length && c.notes.length) stop.ctbNote = c.notes[0];
+        }
       }
     } catch {}
+    rows.sort((a, b) => a.ts - b.ts);
+    stop.etas = rows.slice(0, 4);
   }
 
   function renderStops() {
@@ -1466,16 +1726,34 @@
     list.innerHTML = activeStops.map((s, idx) => {
       const isExp = idx === expandedStopIdx;
       const saved = isStopFavorited(s, activeRoute);
+      const board = activeStops[expandedStopIdx];
+      let journeyLine = "";
+      if (board && s.cumMins != null && board.cumMins != null) {
+        const rel = Math.round(s.cumMins - board.cumMins);
+        if (rel > 0) {
+          const baseTs = (board.etas && board.etas[0] && board.etas[0].ts) || Date.now();
+          const t2 = new Date(baseTs + rel * 60000);
+          const clk = `${String(t2.getHours()).padStart(2, "0")}:${String(t2.getMinutes()).padStart(2, "0")}`;
+          journeyLine = `<div class="stop-journey">🕐 ${tr("segLabel")}：${rel} ${tr("journeyUnit")} · ${tr("etaAtLabel")} ${clk}</div>`;
+        }
+      }
       const etaHtml = isExp ? `<div class="eta-box">
-        ${s.etas?.length ? s.etas.map((e, k) => `<div class="eta-row">
-          <div class="eta-time-group"><span class="eta-rank">${k+1}</span><span class="eta-clock">${e.clock}</span><span class="eta-co ${coCls}">${coLabel}</span><span class="eta-remark">${pickLocText(e, "remark")}</span></div>
-          <div class="eta-mins">${e.mins === 0 ? tr("imminent") : `${e.mins} ${tr("minsSuffix")}`}</div></div>`).join("") : `<div class="eta-row"><span class="eta-remark">${tr("noEta")}</span></div>`}
+        ${s.etas?.length ? s.etas.map((e, k) => {
+          const rowCls = e.co === "CTB" ? "co-ctb" : (e.co === "KMB" ? "co-kmb" : coCls);
+          const rowLabel = e.co ? coDisplayName(e.co, activeRoute.isLwb, false) : coLabel;
+          return `<div class="eta-row">
+          <div class="eta-time-group"><span class="eta-rank">${k+1}</span><span class="eta-clock">${e.clock}</span><span class="eta-co ${rowCls}">${rowLabel}</span><span class="eta-remark">${pickLocText(e, "remark")}</span></div>
+          <div class="eta-mins">${e.mins === 0 ? tr("imminent") : `${e.mins} ${tr("minsSuffix")}`}</div></div>`;
+        }).join("") : `<div class="eta-row"><span class="eta-remark">${tr("noEta")}</span></div>`}
+        ${s.ctbNote ? `<div class="eta-row"><span class="eta-remark">🚌 ${s.ctbNote}</span></div>` : ""}
         <div class="action-grid">
           <button class="act-btn" onclick="manualRefresh()">${tr("btnRefresh")}</button>
           <button class="act-btn nav-primary" onclick="window.location.href='google.navigation:q=${s.lat},${s.lng}&mode=w'">${tr("btnWalk")}</button>
           <button class="act-btn nav-primary" onclick="window.location.href='google.navigation:q=${s.lat},${s.lng}&mode=d'">${tr("btnNav")}</button>
           <button class="act-btn" onclick="window.location.href='google.streetview:cbll=${s.lat},${s.lng}'">${tr("btnStreet")}</button>
-        </div></div>` : "";
+        </div>
+        ${typeof reminderRowHtml === "function" ? reminderRowHtml(idx) : ""}
+        </div>` : "";
       return `<div id="stop-card-${idx}" class="stop-card ${isExp ? "expanded" : ""}">
         <div class="stop-header" onclick="selectStop(${idx})">
           <div class="stop-left"><div class="stop-seq">${s.seq}</div><div class="stop-name">${pickLocText(s, "name")}</div></div>
@@ -1484,7 +1762,7 @@
             <button class="fav-star-btn ${saved ? "saved" : ""}" style="padding:3px 7px;font-size:13px;" onclick="toggleStopFavorite(activeStops[${idx}], event)">${saved ? "★" : "☆"}</button>
             <span class="dist-badge">📍 ${(s.distKm || 0).toFixed(1)} ${tr("kmUnit")}</span>
           </div>
-        </div>${etaHtml}</div>`;
+        </div>${journeyLine}${etaHtml}</div>`;
     }).join("");
   }
 
@@ -1559,25 +1837,505 @@
   }
   async function loadMiniWeather() {
     try {
-      const d = await fetch("https://api.open-meteo.com/v1/forecast?latitude=22.3193&longitude=114.1694&current=temperature_2m&timezone=Asia%2FHong_Kong").then(r => r.json());
-      if (d.current?.temperature_2m != null) document.getElementById("miniWeatherPill").textContent = `HK ${Math.round(d.current.temperature_2m)}°C`;
+      const d = await fetch(`https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=${currentLang === "en" ? "en" : (currentLang === "sc" ? "sc" : "tc")}`).then(r => r.json());
+      const t = (d.temperature?.data || []).find(x => /天文台|Observatory/.test(x.place || "")) || (d.temperature?.data || [])[0];
+      if (t && t.value != null) document.getElementById("miniWeatherPill").textContent = `HK ${Math.round(t.value)}°C`;
     } catch {}
   }
 
   setInterval(() => {
     document.getElementById("clockText").textContent = new Date().toTimeString().slice(0, 8);
     countdown--;
-    if (countdown <= 0) { countdown = 30; manualRefresh(); }
+    if (countdown <= 0) { countdown = 30; manualRefresh(); if (document.getElementById("favFullscreen").classList.contains("show")) refreshFavEtas(); }
     document.getElementById("countdown").textContent = countdown;
   }, 1000);
 
   new IntersectionObserver(e => { if (e[0].isIntersecting) renderMoreRoutes(); }).observe(document.getElementById("loadSentinel"));
 
+
+  // ================= v13.0 新功能 =================
+  // ====== 自訂路線鍵盤 ======
+  function buildKbd() {
+    const L1 = ["A","B","C","D","E","F","H","K"], L2 = ["M","N","P","R","S","T","W","X"];
+    const D1 = ["1","2","3","4","5"], D2 = ["6","7","8","9"];
+    const mk = arr => arr.map(k => `<button class="kbd-key" onclick="kbdPress('${k}')">${k}</button>`).join("");
+    const e1 = document.getElementById("kbdLetters1"), e2 = document.getElementById("kbdLetters2");
+    const d1 = document.getElementById("kbdDigits1"), d2 = document.getElementById("kbdDigits2");
+    if (e1) e1.innerHTML = mk(L1);
+    if (e2) e2.innerHTML = mk(L2);
+    if (d1) d1.innerHTML = mk(D1);
+    if (d2) d2.innerHTML = mk(D2);
+  }
+  function openKbd() { document.getElementById("kbdPanel").classList.add("show"); }
+  function closeKbd() { const p = document.getElementById("kbdPanel"); if (p) p.classList.remove("show"); }
+  function kbdPress(k) {
+    const inp = document.getElementById("searchInput");
+    inp.value = (inp.value || "") + k;
+    onSearchInput();
+  }
+  function kbdBack() {
+    const inp = document.getElementById("searchInput");
+    inp.value = (inp.value || "").slice(0, -1);
+    onSearchInput();
+  }
+  function kbdReset() {
+    const inp = document.getElementById("searchInput");
+    inp.value = "";
+    onSearchInput();
+  }
+
+  // ====== 附近車站 (APP1933 式) ======
+  let unifiedStopsCache = null;
+  function buildUnifiedStops() {
+    if (unifiedStopsCache) return unifiedStopsCache;
+    const out = [];
+    const buckets = new Map();
+    const bkey = (lat, lng) => `${Math.round(lat * 500)}_${Math.round(lng * 500)}`;
+    kmbStopsMap.forEach((s, id) => {
+      if (!Number.isFinite(s.lat) || !Number.isFinite(s.lng)) return;
+      const u = { kmbId: id, ctbId: null, name_tc: s.name_tc, name_sc: s.name_sc || s.name_tc, name_en: s.name_en || s.name_tc, lat: s.lat, lng: s.lng };
+      out.push(u);
+      const k = bkey(s.lat, s.lng);
+      if (!buckets.has(k)) buckets.set(k, []);
+      buckets.get(k).push(u);
+    });
+    ctbStopsMap.forEach((s, id) => {
+      if (!Number.isFinite(s.lat) || !Number.isFinite(s.lng)) return;
+      let merged = null;
+      const bx = Math.round(s.lat * 500), by = Math.round(s.lng * 500);
+      for (let dx = -1; dx <= 1 && !merged; dx++) for (let dy = -1; dy <= 1 && !merged; dy++) {
+        const arr = buckets.get(`${bx + dx}_${by + dy}`) || [];
+        for (const u of arr) {
+          if (!u.ctbId && calcDistKm(s.lat, s.lng, u.lat, u.lng) <= 0.06 && normPlaceKey(u.name_tc) === normPlaceKey(s.name_tc)) { merged = u; break; }
+        }
+      }
+      if (merged) merged.ctbId = id;
+      else out.push({ kmbId: null, ctbId: id, name_tc: s.name_tc, name_sc: s.name_sc || s.name_tc, name_en: s.name_en || s.name_tc, lat: s.lat, lng: s.lng });
+    });
+    unifiedStopsCache = out;
+    return out;
+  }
+  let nearbyExpanded = -1;
+  function openNearby() {
+    nearbyExpanded = -1;
+    document.getElementById("nearbyFsTitle").textContent = tr("nearbyTitle");
+    document.getElementById("nearbyFullscreen").classList.add("show");
+    renderNearbyList();
+  }
+  function closeNearby() { document.getElementById("nearbyFullscreen").classList.remove("show"); }
+  function nearbyStopsSorted() {
+    return buildUnifiedStops()
+      .map(u => ({ ...u, distKm: calcDistKm(userPos.lat, userPos.lng, u.lat, u.lng) }))
+      .filter(u => u.distKm <= 1.5)
+      .sort((a, b) => a.distKm - b.distKm)
+      .slice(0, 15);
+  }
+  function renderNearbyList() {
+    const box = document.getElementById("nearbyList");
+    const stops = nearbyStopsSorted();
+    window._nearbyStops = stops;
+    if (!stops.length) { box.innerHTML = `<div class="fav-empty">${tr("nearbyEmpty")}</div>`; return; }
+    box.innerHTML = stops.map((u, i) => {
+      const routes = u.kmbId ? (kmbRouteStopsByStop.get(u.kmbId) || []) : [];
+      const chips = routes.slice(0, 12).map(rt =>
+        `<button class="near-rt-pill" onclick="event.stopPropagation();openRouteFromNearby('KMB','${rt.route}','${rt.bound}','${rt.serviceType || "1"}')">${rt.route}</button>`).join("");
+      return `<div class="near-stop-card">
+        <div class="near-stop-head" onclick="toggleNearbyStop(${i})">
+          <span class="near-stop-name">🚏 ${pickLocText(u, "name")}</span>
+          <span class="dist-badge">📍 ${u.distKm < 1 ? `${Math.round(u.distKm * 1000)}m` : `${u.distKm.toFixed(1)} ${tr("kmUnit")}`}</span>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;">${chips || `<span style="font-size:11.5px;color:var(--muted);">${tr("nearbyEmpty")}</span>`}</div>
+        <div id="nearEta-${i}" class="near-eta-line"></div>
+      </div>`;
+    }).join("");
+  }
+  async function toggleNearbyStop(i) {
+    const box = document.getElementById(`nearEta-${i}`);
+    if (!box) return;
+    if (nearbyExpanded === i) { box.innerHTML = ""; nearbyExpanded = -1; return; }
+    nearbyExpanded = i;
+    document.querySelectorAll(".near-eta-line").forEach(el => { if (el !== box) el.innerHTML = ""; });
+    const u = (window._nearbyStops || [])[i];
+    if (!u || !u.kmbId) { box.innerHTML = ""; return; }
+    box.innerHTML = `<span style="color:var(--muted);">…</span>`;
+    const routes = (kmbRouteStopsByStop.get(u.kmbId) || []).slice(0, 8);
+    const lines = await Promise.all(routes.map(async rt => {
+      try {
+        const rows = await fetchKmbEta(u.kmbId, rt.route, rt.serviceType, rt.bound);
+        if (!rows.length) return "";
+        const e = rows[0];
+        const destObj = allRoutes.find(x => x.route === rt.route && x.bound === rt.bound);
+        const dest = destObj ? ` ${tr("toPrefix")} ${pickLocText(destObj, "dest")}` : "";
+        return `<div><b>${rt.route}</b>${dest}：${e.clock}（${e.mins === 0 ? tr("imminent") : `${e.mins} ${tr("minsSuffix")}`}）</div>`;
+      } catch { return ""; }
+    }));
+    box.innerHTML = lines.filter(Boolean).join("") || `<span style="color:var(--muted);">${tr("noEta")}</span>`;
+  }
+
+  // ====== 點對點 (app 內直達搜尋) ======
+  var p2pSelOrigin = null, p2pSelDest = null;
+  function p2pPlaceNames() {
+    const names = new Set();
+    kmbStopsMap.forEach(s => { if (s.name_tc) names.add(s.name_tc); });
+    ctbStopsMap.forEach(s => { if (s.name_tc) names.add(s.name_tc); });
+    allRoutes.forEach(r => { if (r.orig_tc) names.add(r.orig_tc); if (r.dest_tc) names.add(r.dest_tc); });
+    return Array.from(names);
+  }
+  function p2pSuggest(which) {
+    const inp = document.getElementById(which === "o" ? "p2pOrigin" : "p2pDest");
+    const sug = document.getElementById(which === "o" ? "p2pSugO" : "p2pSugD");
+    const q = inp.value.trim();
+    if (which === "o") p2pSelOrigin = null; else p2pSelDest = null;
+    if (q.length < 1) { sug.classList.remove("show"); sug.innerHTML = ""; return; }
+    const hits = p2pPlaceNames().filter(n => n.includes(q)).slice(0, 8);
+    if (!hits.length) { sug.classList.remove("show"); sug.innerHTML = ""; return; }
+    sug.innerHTML = hits.map(n => `<div onclick="p2pPick('${which}', '${n.replace(/'/g, "\\'")}')">${n}</div>`).join("");
+    sug.classList.add("show");
+  }
+  function p2pPick(which, name) {
+    const inp = document.getElementById(which === "o" ? "p2pOrigin" : "p2pDest");
+    const sug = document.getElementById(which === "o" ? "p2pSugO" : "p2pSugD");
+    inp.value = name;
+    sug.classList.remove("show");
+    if (which === "o") p2pSelOrigin = { name }; else p2pSelDest = { name };
+  }
+  function p2pUseHere() {
+    document.getElementById("p2pOrigin").value = tr("p2pFromHere");
+    document.getElementById("p2pSugO").classList.remove("show");
+    p2pSelOrigin = { here: true };
+  }
+  function p2pStopIdsFor(sel, freeText) {
+    const ids = new Set();
+    if (sel && sel.here) {
+      kmbStopsMap.forEach((s, id) => {
+        if (Number.isFinite(s.lat) && calcDistKm(userPos.lat, userPos.lng, s.lat, s.lng) <= 0.45) ids.add(id);
+      });
+      return ids;
+    }
+    const name = (sel && sel.name) || (freeText || "").trim();
+    if (!name) return ids;
+    // 精確同名 + 包含配對一齊收(例如「屯門市中心」要同時命中「屯門市中心總站」,
+    // 否則 52X 呢類以總站做起點嘅線會漏配)
+    kmbStopsMap.forEach((s, id) => {
+      if (s.name_tc === name) ids.add(id);
+    });
+    kmbStopsMap.forEach((s, id) => {
+      if (s.name_tc && (s.name_tc.includes(name) || name.includes(s.name_tc))) ids.add(id);
+    });
+    return ids;
+  }
+  async function runP2P() {
+    const box = document.getElementById("p2pResults");
+    box.innerHTML = `<p style="color:var(--muted);font-size:13px;">…</p>`;
+    const oIds = p2pStopIdsFor(p2pSelOrigin, document.getElementById("p2pOrigin").value);
+    const dIds = p2pStopIdsFor(p2pSelDest, document.getElementById("p2pDest").value);
+    const found = new Map();
+    if (oIds.size && dIds.size) {
+      oIds.forEach(oid => {
+        (kmbRouteStopsByStop.get(oid) || []).forEach(rt => {
+          dIds.forEach(did => {
+            (kmbRouteStopsByStop.get(did) || []).forEach(dt => {
+              if (dt.route === rt.route && dt.bound === rt.bound && dt.serviceType === rt.serviceType && dt.seq > rt.seq) {
+                const key = `${rt.route}|${rt.bound}|${rt.serviceType}`;
+                const diff = dt.seq - rt.seq;
+                if (!found.has(key) || diff < found.get(key).diff) {
+                  found.set(key, { ...rt, diff, oStopId: oid, dStopId: did });
+                }
+              }
+            });
+          });
+        });
+      });
+    }
+    const results = Array.from(found.values()).map(f => {
+      const rObj = allRoutes.find(x => x.route === f.route && x.bound === f.bound) ||
+                   allRoutes.find(x => x.route === f.route);
+      const total = kmbRouteSeqTotal.get(`${f.route}|${f.bound}|${f.serviceType}`) || 0;
+      const jt = rObj ? (lookupFare(rObj)?.jt || rObj.journeyTime) : null;
+      const est = jt && total > 1 ? Math.max(1, Math.round(Number(jt) * f.diff / (total - 1))) : Math.max(1, Math.round(f.diff * 2.2));
+      return { ...f, rObj, est };
+    }).sort((a, b) => a.est - b.est).slice(0, 8);
+
+    if (!results.length) {
+      box.innerHTML = `<p style="color:var(--muted);font-size:13px;">${tr("p2pNoResult")}</p>`;
+      return;
+    }
+    const withEta = await Promise.all(results.map(async f => {
+      let etaTxt = "";
+      try {
+        const rows = await fetchKmbEta(f.oStopId, f.route, f.serviceType, f.bound);
+        if (rows.length) etaTxt = `${tr("favNextBus")} ${rows[0].clock}（${rows[0].mins === 0 ? tr("imminent") : `${rows[0].mins} ${tr("minsSuffix")}`}）`;
+      } catch {}
+      return { ...f, etaTxt };
+    }));
+    box.innerHTML = withEta.map((f, i) => {
+      const oName = (kmbStopsMap.get(f.oStopId) || {}).name_tc || "";
+      const dName = (kmbStopsMap.get(f.dStopId) || {}).name_tc || "";
+      const dest = f.rObj ? pickLocText(f.rObj, "dest") : "";
+      return `<div class="p2p-result-card" onclick="p2pOpenResult(${i})">
+        <span class="co-tag ${f.rObj ? getCoBadgeClass(f.rObj) : "co-kmb"}">${f.route}</span>
+        <b>${tr("toPrefix")} ${dest}</b><br/>
+        ${tr("boardAt")}：${oName} → ${tr("alightAt")}：${dName}<br/>
+        ${f.diff} ${tr("stopsUnit")} · ${tr("estLabel")} ${f.est} ${tr("journeyUnit")}${f.etaTxt ? ` · ${f.etaTxt}` : ""}
+      </div>`;
+    }).join("");
+    window._p2pResults = withEta;
+  }
+  function p2pOpenResult(i) {
+    const f = (window._p2pResults || [])[i];
+    if (!f) return;
+    document.getElementById("infoModal").classList.remove("show");
+    if (f.rObj) openRouteDetail(f.rObj);
+  }
+
+  // ====== 實時路況 (運輸署) ======
+  const JTI_LOC = {
+    H1: "告士打道近稅務大樓", H2: "堅拿道天橋近香港仔隧道出口", H3: "東區走廊近城市花園", H4: "黃泥涌道近皇后大道東",
+    H5: "興發街近維園", H6: "淺水灣道近香島道", H7: "黃竹坑道近鄉村俱樂部", H8: "黃竹坑道近香港仔運動場",
+    H9: "鴨脷洲橋道近黃竹坑道", H11: "東區走廊近鯉景灣",
+    K01: "渡船街近富榮花園", K02: "加士居道近理工大學", K03: "窩打老道近九龍醫院", K04: "公主道近愛民邨",
+    K05: "啟福道近油站", K06: "漆咸道北近佛光街", K07: "西九龍公路近南昌站", K08: "啟祥道近九龍灣消防局",
+    N01: "洪天路近洪志路", N02: "朗天路近天水圍", N03: "元朗公路近十八鄉交匯處", N05: "大埔公路近廣福邨",
+    N06: "青沙公路近城門河", N07: "福民路近普通道", N08: "寶順路近頌明苑", N09: "環保大道近香港單車館",
+    N10: "寶康路近將軍澳車廠", N11: "寶邑路近調景嶺體育館", N12: "寶順路近調景嶺體育館", N13: "翠嶺路近調景嶺體育館",
+    SJ1: "大埔公路近沙田馬場", SJ2: "大老山公路近石門", SJ3: "吐露港公路近科學園", SJ4: "新田公路近錦繡花園", SJ5: "屯門公路近井財街"
+  };
+  const JTI_DEST = {
+    CH: "紅磡海底隧道", EH: "東區海底隧道", WH: "西區海底隧道", ABT: "灣仔 (經香港仔隧道)", WNCG: "灣仔 (經黃泥涌峽道)",
+    PFL: "中環 (經薄扶林道)", ACTT: "機場 (經三號幹線)", TMCLK: "機場 (經屯門赤鱲角隧道)", ATL: "機場 (經大欖隧道)",
+    SSCPR: "上水 (經青山公路)", SSYLH: "上水 (經九號幹線)", LRT: "九龍中 (經獅子山隧道)", SMT: "荃灣 (經城門隧道)",
+    TCT: "九龍東 (經大老山隧道)", TKTL: "汀九 (經大欖隧道)", TKTM: "汀九 (經屯門公路)", TLH: "沙田 (經吐露港公路)",
+    TPR: "沙田 (經大埔公路)", KTPR: "九龍 (經大埔公路)", TSCA: "九龍西 (經八號幹線)", TWCP: "荃灣西 (經青山公路)",
+    TWTM: "荃灣西 (經屯門公路)", CWBR: "九龍 (經清水灣道)", MOS: "九龍 (經二號幹線)",
+    TKOLTT: "九龍 (經將軍澳藍田隧道)", TKOT: "九龍 (經將軍澳隧道)"
+  };
+  function xmlTagText(el, tag) {
+    const n = el.getElementsByTagName(tag)[0];
+    return n ? (n.textContent || "").trim() : "";
+  }
+  async function loadTrafficInto(body) {
+    try {
+      const [jtXml, newsXml] = await Promise.all([
+        fetch("https://resource.data.one.gov.hk/td/jss/Journeytimev2.xml").then(r => r.text()),
+        fetch("https://resource.data.one.gov.hk/td/en/specialtrafficnews.xml").then(r => r.text())
+      ]);
+      const jtDoc = new DOMParser().parseFromString(jtXml, "text/xml");
+      const rows = [];
+      Array.from(jtDoc.getElementsByTagName("jtis_journey_time")).forEach(el => {
+        if (xmlTagText(el, "JOURNEY_TYPE") !== "1") return;
+        const data = parseInt(xmlTagText(el, "JOURNEY_DATA"), 10);
+        if (!Number.isFinite(data) || data < 0) return;
+        const loc = xmlTagText(el, "LOCATION_ID"), dst = xmlTagText(el, "DESTINATION_ID");
+        const col = xmlTagText(el, "COLOUR_ID");
+        rows.push({ loc, dst, data, col });
+      });
+      const colInfo = c => c === "1" ? ["jam-red", currentLang === "en" ? "Congested" : "擠塞"]
+        : c === "2" ? ["jam-yellow", currentLang === "en" ? "Busy" : "繁忙"]
+        : ["jam-green", currentLang === "en" ? "Smooth" : "暢通"];
+      let html = `<div style="font-weight:900;font-size:13.5px;margin-bottom:4px;">${tr("jtiTitle")}</div>`;
+      html += rows.slice(0, 24).map(rw => {
+        const [cls, label] = colInfo(rw.col);
+        const from = currentLang === "en" ? rw.loc : (JTI_LOC[rw.loc] || rw.loc);
+        const to = currentLang === "en" ? rw.dst : (JTI_DEST[rw.dst] || rw.dst);
+        return `<div class="info-row-item">
+          <div style="font-weight:800;font-size:13px;">${from} → ${to} <span class="road-pill ${cls}">${label}</span></div>
+          <div style="font-size:12.5px;font-weight:800;white-space:nowrap;">${rw.data} ${tr("journeyUnit")}</div>
+        </div>`;
+      }).join("");
+      const newsDoc = new DOMParser().parseFromString(newsXml, "text/xml");
+      const msgs = Array.from(newsDoc.getElementsByTagName("message")).slice(0, 8);
+      html += `<div style="font-weight:900;font-size:13.5px;margin:12px 0 4px;">${tr("trafficNewsTitle")}</div>`;
+      html += msgs.length ? msgs.map(m => {
+        const txt = currentLang === "en" ? xmlTagText(m, "EngShort") : xmlTagText(m, "ChinShort");
+        const date = xmlTagText(m, "ReferenceDate");
+        return `<div style="padding:8px 4px;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6;">
+          ${txt}<div style="font-size:11px;color:var(--muted);margin-top:2px;">${date}</div></div>`;
+      }).join("") : `<p style="font-size:13px;color:var(--muted);">—</p>`;
+      body.innerHTML = html;
+    } catch { body.innerHTML = `<p>${tr("trafficErr")}</p>`; }
+  }
+
+  // ====== 天氣 (香港天文台) ======
+  const HKO_ICON_EMOJI = { 50: "☀️", 51: "🌤️", 52: "⛅", 53: "🌦️", 54: "🌦️", 60: "☁️", 61: "☁️", 62: "🌧️", 63: "🌧️", 64: "🌧️", 65: "⛈️", 70: "🌙", 71: "🌙", 72: "🌙", 73: "🌙", 74: "🌙", 75: "🌙", 76: "☁️", 77: "🌙", 80: "💨", 81: "🏜️", 82: "🌡️", 83: "💧", 84: "🥶", 85: "🥵", 90: "🌫️", 91: "🌫️", 92: "🌫️", 93: "🌫️", 94: "🌫️", 95: "🌫️" };
+  async function loadWeatherInto(body) {
+    const lang = currentLang === "en" ? "en" : (currentLang === "sc" ? "sc" : "tc");
+    try {
+      const [rhr, warn, fnd] = await Promise.all([
+        fetch(`https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=${lang}`).then(r => r.json()),
+        fetch(`https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=${lang}`).then(r => r.json()).catch(() => ({})),
+        fetch(`https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=${lang}`).then(r => r.json())
+      ]);
+      const t = (rhr.temperature?.data || []).find(x => /天文台|Observatory/.test(x.place || "")) || (rhr.temperature?.data || [])[0];
+      const hum = (rhr.humidity?.data || [])[0];
+      const rainMax = Math.max(0, ...(rhr.rainfall?.data || []).map(x => Number(x.max) || 0));
+      const icon = (rhr.icon || [])[0];
+      let html = `<div style="font-weight:900;font-size:13.5px;margin-bottom:4px;">${tr("wxNow")}</div>
+        <div class="info-row-item">
+          <strong style="font-size:15px;">${HKO_ICON_EMOJI[icon] || "🌤️"} ${t ? `${t.place} ${Math.round(t.value)}°C` : "--"}</strong>
+          <span style="font-size:12.5px;color:var(--muted);font-weight:700;">${tr("wxHum")} ${hum ? `${hum.value}%` : "--"} · ${tr("wxRain")} ${rainMax}mm</span>
+        </div>`;
+      const warnList = Object.values(warn || {}).filter(w => w && w.name);
+      if (warnList.length) {
+        html += `<div style="font-weight:900;font-size:13.5px;margin:10px 0 4px;">${tr("wxWarn")}</div>` +
+          warnList.map(w => `<div style="padding:6px 4px;border-bottom:1px solid var(--border);font-size:13px;">⚠️ ${w.name}${w.type ? ` ${w.type}` : ""}</div>`).join("");
+      }
+      if (rhr.tcmessage) html += `<p style="font-size:12px;color:var(--muted);line-height:1.6;">${rhr.tcmessage}</p>`;
+      html += `<div style="font-weight:900;font-size:13.5px;margin:12px 0 4px;">${tr("wx9day")}</div>`;
+      html += (fnd.weatherForecast || []).map(d => `
+        <div class="info-row-item">
+          <div style="font-size:13px;"><b>${String(d.forecastDate).slice(4, 6)}/${String(d.forecastDate).slice(6, 8)} ${d.week || ""}</b>
+          <span style="color:var(--muted);"> ${d.forecastWeather || ""}${d.PSR ? ` · ☔${d.PSR}` : ""}</span></div>
+          <div style="font-size:13px;font-weight:800;white-space:nowrap;">${d.forecastMintemp?.value}–${d.forecastMaxtemp?.value}°C</div>
+        </div>`).join("");
+      html += `<p style="font-size:11px;color:var(--muted);margin-top:8px;">${tr("weatherNote")}</p>`;
+      body.innerHTML = html;
+      if (t) document.getElementById("miniWeatherPill").textContent = `HK ${Math.round(t.value)}°C`;
+    } catch { body.innerHTML = `<p>${tr("weatherErr")}</p>`; }
+  }
+
+  // ====== 收藏頁即時 ETA 刷新 ======
+  async function refreshFavEtas() {
+    const rBox = document.getElementById("favRoutesContainer");
+    const sBox = document.getElementById("favStopsContainer");
+    const setLine = (card, text) => {
+      if (!card) return;
+      const main = card.querySelector(".fav-row-main");
+      if (!main) return;
+      let line = main.querySelector(".fav-eta-line");
+      if (!line) { line = document.createElement("div"); line.className = "fav-eta-line"; line.style.cssText = "font-size:12px;color:var(--accent);font-weight:800;margin-top:2px;"; main.appendChild(line); }
+      line.textContent = text;
+    };
+    if (sBox) {
+      const cards = sBox.querySelectorAll(".fav-row-card");
+      await Promise.all(favStops.slice(0, 10).map(async (s, i) => {
+        const ro = s.routeObj;
+        if (!ro || !s.stopId) return;
+        try {
+          let first = null;
+          if (ro.co === "CTB") { const c = await fetchCtbEta(s.stopId, ro.route, ro.bound); first = c.rows[0]; }
+          else { const rows = await fetchKmbEta(s.stopId, ro.route, ro.serviceType, ro.bound); first = rows[0]; }
+          setLine(cards[i], first ? `${tr("favNextBus")} ${first.clock}（${first.mins === 0 ? tr("imminent") : `${first.mins} ${tr("minsSuffix")}`}）` : tr("noEta"));
+        } catch {}
+      }));
+    }
+    if (rBox) {
+      const cards = rBox.querySelectorAll(".fav-row-card");
+      await Promise.all(favRoutes.slice(0, 6).map(async (r, i) => {
+        try {
+          const dir = r.bound === "O" ? "outbound" : "inbound";
+          let stopList = [];
+          if (r.co === "CTB") {
+            const res = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/ctb/${r.route}/${dir}`).then(x => x.json());
+            stopList = await Promise.all((res.data || []).map(async it => { const info = await fetchCtbStopInfo(it.stop); return { stopId: it.stop, lat: Number(info.lat), lng: Number(info.lng), name_tc: info.name_tc || "" }; }));
+          } else {
+            const src = (r.isJoint && r.kmbRouteObj) ? r.kmbRouteObj : r;
+            const res = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${src.route}/${dir}/${src.serviceType || "1"}`).then(x => x.json());
+            stopList = (res.data || []).map(it => { const info = kmbStopsMap.get(it.stop) || {}; return { stopId: it.stop, lat: Number(info.lat), lng: Number(info.lng), name_tc: info.name_tc || "" }; });
+          }
+          if (!stopList.length) return;
+          let best = stopList[0], bd = Infinity;
+          stopList.forEach(s2 => { if (Number.isFinite(s2.lat)) { const d = calcDistKm(userPos.lat, userPos.lng, s2.lat, s2.lng); if (d < bd) { bd = d; best = s2; } } });
+          let first = null;
+          if (r.co === "CTB") { const c = await fetchCtbEta(best.stopId, r.route, r.bound); first = c.rows[0]; }
+          else { const src = (r.isJoint && r.kmbRouteObj) ? r.kmbRouteObj : r; const rows = await fetchKmbEta(best.stopId, src.route, src.serviceType, src.bound); first = rows[0]; }
+          setLine(cards[i], first ? `${tr("favNearestStop")} ${best.name_tc}：${first.clock}（${first.mins === 0 ? tr("imminent") : `${first.mins} ${tr("minsSuffix")}`}）` : tr("noEta"));
+        } catch {}
+      }));
+    }
+  }
+
+  // ====== 到站提示 (第一期: app 開住時 app 內提示) ======
+  const REMIND_KEY = "hkbus_eta_reminders_v1";
+  let reminders = loadFavList(REMIND_KEY);
+  function saveReminders() { saveFavList(REMIND_KEY, reminders); }
+  function reminderForCurrent() {
+    if (!activeRoute || !activeStops[expandedStopIdx]) return null;
+    const st = activeStops[expandedStopIdx];
+    return reminders.find(x => x.route === activeRoute.route && x.bound === activeRoute.bound && x.stopId === st.stopId) || null;
+  }
+  function reminderRowHtml(idx) {
+    if (idx !== expandedStopIdx || !activeRoute || !activeStops[idx]) return "";
+    const ex = reminderForCurrent();
+    if (ex) {
+      return `<div class="remind-row"><span style="font-size:11.5px;font-weight:800;">${tr("remindLabel")}：${tr("remindSetOk")} ${ex.threshold === 0 ? tr("remindArriving") : `${ex.threshold} ${tr("remindUnit")}`}</span>
+        <button class="remind-chip" onclick="cancelReminder()">${tr("remindCancel")}</button></div>`;
+    }
+    return `<div class="remind-row"><span style="font-size:11.5px;font-weight:800;">${tr("remindLabel")}：</span>
+      <button class="remind-chip" onclick="setReminder(5)">5 ${tr("remindUnit")}</button>
+      <button class="remind-chip" onclick="setReminder(3)">3 ${tr("remindUnit")}</button>
+      <button class="remind-chip" onclick="setReminder(0)">${tr("remindArriving")}</button></div>`;
+  }
+  function setReminder(threshold) {
+    const st = activeStops[expandedStopIdx];
+    if (!activeRoute || !st) return;
+    reminders = reminders.filter(x => !(x.route === activeRoute.route && x.bound === activeRoute.bound && x.stopId === st.stopId));
+    let ctbStopId = null;
+    if (activeRoute.isJoint && activeRoute.ctbRouteObj) { const m = findCtbStopFor(st); ctbStopId = m ? m.stopId : null; }
+    reminders.push({
+      id: Date.now(), threshold,
+      route: activeRoute.route, bound: activeRoute.bound, serviceType: activeRoute.serviceType || "1",
+      co: activeRoute.co, isJoint: !!activeRoute.isJoint,
+      kmbRoute: (activeRoute.kmbRouteObj || activeRoute).route, kmbBound: (activeRoute.kmbRouteObj || activeRoute).bound,
+      kmbServiceType: (activeRoute.kmbRouteObj || activeRoute).serviceType || "1",
+      ctbRoute: activeRoute.ctbRouteObj ? activeRoute.ctbRouteObj.route : null,
+      ctbBound: activeRoute.ctbRouteObj ? activeRoute.ctbRouteObj.bound : null,
+      stopId: st.stopId, ctbStopId,
+      stopName: st.name_tc || "", destName: activeRoute.dest_tc || ""
+    });
+    saveReminders();
+    renderStops();
+  }
+  function cancelReminder() {
+    const ex = reminderForCurrent();
+    if (ex) { reminders = reminders.filter(x => x.id !== ex.id); saveReminders(); }
+    renderStops();
+  }
+  function beepReminder() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.35].forEach(off => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = 880; g.gain.value = 0.25;
+        o.start(ctx.currentTime + off); o.stop(ctx.currentTime + off + 0.25);
+      });
+    } catch {}
+    try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch {}
+  }
+  async function checkReminders() {
+    if (!reminders.length) return;
+    for (const x of [...reminders]) {
+      try {
+        let best = null;
+        if (x.isJoint || x.co === "KMB") {
+          const rows = await fetchKmbEta(x.stopId, x.kmbRoute, x.kmbServiceType, x.kmbBound);
+          if (rows.length) best = rows[0].mins;
+        }
+        if ((x.isJoint && x.ctbStopId) || x.co === "CTB") {
+          const c = await fetchCtbEta(x.co === "CTB" ? x.stopId : x.ctbStopId, x.ctbRoute || x.route, x.ctbBound || x.bound);
+          if (c.rows.length) best = best == null ? c.rows[0].mins : Math.min(best, c.rows[0].mins);
+        }
+        if (best != null && best <= x.threshold) {
+          reminders = reminders.filter(y => y.id !== x.id);
+          saveReminders();
+          beepReminder();
+          const bt = document.getElementById("reminderBannerText");
+          bt.textContent = `🔔 ${x.route} ${tr("toPrefix")} ${x.destName}：${best === 0 ? tr("imminent") : `${tr("estLabel")} ${best} ${tr("minsSuffix")}`}（${x.stopName}）`;
+          document.getElementById("reminderBanner").classList.add("show");
+          if (activeRoute) renderStops();
+        }
+      } catch {}
+    }
+  }
+  setInterval(checkReminders, 20000);
+
   applyLangUI();
   initTermsCheck();
   requestGPS();
   loadAllRoutes();
+  loadFares();
   loadMiniWeather();
+  buildKbd();
 </script>
 </body>
 </html>
