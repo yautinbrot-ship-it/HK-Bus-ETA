@@ -33,3 +33,9 @@
 ## 待辦銜接
 - 簽署安全專線：今次 push 之後接手（Secrets 化＋刪倉庫金鑰＋重寫歷史）。
 - 唔好上 Play：等用戶真機試完拍板，先用呢個 build 取代 v68 正式版草稿送審。
+
+## 推送/CI 記錄（2026-12-30）
+- 已推送 commits（main）：`b74e9fe` tools/build_fares.py、`625a7f3` fares.json、`14229a9` NOTES.md、`6729f7a` index.html（v13.0 前端全套）。
+- **workflow 檔推送被 GitHub App 權限擋**：`.github/workflows/` 冇 Workflows 權限，create_or_update_file 同 push_files 都回 403。workflow 改動（全屏/返回掣/versionName 13.0/fares 打包）已喺本機 workflow 檔備妥，要用有 Workflows 權限嘅方式推（用戶本人 git push 或網頁貼上）。推之前 CI 會用舊 workflow：殼冇全屏/新返回掣、versionName 係舊格式、APK 唔包 fares.json（app 會自動隱藏車費，唔會壞）。
+- CI run #39（head 6729f7a，舊 workflow）結果見主對話回報。
+- 本機驗證 APK：用新 workflow 嘅生成碼＋本機 aapt2/d8/apksigner 同 repo keystore 砌出 `hk-bus-eta-13.0.75-test.apk`（vc75/13.0.75），badging/簽署（同上載金鑰一致）/dex（OnBackInvokedCallback＋immersive）/assets（fares.json）全驗過，喺 `~/workspace/your_files/hk-bus-eta/`，畀用戶真機試裝用。
